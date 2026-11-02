@@ -6,3 +6,7 @@ app.egg-info
 htmlcov
 .cache
 .venv
+# Local environment variables and secrets
+.env
+.env.local
+.env.*.local

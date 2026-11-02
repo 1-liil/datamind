@@ -6,3 +6,12 @@ backend/app/frontend/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/data/uploads//.env
+
+# Local secrets and uploaded data
+/.env
+/data/
+/demo_sales_v2.csv
+/backend/test_sales.csv
+/backend/test_sales.xlsx
+/backend/test_deepseek_connection.py

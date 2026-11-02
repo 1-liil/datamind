@@ -124,3 +124,107 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+# ============================
+# 自己开发的知识库数据库模型
+# ============================
+
+class KnowledgeBase(SQLModel):
+    title: str = Field(min_length=1, max_length=255)
+    content: str = Field(min_length=1)
+
+
+# 数据库中的 knowledge 表
+class Knowledge(KnowledgeBase, table=True):
+    id: uuid.UUID = Field(
+        default_factory=uuid.uuid4,
+        primary_key=True
+    )
+    owner_id: uuid.UUID = Field(
+        foreign_key="user.id",
+        index=True,
+        ondelete="CASCADE"
+    )
+
+
+# 用户添加知识时提交的数据
+class KnowledgeCreate(KnowledgeBase):
+    pass
+
+
+# API 返回给用户的数据
+class KnowledgePublic(KnowledgeBase):
+    id: uuid.UUID
+
+# ===================================
+# DataMind Agent - Dataset 数据集模型
+# ===================================
+
+
+# 1. 数据集的公共属性
+class DatasetBase(SQLModel):
+    name: str = Field(
+        min_length=1,
+        max_length=255
+    )
+
+    description: str | None = Field(
+        default=None,
+        max_length=1000
+    )
+
+
+# 2. 真正的数据库表
+class Dataset(DatasetBase, table=True):
+    id: uuid.UUID = Field(
+        default_factory=uuid.uuid4,
+        primary_key=True
+    )
+
+    file_name: str | None = Field(
+        default=None,
+        max_length=255
+    )
+
+    status: str = Field(
+        default="pending",
+        max_length=20
+    )
+
+    owner_id: uuid.UUID = Field(
+        foreign_key="user.id",
+        index=True,
+        nullable=False,
+        ondelete="CASCADE"
+    )
+
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc
+    )
+
+
+# 3. 创建数据集时，用户提交的数据
+class DatasetCreate(DatasetBase):
+    pass
+
+# 用户修改数据集时允许提交的字段
+class DatasetUpdate(SQLModel):
+    name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=255
+    )
+
+    description: str | None = Field(
+        default=None,
+        max_length=1000
+    )
+
+
+# 4. 返回给前端的数据
+class DatasetPublic(DatasetBase):
+    id: uuid.UUID
+    file_name: str | None
+    status: str
+    created_at: datetime
