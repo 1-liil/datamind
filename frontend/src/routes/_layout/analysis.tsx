@@ -4,11 +4,14 @@ import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import {
   BarChart3,
+  CheckCircle2,
   Database,
   LoaderCircle,
   Send,
   Sparkles,
+  XCircle,
 } from "lucide-react"
+import { QueryHistory } from "@/components/analysis/QueryHistory"
 
 export const Route = createFileRoute("/_layout/analysis")({
   component: AnalysisPage,
@@ -36,7 +39,49 @@ type AskResult = {
   row_count: number
   rows: Record<string, unknown>[]
   chart?: ChartConfig | null
+  truncated?: boolean
 }
+
+type AnalysisMode = "workflow" | "agent"
+
+type AgentTrace = {
+  step: number
+  action: string
+  success: boolean
+  duration_ms: number
+  error_code: string | null
+}
+
+// 本次 Agent 运行期间每次成功的 SQL 及其结果预览
+// 由后端 query_history 返回；与持久化的 QueryExecution 无关。
+type AgentQueryRecord = {
+  sql?: string | null
+  row_count?: number | null
+  rows?: Record<string, unknown>[]
+  truncated?: boolean
+}
+
+type AgentAskResponse = {
+  dataset_id: string
+  question: string
+  status: "success" | "failed"
+  answer: string | null
+  error: string | null
+  query_result: {
+    executed_sql: string | null
+    row_count: number
+    rows: Record<string, unknown>[]
+    truncated?: boolean
+  } | null
+  elapsed_ms: number
+  traces: AgentTrace[]
+  query_history?: AgentQueryRecord[]
+}
+
+type AgentRunSummary = Pick<
+  AgentAskResponse,
+  "status" | "error" | "elapsed_ms" | "traces" | "query_history"
+>
 
 type ResultTab = "chart" | "table" | "sql"
 
@@ -210,10 +255,13 @@ function AnalysisPage() {
   const [datasets, setDatasets] = useState<Dataset[]>([])
   const [datasetId, setDatasetId] = useState("")
   const [question, setQuestion] = useState("")
+  const [mode, setMode] = useState<AnalysisMode>("workflow")
   const [result, setResult] = useState<AskResult | null>(null)
+  const [agentRun, setAgentRun] = useState<AgentRunSummary | null>(null)
 
   const [tab, setTab] = useState<ResultTab>("chart")
   const [loading, setLoading] = useState(false)
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0)
   const [loadingDatasets, setLoadingDatasets] = useState(true)
   const [error, setError] = useState("")
 
@@ -251,7 +299,17 @@ function AnalysisPage() {
   function selectDataset(id: string) {
     setDatasetId(id)
     setResult(null)
+    setAgentRun(null)
     setError("")
+  }
+
+  function changeMode(nextMode: AnalysisMode) {
+    if (loading || mode === nextMode) return
+    setMode(nextMode)
+    setResult(null)
+    setAgentRun(null)
+    setError("")
+    setTab(nextMode === "agent" ? "table" : "chart")
   }
 
   async function handleAsk(event: FormEvent<HTMLFormElement>) {
@@ -259,29 +317,71 @@ function AnalysisPage() {
 
     if (!datasetId || !question.trim() || loading) return
 
+    const requestedMode = mode
+    const userQuestion = question.trim()
+
     setLoading(true)
     setError("")
     setResult(null)
+    setAgentRun(null)
 
     try {
-      const data = await apiRequest<AskResult>(
-        `/datasets/${datasetId}/ask`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            question: question.trim(),
-          }),
-        },
-      )
+      if (requestedMode === "agent") {
+        const data = await apiRequest<AgentAskResponse>(
+          `/datasets/${datasetId}/agent/ask`,
+          {
+            method: "POST",
+            body: JSON.stringify({ question: userQuestion }),
+          },
+        )
 
-      setResult(data)
-      setTab(data.chart ? "chart" : "table")
+        // 即使 Agent 未完成，后端也可能返回 status="failed" 和轨迹。
+        setAgentRun({
+          status: data.status,
+          error: data.error,
+          elapsed_ms: data.elapsed_ms,
+          traces: data.traces,
+          query_history: data.query_history,
+        })
+
+        if (data.status !== "success") {
+          setError(`Agent 未完成任务：${data.error ?? "未知错误"}`)
+        } else if (!data.query_result) {
+          setError("Agent 返回成功状态，但缺少数据库查询结果")
+        } else {
+          const query = data.query_result
+          setResult({
+            question: data.question,
+            answer: data.answer ?? "",
+            generated_sql: query.executed_sql ?? "",
+            executed_sql: query.executed_sql ?? "",
+            row_count: query.row_count,
+            rows: query.rows,
+            chart: null, // 当前 Agent API 还未返回图表配置
+            truncated: query.truncated ?? false,
+          })
+          setTab("table")
+        }
+      } else {
+        // 原有固定工作流完全保留
+        const data = await apiRequest<AskResult>(
+          `/datasets/${datasetId}/ask`,
+          {
+            method: "POST",
+            body: JSON.stringify({ question: userQuestion }),
+          },
+        )
+        setResult(data)
+        setTab(data.chart ? "chart" : "table")
+      }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "AI 分析失败",
-      )
+      setError(err instanceof Error ? err.message : "AI 分析失败")
     } finally {
       setLoading(false)
+      // 目前只有原来的 /ask 写入 QueryExecution 查询历史。
+      if (requestedMode === "workflow") {
+        setHistoryRefreshKey((value) => value + 1)
+      }
     }
   }
 
@@ -290,7 +390,7 @@ function AnalysisPage() {
     : []
 
   const tabs: { id: ResultTab; label: string }[] = [
-    { id: "chart", label: "图表" },
+    ...(mode === "workflow" ? [{ id: "chart" as const, label: "图表" }] : []),
     { id: "table", label: "数据表" },
     { id: "sql", label: "执行 SQL" },
   ]
@@ -361,6 +461,44 @@ function AnalysisPage() {
                   去创建并导入数据集
                 </Link>
               )}
+            </div>
+
+            {/* 分析模式 */}
+            <div className="space-y-2">
+              <p className="text-sm font-medium">分析模式</p>
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label="分析模式">
+                <button
+                  type="button"
+                  disabled={loading}
+                  aria-pressed={mode === "workflow"}
+                  onClick={() => changeMode("workflow")}
+                  className={`rounded-lg border px-3 py-2 text-sm disabled:opacity-50 ${
+                    mode === "workflow"
+                      ? "border-primary bg-primary/10 font-medium text-primary"
+                      : "hover:bg-accent"
+                  }`}
+                >
+                  普通分析
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  aria-pressed={mode === "agent"}
+                  onClick={() => changeMode("agent")}
+                  className={`rounded-lg border px-3 py-2 text-sm disabled:opacity-50 ${
+                    mode === "agent"
+                      ? "border-primary bg-primary/10 font-medium text-primary"
+                      : "hover:bg-accent"
+                  }`}
+                >
+                  Agent 分析
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {mode === "agent"
+                  ? "由 DeepSeek 选择工具，Harness 控制执行和重试。"
+                  : "使用原有固定流程生成 SQL、查询并生成图表。"}
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -436,6 +574,133 @@ function AnalysisPage() {
             </div>
           )}
 
+          {!loading && agentRun && (
+            <section className="mb-6 space-y-3 rounded-xl border p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-semibold">Agent 执行轨迹</h3>
+                <span className="text-sm text-muted-foreground">
+                  总耗时 {formatValue(agentRun.elapsed_ms)} ms
+                </span>
+              </div>
+
+              <p className="text-xs text-muted-foreground">
+                本次成功执行 {agentRun.traces.filter(
+                  (step) => step.action === "execute_sql" && step.success,
+                ).length} 条 SQL。点击成功的 SQL 步骤，可查看语句及结果预览。
+              </p>
+
+              {agentRun.traces.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  本次运行未产生工具执行轨迹。
+                </p>
+              ) : (
+                <ol className="space-y-2">
+                  {agentRun.traces.map((trace, index) => {
+                    // query_history 只保存成功的 execute_sql，按成功顺序与轨迹对应。
+                    const priorSuccessfulQueries = agentRun.traces
+                      .slice(0, index)
+                      .filter((step) =>
+                        step.action === "execute_sql" && step.success,
+                      ).length
+                    const query = trace.action === "execute_sql" && trace.success
+                      ? agentRun.query_history?.[priorSuccessfulQueries]
+                      : undefined
+                    const previewRows = query?.rows ?? []
+                    const previewColumns = Object.keys(previewRows[0] ?? {})
+
+                    return (
+                      <li
+                        key={trace.step}
+                        className="space-y-3 rounded-lg bg-muted/50 p-3 text-sm"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          {trace.success ? (
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                          ) : (
+                            <XCircle className="h-4 w-4 shrink-0 text-destructive" />
+                          )}
+                          <span className="font-medium">
+                            {trace.step}. {trace.action}
+                          </span>
+                          <span className="ml-auto tabular-nums text-muted-foreground">
+                            {trace.duration_ms} ms
+                          </span>
+                        </div>
+
+                        {trace.error_code && (
+                          <p className="text-xs text-destructive">
+                            错误类型：{trace.error_code}
+                          </p>
+                        )}
+
+                        {query && (
+                          <details className="rounded-lg border bg-background p-3">
+                            <summary className="cursor-pointer font-medium">
+                              查看本次 SQL 与查询结果
+                            </summary>
+                            <div className="mt-3 space-y-3">
+                              <div>
+                                <p className="mb-1 text-xs text-muted-foreground">
+                                  实际执行的 SQL
+                                </p>
+                                <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-xs leading-6">
+                                  {query.sql || "未记录 SQL"}
+                                </pre>
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                SQL 返回 {query.row_count ?? "未知"} 行；下面最多显示 10 行预览
+                                {query.truncated ? "（结果已截断）" : ""}。
+                              </p>
+                              {previewRows.length === 0 ? (
+                                <p className="text-xs text-muted-foreground">没有可显示的结果行。</p>
+                              ) : (
+                                <div className="overflow-x-auto rounded-md border">
+                                  <table className="w-full text-xs">
+                                    <thead>
+                                      <tr className="border-b bg-muted/40">
+                                        {previewColumns.map((col) => (
+                                          <th key={col} className="whitespace-nowrap px-3 py-2 text-left font-medium">
+                                            {col}
+                                          </th>
+                                        ))}
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {previewRows.map((row, rowIndex) => (
+                                        <tr key={rowIndex} className="border-b last:border-b-0">
+                                          {previewColumns.map((col) => (
+                                            <td key={col} className="px-3 py-2">
+                                              {formatValue(row[col])}
+                                            </td>
+                                          ))}
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )}
+                            </div>
+                          </details>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ol>
+              )}
+
+              {!agentRun.query_history && (
+                <p className="text-xs text-amber-700 dark:text-amber-400">
+                  后端尚未返回 query_history，目前只能查看动作和耗时。
+                  请在 Agent API 的返回字典中加入 query_history 字段。
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                步骤耗时仅统计工具调用，不包含模型决策；总耗时包含模型请求。
+                以上结果仅存在于本次页面请求中，尚未存入查询历史表。
+              </p>
+            </section>
+          )}
+
           {loading && (
             <div className="flex min-h-80 flex-col items-center justify-center gap-4 text-center">
               <LoaderCircle className="h-9 w-9 animate-spin text-primary" />
@@ -445,13 +710,15 @@ function AnalysisPage() {
                   正在分析你的数据
                 </h2>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  正在生成 SQL、查询数据库并整理结论
+                  {mode === "agent"
+                    ? "Agent 正在决策、检查 SQL 并查询数据库"
+                    : "正在生成 SQL、查询数据库并整理结论"}
                 </p>
               </div>
             </div>
           )}
 
-          {!loading && !result && (
+          {!loading && !result && !error && (
             <div className="flex min-h-80 flex-col items-center justify-center gap-4 text-center">
               <div className="rounded-2xl bg-muted p-4">
                 <BarChart3 className="h-9 w-9 text-muted-foreground" />
@@ -515,6 +782,7 @@ function AnalysisPage() {
 
                   <span className="text-xs text-muted-foreground">
                     返回 {result.row_count} 行
+                    {result.truncated ? "（仅展示部分数据）" : ""}
                   </span>
                 </div>
 
@@ -590,6 +858,16 @@ function AnalysisPage() {
           )}
         </main>
       </div>
+      {mode === "agent" && (
+        <p className="text-xs text-muted-foreground">
+          提示：当前查询历史仅记录「普通分析」；Agent 模式的执行轨迹暂未持久化。
+        </p>
+      )}
+      <QueryHistory
+        datasetId={datasetId}
+        refreshKey={historyRefreshKey}
+      />
     </div>
   )
+  
 }

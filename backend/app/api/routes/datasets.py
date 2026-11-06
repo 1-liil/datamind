@@ -1,17 +1,28 @@
-# Python 标准库
+
+# ==========================================
+# 1. Python 标准库
+# ==========================================
 import io
 import json
+import logging
 import re
 import uuid
+
 from pathlib import Path
+from time import perf_counter
 from zipfile import BadZipFile, is_zipfile
-from openai import OpenAIError
-from app.core.llm_client import generate_sql, generate_answer
-# 第三方库
+
+
+# ==========================================
+# 2. 第三方库
+# ==========================================
 import pandas as pd
-from fastapi import APIRouter, HTTPException, File, UploadFile
+
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.encoders import jsonable_encoder
+from openai import OpenAIError
 from pydantic import BaseModel, Field as PydanticField
+
 from sqlalchemy import (
     Integer,
     MetaData,
@@ -22,14 +33,42 @@ from sqlalchemy import (
     select as sa_select,
 )
 from sqlalchemy.exc import NoSuchTableError, SQLAlchemyError
-from sqlmodel import select
 
-# 项目内部模块
+from sqlmodel import Session as SQLModelSession, select
+
+
+# ==========================================
+# 3. 项目内部模块
+# ==========================================
+
+# API 依赖
 from app.api.deps import CurrentUser, SessionDep
+
+# Agent Harness
+from app.agent.orchestrator import AgentHarness
+from app.agent.planner import DeepSeekPlanner
+from app.agent.tools import DatasetAgentTools
+
+# 数据库
+from app.core.db import engine
 from app.core.readonly_db import reader_engine
-from app.core.sql_guard import UnsafeSQL, validate_sql
-from app.models import Dataset, DatasetCreate, DatasetPublic, DatasetUpdate
+
+# AI 数据分析
+from app.core.llm_client import generate_sql, generate_answer
 from app.core.chart_builder import build_chart
+
+# SQL 安全校验
+from app.core.sql_guard import UnsafeSQL, validate_sql
+
+# 数据模型
+from app.models import (
+    Dataset,
+    DatasetCreate,
+    DatasetPublic,
+    DatasetUpdate,
+    QueryExecution,
+)
+
 # 创建数据集路由
 router = APIRouter(prefix="/datasets", tags=["datasets"])
 
@@ -726,13 +765,21 @@ class SQLQueryRequest(BaseModel):
 
 
 @router.post("/{dataset_id}/query")
-def query_dataset(
+
+# ============================================
+# SQL 安全校验与只读执行：内部复用函数
+# ============================================
+def _run_sql_query(
     dataset_id: uuid.UUID,
     request: SQLQueryRequest,
     session: SessionDep,
     current_user: CurrentUser,
+    stage_durations: dict[str, int] | None = None,
 ):
-    # 1. 查询 Dataset，检查是否属于当前用户
+    if stage_durations is None:
+        stage_durations = {}
+
+    # 1. 检查数据集所有权
     dataset = session.exec(
         select(Dataset).where(
             Dataset.id == dataset_id,
@@ -746,17 +793,14 @@ def query_dataset(
             detail="Dataset not found",
         )
 
-    # 2. 数据集必须已经导入数据库
     if dataset.status != "ready":
         raise HTTPException(
             status_code=409,
             detail="Dataset is not ready",
         )
 
-    # 3. 从可信的 Dataset ID 生成数据库表名
+    # 2. 获取真实数据库表结构
     table_name = f"ds_{dataset.id.hex}"
-
-    # 4. 获取真实数据库表结构
     inspector = inspect(session.connection())
 
     if not inspector.has_table(
@@ -777,7 +821,9 @@ def query_dataset(
         column["name"] for column in columns
     }
 
-    # 5. 使用 SQLGlot 校验 SQL
+    # 3. SQLGlot 安全校验计时
+    validation_started = perf_counter()
+
     try:
         safe_sql = validate_sql(
             sql=request.sql,
@@ -789,30 +835,45 @@ def query_dataset(
             status_code=400,
             detail=str(exc),
         ) from exc
+    finally:
+        stage_durations["validation_duration_ms"] = max(
+            0,
+            round(
+                (perf_counter() - validation_started) * 1000
+            ),
+        )
 
-    # 6. 使用独立的只读数据库账号执行查询
+    # 4. 使用原来的只读数据库账号执行 SQL
     try:
         with reader_engine.connect() as connection:
-
-            # 本次事务只读
             connection.exec_driver_sql(
                 "SET TRANSACTION READ ONLY"
             )
 
-            # 本次事务最长执行 3 秒
             connection.exec_driver_sql(
                 "SET LOCAL statement_timeout = '3000ms'"
             )
 
-            # 真正执行经过校验的 SQL
-            result = connection.exec_driver_sql(
-                safe_sql
-            )
+            # 从真正执行 SQL 之前开始计时
+            execution_started = perf_counter()
 
-            rows = [
-                dict(row)
-                for row in result.mappings().all()
-            ]
+            try:
+                result = connection.exec_driver_sql(
+                    safe_sql
+                )
+
+                rows = [
+                    dict(row)
+                    for row in result.mappings().all()
+                ]
+            finally:
+                stage_durations["execution_duration_ms"] = max(
+                    0,
+                    round(
+                        (perf_counter() - execution_started)
+                        * 1000
+                    ),
+                )
 
     except SQLAlchemyError as exc:
         raise HTTPException(
@@ -820,13 +881,31 @@ def query_dataset(
             detail="SQL execution failed or timed out",
         ) from exc
 
-    # 7. 返回查询结果
+    # 5. 保持原来的返回结构不变
     return {
         "dataset_id": str(dataset.id),
         "executed_sql": safe_sql,
         "row_count": len(rows),
         "rows": jsonable_encoder(rows),
     }
+
+
+# ============================================
+# 原来的 /query 接口保留
+# ============================================
+@router.post("/{dataset_id}/query")
+def query_dataset(
+    dataset_id: uuid.UUID,
+    request: SQLQueryRequest,
+    session: SessionDep,
+    current_user: CurrentUser,
+):
+    return _run_sql_query(
+        dataset_id=dataset_id,
+        request=request,
+        session=session,
+        current_user=current_user,
+    )
 
 # 用户的自然语言问题
 class AskRequest(BaseModel):
@@ -835,6 +914,72 @@ class AskRequest(BaseModel):
         max_length=500,
     )
 
+def finish_query_record(
+    execution_id: uuid.UUID,
+    *,
+    status: str,
+    started_at: float,
+    generated_sql: str | None = None,
+    row_count: int | None = None,
+    error_message: str | None = None,
+    generation_duration_ms: int | None = None,
+    validation_duration_ms: int | None = None,
+    execution_duration_ms: int | None = None,
+    answer_duration_ms: int | None = None,
+) -> None:
+    """独立更新查询执行记录与阶段耗时。"""
+
+    total_duration_ms = max(
+        0,
+        round((perf_counter() - started_at) * 1000),
+    )
+
+    try:
+        with SQLModelSession(engine) as log_session:
+            record = log_session.get(
+                QueryExecution,
+                execution_id,
+            )
+
+            if record is None:
+                logging.getLogger(__name__).error(
+                    "Query record not found: %s",
+                    execution_id,
+                )
+                return
+
+            record.status = status
+            record.generated_sql = generated_sql
+            record.row_count = row_count
+            record.error_message = error_message
+
+            record.total_duration_ms = total_duration_ms
+
+            # 四个阶段的耗时
+            record.generation_duration_ms = (
+                generation_duration_ms
+            )
+            record.validation_duration_ms = (
+                validation_duration_ms
+            )
+            record.execution_duration_ms = (
+                execution_duration_ms
+            )
+            record.answer_duration_ms = (
+                answer_duration_ms
+            )
+
+            log_session.add(record)
+            log_session.commit()
+
+    except Exception:
+        logging.getLogger(__name__).exception(
+            "Failed to update query record: %s",
+            execution_id,
+        )
+
+
+@router.post("/{dataset_id}/ask")
 
 @router.post("/{dataset_id}/ask")
 def ask_dataset(
@@ -843,7 +988,7 @@ def ask_dataset(
     session: SessionDep,
     current_user: CurrentUser,
 ):
-    # 1. 检查数据集是否属于当前用户
+    # 1. 检查数据集权限
     dataset = session.exec(
         select(Dataset).where(
             Dataset.id == dataset_id,
@@ -882,54 +1027,172 @@ def ask_dataset(
         schema="analytics",
     )
 
-    # 3. 调用 DeepSeek 生成候选 SQL
-    try:
-        generated_sql = generate_sql(
-            question=request.question,
-            table_name=table_name,
-            columns=columns,
+    if (
+        not request.question.strip()
+        or len(request.question) > 4000
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Question must contain 1-4000 characters",
         )
 
-    except (OpenAIError, ValueError, KeyError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="SQL generation failed",
-        ) from exc
+    # 3. 创建查询历史记录
+    started_at = perf_counter()
+    execution_id = uuid.uuid4()
 
-    # 4. 复用现有 SQL 查询接口的逻辑
-    # 它会检查 SQL 并使用只读账号执行。
-    query_result = query_dataset(
-        dataset_id=dataset_id,
-        request=SQLQueryRequest(sql=generated_sql),
-        session=session,
-        current_user=current_user,
+    record = QueryExecution(
+        id=execution_id,
+        dataset_id=dataset.id,
+        user_id=current_user.id,
+        question=request.question,
+        status="started",
     )
 
+    with SQLModelSession(engine) as log_session:
+        log_session.add(record)
+        log_session.commit()
 
-    # 5. 整理真实查询结果
-    response = {
-        "question": request.question,
-        "generated_sql": generated_sql,
-        "executed_sql": query_result["executed_sql"],
-        "row_count": query_result["row_count"],
-        "rows": query_result["rows"],
-    }
+    # 用于收集四个阶段的耗时
+    stage_durations: dict[str, int] = {}
 
-    # 6. DeepSeek 根据真实数据生成中文分析
-    response["answer"] = generate_answer(
-        question=response["question"],
-        rows=response["rows"],
-        executed_sql=response["executed_sql"],
-    )
+    generated_sql = None
+    row_count = None
+    stage = "generation"
 
-    # 7. 根据查询结果自动生成图表配置
-    response["chart"] = build_chart(
-        rows=response["rows"]
-    )
+    try:
+        # 4. DeepSeek 生成 SQL，并统计耗时
+        generation_started = perf_counter()
 
-    # 8. 返回完整分析结果
-    return response
+        try:
+            generated_sql = generate_sql(
+                question=request.question,
+                table_name=table_name,
+                columns=columns,
+            )
+        finally:
+            stage_durations["generation_duration_ms"] = max(
+                0,
+                round(
+                    (perf_counter() - generation_started)
+                    * 1000
+                ),
+            )
 
+        # 5. SQL 安全校验和只读执行
+        # 内部会记录校验与数据库执行的耗时
+        stage = "query"
+
+        query_result = _run_sql_query(
+            dataset_id=dataset_id,
+            request=SQLQueryRequest(sql=generated_sql),
+            session=session,
+            current_user=current_user,
+            stage_durations=stage_durations,
+        )
+
+        row_count = query_result["row_count"]
+
+        # 6. 整理实际查询结果
+        response = {
+            "question": request.question,
+            "generated_sql": generated_sql,
+            "executed_sql": query_result["executed_sql"],
+            "row_count": query_result["row_count"],
+            "rows": query_result["rows"],
+        }
+
+        # 7. DeepSeek 生成中文解释，并统计耗时
+        stage = "answer"
+        answer_started = perf_counter()
+
+        try:
+            response["answer"] = generate_answer(
+                question=response["question"],
+                rows=response["rows"],
+                executed_sql=response["executed_sql"],
+            )
+        finally:
+            stage_durations["answer_duration_ms"] = max(
+                0,
+                round(
+                    (perf_counter() - answer_started)
+                    * 1000
+                ),
+            )
+
+        # 8. 生成图表
+        stage = "chart"
+
+        response["chart"] = build_chart(
+            rows=response["rows"],
+        )
+
+        # 9. 所有步骤成功，保存阶段耗时
+        finish_query_record(
+            execution_id,
+            status="success",
+            started_at=started_at,
+            generated_sql=generated_sql,
+            row_count=row_count,
+            **stage_durations,
+        )
+
+        return response
+
+    except HTTPException as exc:
+        status_map = {
+            "generation": "generation_failed",
+            "query": "query_failed",
+            "answer": "answer_failed",
+            "chart": "chart_failed",
+        }
+
+        finish_query_record(
+            execution_id,
+            status=status_map.get(stage, "query_failed"),
+            started_at=started_at,
+            generated_sql=generated_sql,
+            row_count=row_count,
+            error_message=(
+                f"HTTP {exc.status_code}: "
+                f"{str(exc.detail)[:500]}"
+            ),
+            **stage_durations,
+        )
+
+        raise
+
+    except Exception as exc:
+        status_map = {
+            "generation": "generation_failed",
+            "query": "query_failed",
+            "answer": "answer_failed",
+            "chart": "chart_failed",
+        }
+
+        finish_query_record(
+            execution_id,
+            status=status_map.get(stage, "query_failed"),
+            started_at=started_at,
+            generated_sql=generated_sql,
+            row_count=row_count,
+            error_message=type(exc).__name__,
+            **stage_durations,
+        )
+
+        if (
+            stage == "generation"
+            and isinstance(
+                exc,
+                (OpenAIError, ValueError, KeyError),
+            )
+        ):
+            raise HTTPException(
+                status_code=502,
+                detail="SQL generation failed",
+            ) from exc
+
+        raise
 
 @router.get("/{dataset_id}/preview")
 def preview_saved_dataset(
@@ -1151,3 +1414,245 @@ def preview_saved_dataset(
         status_code=409,
         detail="Dataset has not been uploaded",
     )
+
+# ============================================
+# DataMind Agent - 查询执行历史
+# ============================================
+
+@router.get("/{dataset_id}/executions")
+def list_query_executions(
+    dataset_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    limit: int = 20,
+    offset: int = 0,
+):
+    """
+    查询某个数据集的 SQL 执行历史。
+    仅允许数据集所有者查看。
+    """
+
+    # 1. 限制分页参数
+    if not 1 <= limit <= 100:
+        raise HTTPException(
+            status_code=422,
+            detail="limit must be between 1 and 100",
+        )
+
+    if offset < 0:
+        raise HTTPException(
+            status_code=422,
+            detail="offset must be non-negative",
+        )
+
+    # 2. 检查数据集所有权
+    dataset = session.exec(
+        select(Dataset).where(
+            Dataset.id == dataset_id,
+            Dataset.owner_id == current_user.id,
+        )
+    ).first()
+
+    if dataset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found",
+        )
+
+    # 3. 只查询当前用户在该数据集上的记录
+    filters = (
+        QueryExecution.dataset_id == dataset_id,
+        QueryExecution.user_id == current_user.id,
+    )
+
+    # 4. 统计记录总数
+    total = session.exec(
+        select(func.count())
+        .select_from(QueryExecution)
+        .where(*filters)
+    ).one()
+
+    # 5. 按创建时间倒序分页
+    records = session.exec(
+        select(QueryExecution)
+        .where(*filters)
+        .order_by(
+            QueryExecution.created_at.desc(),
+            QueryExecution.id.desc(),
+        )
+        .offset(offset)
+        .limit(limit)
+    ).all()
+
+    # 6. 只返回前端需要的字段
+    items = [
+        {
+            "id": str(record.id),
+            "question": record.question,
+            "generated_sql": record.generated_sql,
+            "status": record.status,
+            "total_duration_ms": record.total_duration_ms,
+            "generation_duration_ms": record.generation_duration_ms,
+            "validation_duration_ms": record.validation_duration_ms,
+            "execution_duration_ms": record.execution_duration_ms,
+            "answer_duration_ms": record.answer_duration_ms,
+            "row_count": record.row_count,
+            "error_message": record.error_message,
+            "created_at": record.created_at.isoformat(),
+        }
+        for record in records
+    ]
+
+    return {
+        "dataset_id": str(dataset_id),
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "items": items,
+    }
+
+# ==========================================
+# DataMind Agent - Agent Ask API
+# ==========================================
+
+
+# 1. Agent 请求的数据格式
+class AgentAskRequest(BaseModel):
+    question: str = PydanticField(
+        min_length=1,
+        max_length=500,
+    )
+
+
+# 2. Agent 分析接口
+@router.post("/{dataset_id}/agent/ask")
+def ask_dataset_with_agent(
+    dataset_id: uuid.UUID,
+    request: AgentAskRequest,
+    session: SessionDep,
+    current_user: CurrentUser,
+):
+    """
+    使用 Agent Harness 分析指定数据集。
+
+    执行流程：
+    用户提问
+    → DeepSeek Planner 决策
+    → 获取 Schema
+    → 生成并安全执行 SQL
+    → 根据真实结果回答
+    """
+
+    # ======================================
+    # 第一步：验证数据集所有权
+    # ======================================
+
+    dataset = session.exec(
+        select(Dataset).where(
+            Dataset.id == dataset_id,
+            Dataset.owner_id == current_user.id,
+        )
+    ).first()
+
+    if dataset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found",
+        )
+
+    # 数据必须已经成功导入 PostgreSQL
+    if dataset.status != "ready":
+        raise HTTPException(
+            status_code=409,
+            detail="Dataset is not ready",
+        )
+
+    # 检查用户问题
+    question = request.question.strip()
+
+    if not question:
+        raise HTTPException(
+            status_code=422,
+            detail="Question cannot be empty",
+        )
+
+    # ======================================
+    # 第二步：准备当前数据集的表名
+    # ======================================
+
+    table_name = f"ds_{dataset.id.hex}"
+
+    # ======================================
+    # 第三步：创建 DeepSeek 决策器
+    # ======================================
+
+    planner = DeepSeekPlanner(
+        table_name=table_name,
+    )
+
+    # ======================================
+    # 第四步：创建真实数据库工具
+    # ======================================
+
+    tools = DatasetAgentTools(
+        dataset_id=dataset.id,
+        session=session,
+        current_user=current_user,
+    )
+
+    # ======================================
+    # 第五步：组装 Agent Harness
+    # ======================================
+
+    harness = AgentHarness(
+        planner=planner,
+        schema_tool=tools.get_schema,
+        sql_tool=tools.execute_sql,
+        max_steps=6,
+        max_sql_calls=2,
+    )
+
+    # ======================================
+    # 第六步：执行 Agent
+    # ======================================
+
+    started = perf_counter()
+
+    result = harness.run(question)
+
+    elapsed_ms = round(
+        (perf_counter() - started) * 1000
+    )
+
+    # ======================================
+    # 第七步：整理执行轨迹
+    # ======================================
+
+    traces = []
+
+    for trace in result.state.traces:
+        traces.append(
+            {
+                "step": trace.step,
+                "action": trace.action,
+                "success": trace.success,
+                "duration_ms": trace.duration_ms,
+                "error_code": trace.error_code,
+            }
+        )
+
+    # ======================================
+    # 第八步：返回 Agent 分析结果
+    # ======================================
+
+    return {
+        "dataset_id": str(dataset.id),
+        "question": question,
+        "status": result.status,
+        "answer": result.answer,
+        "error": result.error,
+        "query_result": result.state.query_result,
+        "query_history": result.state.query_history,
+        "elapsed_ms": elapsed_ms,
+        "traces": traces,
+    }
