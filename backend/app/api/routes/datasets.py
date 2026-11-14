@@ -62,6 +62,7 @@ from app.core.sql_guard import UnsafeSQL, validate_sql
 
 # 数据模型
 from app.models import (
+    AgentRun,
     Dataset,
     DatasetCreate,
     DatasetPublic,
@@ -543,7 +544,7 @@ def import_dataset(
             detail="Dataset contains no rows or columns",
         )
 
-    if row_count > 10000 or column_count > 50:
+    if row_count > 30000 or column_count > 50:
         raise HTTPException(
             status_code=413,
             detail="Dataset exceeds import limits",
@@ -1512,6 +1513,155 @@ def list_query_executions(
     }
 
 # ==========================================
+# DataMind Agent - Agent Run History API
+# ==========================================
+
+@router.get("/{dataset_id}/agent/runs")
+def list_agent_runs(
+    dataset_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    limit: int = 20,
+    offset: int = 0,
+):
+    """查询指定数据集的 Agent 运行历史。"""
+
+    # 1. 检查分页参数
+    if not 1 <= limit <= 100:
+        raise HTTPException(
+            status_code=422,
+            detail="limit must be between 1 and 100",
+        )
+
+    if offset < 0:
+        raise HTTPException(
+            status_code=422,
+            detail="offset must be non-negative",
+        )
+
+    # 2. 检查数据集所有权
+    dataset = session.exec(
+        select(Dataset).where(
+            Dataset.id == dataset_id,
+            Dataset.owner_id == current_user.id,
+        )
+    ).first()
+
+    if dataset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found",
+        )
+
+    # 3. 查询当前用户在该数据集上的 Agent 记录
+    filters = (
+        AgentRun.dataset_id == dataset_id,
+        AgentRun.user_id == current_user.id,
+    )
+
+    # 4. 统计记录数量
+    total = session.exec(
+        select(func.count())
+        .select_from(AgentRun)
+        .where(*filters)
+    ).one()
+
+    # 5. 按时间倒序分页
+    records = session.exec(
+        select(AgentRun)
+        .where(*filters)
+        .order_by(
+            AgentRun.created_at.desc(),
+            AgentRun.id.desc(),
+        )
+        .offset(offset)
+        .limit(limit)
+    ).all()
+
+    # 6. 整理返回数据
+    items = [
+        {
+            "id": str(record.id),
+            "question": record.question,
+            "status": record.status,
+            "answer": record.answer,
+            "error_message": record.error_message,
+            "elapsed_ms": record.elapsed_ms,
+            "prompt_tokens": record.prompt_tokens,
+            "completion_tokens": record.completion_tokens,
+            "total_tokens": record.total_tokens,
+            "model_name": record.model_name,
+            "trace_count": len(record.traces or []),
+            "sql_call_count": len(record.query_history or []),
+            "created_at": record.created_at.isoformat(),
+        }
+        for record in records
+    ]
+
+    return {
+        "dataset_id": str(dataset_id),
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "items": items,
+    }
+
+@router.get("/{dataset_id}/agent/runs/{run_id}")
+def get_agent_run(
+    dataset_id: uuid.UUID,
+    run_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+):
+    """查询一次 Agent 运行的完整详情。"""
+
+    # 1. 检查数据集所有权
+    dataset = session.exec(
+        select(Dataset).where(
+            Dataset.id == dataset_id,
+            Dataset.owner_id == current_user.id,
+        )
+    ).first()
+
+    if dataset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found",
+        )
+
+    # 2. 查询指定 Agent 运行记录
+    record = session.exec(
+        select(AgentRun).where(
+            AgentRun.id == run_id,
+            AgentRun.dataset_id == dataset_id,
+            AgentRun.user_id == current_user.id,
+        )
+    ).first()
+
+    if record is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Agent run not found",
+        )
+
+    # 3. 返回完整记录
+    return {
+        "id": str(record.id),
+        "dataset_id": str(record.dataset_id),
+        "question": record.question,
+        "status": record.status,
+        "answer": record.answer,
+        "error_message": record.error_message,
+        "elapsed_ms": record.elapsed_ms,
+        "prompt_tokens": record.prompt_tokens,
+        "completion_tokens": record.completion_tokens,
+        "total_tokens": record.total_tokens,
+        "model_name": record.model_name,
+        "traces": record.traces or [],
+        "query_history": record.query_history or [],
+        "created_at": record.created_at.isoformat(),
+    }
+# ==========================================
 # DataMind Agent - Agent Ask API
 # ==========================================
 
@@ -1524,7 +1674,84 @@ class AgentAskRequest(BaseModel):
     )
 
 
+def update_agent_run_record(
+    run_id: uuid.UUID,
+    *,
+    status: str,
+    elapsed_ms: int,
+    answer: str | None = None,
+    error_message: str | None = None,
+    model_name: str | None = None,
+    prompt_tokens: int = 0,
+    completion_tokens: int = 0,
+    total_tokens: int = 0,
+    traces: list[dict] | None = None,
+    query_history: list[dict] | None = None,
+) -> None:
+    """
+    使用独立 Session 更新 AgentRun。
+
+    不依赖 API 主请求的数据库事务，
+    避免主请求事务回滚时运行记录一起丢失。
+    """
+
+    with SQLModelSession(engine) as log_session:
+        record = log_session.get(AgentRun, run_id)
+
+        if record is None:
+            raise RuntimeError(
+                f"AgentRun not found: {run_id}"
+            )
+
+        record.status = status
+        record.elapsed_ms = elapsed_ms
+        record.answer = answer
+        record.error_message = (
+            error_message[:4000]
+            if error_message
+            else None
+        )
+
+        if model_name is not None:
+            record.model_name = model_name
+
+        record.prompt_tokens = prompt_tokens
+        record.completion_tokens = completion_tokens
+        record.total_tokens = total_tokens
+
+        record.traces = jsonable_encoder(
+            traces or []
+        )
+
+        record.query_history = jsonable_encoder(
+            query_history or []
+        )
+
+        log_session.add(record)
+        log_session.commit()
+
+
+def sum_model_tokens(
+    metrics: list[dict],
+    field: str,
+) -> int:
+    """汇总多次模型调用的 Token 消耗。"""
+
+    total = 0
+
+    for item in metrics:
+        if not isinstance(item, dict):
+            continue
+
+        try:
+            total += int(item.get(field) or 0)
+        except (TypeError, ValueError):
+            continue
+
+    return total
+
 # 2. Agent 分析接口
+
 @router.post("/{dataset_id}/agent/ask")
 def ask_dataset_with_agent(
     dataset_id: uuid.UUID,
@@ -1533,19 +1760,13 @@ def ask_dataset_with_agent(
     current_user: CurrentUser,
 ):
     """
-    使用 Agent Harness 分析指定数据集。
-
-    执行流程：
-    用户提问
-    → DeepSeek Planner 决策
-    → 获取 Schema
-    → 生成并安全执行 SQL
-    → 根据真实结果回答
+    使用 Agent Harness 分析指定数据集，
+    并持久化完整运行记录。
     """
 
-    # ======================================
-    # 第一步：验证数据集所有权
-    # ======================================
+    # =====================================
+    # 1. 验证数据集所有权
+    # =====================================
 
     dataset = session.exec(
         select(Dataset).where(
@@ -1560,14 +1781,12 @@ def ask_dataset_with_agent(
             detail="Dataset not found",
         )
 
-    # 数据必须已经成功导入 PostgreSQL
     if dataset.status != "ready":
         raise HTTPException(
             status_code=409,
             detail="Dataset is not ready",
         )
 
-    # 检查用户问题
     question = request.question.strip()
 
     if not question:
@@ -1576,83 +1795,200 @@ def ask_dataset_with_agent(
             detail="Question cannot be empty",
         )
 
-    # ======================================
-    # 第二步：准备当前数据集的表名
-    # ======================================
+    # =====================================
+    # 2. 创建 AgentRun 初始记录
+    # =====================================
 
-    table_name = f"ds_{dataset.id.hex}"
-
-    # ======================================
-    # 第三步：创建 DeepSeek 决策器
-    # ======================================
-
-    planner = DeepSeekPlanner(
-        table_name=table_name,
-    )
-
-    # ======================================
-    # 第四步：创建真实数据库工具
-    # ======================================
-
-    tools = DatasetAgentTools(
+    run_record = AgentRun(
         dataset_id=dataset.id,
-        session=session,
-        current_user=current_user,
+        user_id=current_user.id,
+        question=question,
+        status="running",
+        traces=[],
+        query_history=[],
     )
 
-    # ======================================
-    # 第五步：组装 Agent Harness
-    # ======================================
+    # 使用独立 Session 创建记录
+    with SQLModelSession(engine) as log_session:
+        log_session.add(run_record)
+        log_session.commit()
+        log_session.refresh(run_record)
 
-    harness = AgentHarness(
-        planner=planner,
-        schema_tool=tools.get_schema,
-        sql_tool=tools.execute_sql,
-        max_steps=6,
-        max_sql_calls=2,
-    )
+    agent_run_id = run_record.id
 
-    # ======================================
-    # 第六步：执行 Agent
-    # ======================================
+    # =====================================
+    # 3. 初始化 Agent
+    # =====================================
 
     started = perf_counter()
+    planner = None
 
-    result = harness.run(question)
+    try:
+        table_name = f"ds_{dataset.id.hex}"
 
-    elapsed_ms = round(
-        (perf_counter() - started) * 1000
-    )
+        planner = DeepSeekPlanner(
+            table_name=table_name,
+        )
 
-    # ======================================
-    # 第七步：整理执行轨迹
-    # ======================================
+        tools = DatasetAgentTools(
+            dataset_id=dataset.id,
+            session=session,
+            current_user=current_user,
+        )
 
-    traces = []
+        harness = AgentHarness(
+            planner=planner,
+            schema_tool=tools.get_schema,
+            sql_tool=tools.execute_sql,
+            max_steps=10,
+            max_sql_calls=6,
+        )
 
-    for trace in result.state.traces:
-        traces.append(
+        # =================================
+        # 4. 执行 Agent
+        # =================================
+
+        result = harness.run(question)
+
+        # =================================
+        # 5. 整理执行轨迹
+        # =================================
+
+        traces = [
             {
                 "step": trace.step,
                 "action": trace.action,
                 "success": trace.success,
                 "duration_ms": trace.duration_ms,
+                "planner_duration_ms": (
+                    trace.planner_duration_ms
+                ),
+                "prompt_tokens": trace.prompt_tokens,
+                "completion_tokens": (
+                    trace.completion_tokens
+                ),
+                "total_tokens": trace.total_tokens,
                 "error_code": trace.error_code,
             }
+            for trace in result.state.traces
+        ]
+
+        # =================================
+        # 6. 汇总模型调用指标
+        # =================================
+
+        model_metrics = planner.call_metrics or []
+
+        prompt_tokens = sum_model_tokens(
+            model_metrics,
+            "prompt_tokens",
         )
 
-    # ======================================
-    # 第八步：返回 Agent 分析结果
-    # ======================================
+        completion_tokens = sum_model_tokens(
+            model_metrics,
+            "completion_tokens",
+        )
+
+        total_tokens = sum_model_tokens(
+            model_metrics,
+            "total_tokens",
+        )
+
+        # =================================
+        # 7. 整理 SQL 查询历史
+        # =================================
+
+        query_history = (
+            result.state.query_history or []
+        )
+
+        elapsed_ms = round(
+            (perf_counter() - started) * 1000
+        )
+
+    except Exception as exc:
+
+        # =================================
+        # 8. Agent 异常：保存失败记录
+        # =================================
+
+        elapsed_ms = round(
+            (perf_counter() - started) * 1000
+        )
+
+        try:
+            update_agent_run_record(
+                agent_run_id,
+                status="failed",
+                elapsed_ms=elapsed_ms,
+                error_message=str(exc),
+                model_name=(
+                    getattr(planner, "model", None)
+                    if planner is not None
+                    else None
+                ),
+            )
+
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "Failed to persist AgentRun failure: %s",
+                agent_run_id,
+            )
+
+        # 保留原始异常
+        raise
+
+    # =====================================
+    # 9. 保存 Agent 最终运行结果
+    # =====================================
+
+    agent_status = (
+        "success"
+        if result.status == "success"
+        else "failed"
+    )
+
+    error_message = (
+        str(result.error)
+        if result.error
+        else None
+    )
+
+    try:
+        update_agent_run_record(
+            agent_run_id,
+            status=agent_status,
+            elapsed_ms=elapsed_ms,
+            answer=result.answer,
+            error_message=error_message,
+            model_name=planner.model,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
+            traces=traces,
+            query_history=query_history,
+        )
+
+    except Exception:
+        logging.getLogger(__name__).exception(
+            "Failed to persist AgentRun result: %s",
+            agent_run_id,
+        )
+
+    # =====================================
+    # 10. 返回 API 结果
+    # =====================================
 
     return {
+        "agent_run_id": str(agent_run_id),
         "dataset_id": str(dataset.id),
         "question": question,
         "status": result.status,
         "answer": result.answer,
         "error": result.error,
         "query_result": result.state.query_result,
-        "query_history": result.state.query_history,
+        "query_history": query_history,
         "elapsed_ms": elapsed_ms,
         "traces": traces,
+        "model_metrics": model_metrics,
     }

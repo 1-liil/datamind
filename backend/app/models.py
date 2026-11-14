@@ -2,6 +2,8 @@ import uuid
 from datetime import UTC, datetime
 
 from pydantic import EmailStr
+from sqlalchemy import Column
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -228,3 +230,201 @@ class DatasetPublic(DatasetBase):
     file_name: str | None
     status: str
     created_at: datetime
+
+# ==========================================
+# DataMind Agent - SQL 查询执行记录
+# ==========================================
+
+class QueryExecution(SQLModel, table=True):
+    __tablename__ = "query_execution"
+
+    # 每条查询记录的唯一 ID
+    id: uuid.UUID = Field(
+        default_factory=uuid.uuid4,
+        primary_key=True,
+    )
+
+    # 关联的数据集
+    dataset_id: uuid.UUID = Field(
+        foreign_key="dataset.id",
+        nullable=False,
+        index=True,
+        ondelete="CASCADE",
+    )
+
+    # 发起查询的用户
+    user_id: uuid.UUID = Field(
+        foreign_key="user.id",
+        nullable=False,
+        index=True,
+        ondelete="CASCADE",
+    )
+
+    # 用户输入的自然语言问题
+    question: str = Field(
+        min_length=1,
+        max_length=4000,
+    )
+
+    # DeepSeek 生成的 SQL
+    # 如果模型生成失败，可以为 None
+    generated_sql: str | None = Field(
+        default=None,
+    )
+
+    # 查询状态
+    # started / success / generation_failed
+    # validation_failed / execution_failed
+    status: str = Field(
+        default="started",
+        max_length=32,
+        index=True,
+    )
+
+    # 整次 AI 问答的耗时，单位毫秒
+    total_duration_ms: int | None = Field(
+        default=None,
+    )
+    # DeepSeek 生成 SQL 的耗时
+    generation_duration_ms: int | None = Field(
+        default=None,
+    )
+
+    # SQLGlot 安全校验耗时
+    validation_duration_ms: int | None = Field(
+        default=None,
+    )
+
+    # PostgreSQL 查询执行耗时
+    execution_duration_ms: int | None = Field(
+        default=None,
+    )
+
+    # DeepSeek 生成中文分析结论的耗时
+    answer_duration_ms: int | None = Field(
+        default=None,
+    )
+    # 查询返回的行数
+    row_count: int | None = Field(
+        default=None,
+    )
+
+    # 查询失败时的错误信息
+    error_message: str | None = Field(
+        default=None,
+    )
+
+    # 记录创建时间
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        nullable=False,
+        index=True,
+    )
+
+# ==========================================
+# DataMind Agent - AgentRun 完整运行记录
+# ==========================================
+
+class AgentRun(SQLModel, table=True):
+    """记录一次完整的 Agent 执行任务。"""
+
+    __tablename__ = "agent_run"
+
+    # 1. 运行记录唯一 ID
+    id: uuid.UUID = Field(
+        default_factory=uuid.uuid4,
+        primary_key=True,
+    )
+
+    # 2. 关联数据集
+    dataset_id: uuid.UUID = Field(
+        foreign_key="dataset.id",
+        nullable=False,
+        index=True,
+        ondelete="CASCADE",
+    )
+
+    # 3. 发起任务的用户
+    user_id: uuid.UUID = Field(
+        foreign_key="user.id",
+        nullable=False,
+        index=True,
+        ondelete="CASCADE",
+    )
+
+    # 4. 用户提出的问题
+    question: str = Field(
+        min_length=1,
+        max_length=4000,
+    )
+
+    # 5. Agent 运行状态
+    # running / success / failed
+    status: str = Field(
+        default="running",
+        max_length=32,
+        index=True,
+    )
+
+    # 6. 最终回答
+    answer: str | None = Field(
+        default=None,
+    )
+
+    # 7. 失败原因
+    error_message: str | None = Field(
+        default=None,
+    )
+
+    # 8. 整次 Agent 运行耗时（毫秒）
+    elapsed_ms: int | None = Field(
+        default=None,
+    )
+
+    # 9. 模型使用量
+    prompt_tokens: int | None = Field(
+        default=None,
+    )
+
+    completion_tokens: int | None = Field(
+        default=None,
+    )
+
+    total_tokens: int | None = Field(
+        default=None,
+    )
+
+    # 10. 使用的模型名称
+    model_name: str | None = Field(
+        default=None,
+        max_length=100,
+    )
+
+    # 11. 完整执行轨迹
+    # 包含 Planner 决策、工具执行、耗时和 Token
+    traces: list[dict] = Field(
+        default_factory=list,
+        sa_column=Column(
+            JSONB,
+            nullable=False,
+            default=list,
+        ),
+    )
+
+    # 12. SQL 查询历史
+    # 保存每次 SQL 的执行摘要和必要结果预览
+    query_history: list[dict] = Field(
+        default_factory=list,
+        sa_column=Column(
+            JSONB,
+            nullable=False,
+            default=list,
+        ),
+    )
+
+    # 13. 创建时间
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        nullable=False,
+        index=True,
+    )

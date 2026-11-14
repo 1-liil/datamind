@@ -141,11 +141,31 @@ class DatasetAgentTools:
                 table_name=schema["table_name"],
                 allowed_columns=allowed_columns,
             )
-        except UnsafeSQL:
+        except UnsafeSQL as exc:
+            # The SQL guard stays authoritative. Only syntactic/schema mistakes
+            # get a bounded opportunity to be rewritten by the Planner.
+            reason = str(exc)
+            repairable = reason.startswith((
+                "Unsupported SQL operation:",
+                "Unknown column:",
+                "Invalid SQL syntax",
+            ))
+            if repairable:
+                return ToolResult(
+                    ok=False,
+                    error_code="sql_rewrite_required",
+                    safe_message=(
+                        f"SQL 不符合当前允许的查询语法：{reason[:100]}。"
+                        "请仅使用当前表的单表 SELECT、GROUP BY、"
+                        "SUM、COUNT、WHERE、ORDER BY 等支持的语法重写；"
+                        "不要使用 CASE、JOIN、WITH、窗口函数。"
+                    ),
+                )
+            # Explicit security rejections remain non-retryable.
             return ToolResult(
                 ok=False,
                 error_code="validation_failed",
-                safe_message="SQL 未通过安全校验",
+                safe_message="SQL 违反当前安全访问规则，已拒绝",
             )
         except Exception:
             logger.exception("Agent SQL validation failed")
@@ -217,7 +237,14 @@ class DatasetAgentTools:
             data={
                 "executed_sql": result.get("executed_sql"),
                 "row_count": result.get("row_count"),
-                "rows": rows[:20],
-                "truncated": len(rows) > 20,
+                "rows": rows[:100],
+                "truncated": (
+                    bool(result.get("truncated", False))
+                    or len(rows) > 100
+                    or (
+                        type(result.get("row_count")) is int
+                        and result["row_count"] > len(rows)
+                    )
+                ),
             },
         )

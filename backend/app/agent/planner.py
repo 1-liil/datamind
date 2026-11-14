@@ -7,8 +7,10 @@
 
 import json
 import os
-
+from time import perf_counter
 from openai import OpenAI
+from app.agent.analysis_evidence import build_sales_comparison_evidence
+from app.agent.country_comparison import build_country_comparison_facts
 
 from app.agent.orchestrator import (
     AgentDecision,
@@ -40,6 +42,8 @@ class DeepSeekPlanner:
         )
 
         self.model = os.environ["DEEPSEEK_MODEL"]
+        # 记录当前 Agent 任务中每次模型调用的指标
+        self.call_metrics: list[dict] = []
 
     def __call__(self, state: AgentState) -> AgentDecision:
         """根据 Agent 当前状态选择下一步动作。"""
@@ -65,7 +69,7 @@ class DeepSeekPlanner:
         # 每次只向模型提供最多 10 行数据
         query_history = []
 
-        for item in state.query_history[-3:]:
+        for item in state.query_history[-6:]:
             rows = item.get("rows", [])
 
             query_history.append(
@@ -73,10 +77,9 @@ class DeepSeekPlanner:
                     "sql": item.get("sql"),
                     "row_count": item.get("row_count"),
                     "rows": rows[:10],
-                    "truncated": (
-                        item.get("truncated", False)
-                        or len(rows) > 10
-                    ),
+                    # Database truncation != 10-row prompt preview.
+                    "truncated": bool(item.get("truncated", False)),
+                    "preview_limited": len(rows) > 10,
                 }
             )
 
@@ -119,6 +122,8 @@ class DeepSeekPlanner:
 
 3. finish
 
+3. finish
+
 根据已经执行成功的真实查询结果回答问题。
 
 要求：
@@ -128,6 +133,16 @@ class DeepSeekPlanner:
 - 不能编造数字或分析结论。
 - 如果数据不足，必须说明局限。
 - 使用简洁自然的中文。
+
+当用户要求综合业务分析时：
+- 按照“总体变化、分维度分析、综合结论、局限性”组织回答。
+- 优先展示关键数据、变化额和变化率。
+- 环比变化率 = (本期值 - 上期值) / 上期值。
+- 下降贡献率 = 某分组下降金额 / 整体净下降金额。
+- 若其他分组出现增长，贡献率可能为负数，某分组贡献率也可能超过100%。
+- 对没有查询证据的指标，不得自行补充数字。
+- 区分数据事实、可能解释和未经验证的因果关系。
+- 避免重复叙述，尽量将综合报告控制在1200个汉字以内。
 
 【Agent 决策规则】
 
@@ -171,6 +186,20 @@ class DeepSeekPlanner:
 - 不得因为数据库存在某个字段，
   就擅自改变用户原本的问题。
 
+【确定性分析证据】
+- 若上下文 calculated_facts 非空，其中的数值由程序从 SQL 结果计算。
+- 综合报告优先直接使用 calculated_facts 的金额、变化率和贡献率。
+- calculated_facts 的 dimensions 按 region/category/channel 区分，禁止跨维度误写。
+- 不得把地区、品类、渠道的贡献率相加，不能把相关性写成因果关系。
+- 若某维度不存在计算结果，不得凭空补充该维度的数字。
+
+【国家两月销售对比】
+- country_comparison_facts 由所有已成功返回的 country/month 汇总行确定性计算，且与两月总额对账；其中 top_5_declining_countries 已按下降额排列。
+- 当用户仅要求两月总体对比、国家下降前五名、数据事实及可能解释，且 country_comparison_facts 非空且 periods 与问题一致时，应直接选择 finish，不再调用 SQL。
+- query_history[].preview_limited 只表示提示词预览展示前10行，并不表示 SQL 结果被截断；只有 truncated=true 才表示底层结果不完整。
+- 当 country_comparison_facts 为空时，不得凭预览结果猜测下降前五名；先检查查询是否覆盖了两个完整月份并返回足够的分组记录。
+- 这个证据只适用于 country 分组，不得用于 region/category/channel 的报告。
+
 【返回格式】
 
 只能返回一个 JSON 对象。
@@ -189,7 +218,16 @@ class DeepSeekPlanner:
         # 4. 构造当前 Agent 上下文
         # ======================================
 
+        calculated_facts = build_sales_comparison_evidence(
+            state.query_history
+        )
+        country_comparison_facts = build_country_comparison_facts(
+            state.query_history
+        )
+
         context = {
+            "calculated_facts": calculated_facts,
+            "country_comparison_facts": country_comparison_facts,
             "question": state.question,
             "table": self.full_table_name,
             "schema": schema_text,
@@ -222,29 +260,65 @@ class DeepSeekPlanner:
         # 5. 调用 DeepSeek 进行决策
         # ======================================
 
-        completion = self.client.chat.completions.create(
-            model=self.model,
-            messages=[
-                {
-                    "role": "system",
-                    "content": system_prompt,
+
+        # 记录每次 DeepSeek 请求的耗时与 Token
+        started = perf_counter()
+
+        try:
+            completion = self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": system_prompt,
+                    },
+                    {
+                        "role": "user",
+                        "content": json.dumps(
+                            context,
+                            ensure_ascii=False,
+                            default=str,
+                        ),
+                    },
+                ],
+                response_format={"type": "json_object"},
+                temperature=0,
+                max_tokens=2400,
+                extra_body={
+                    "thinking": {"type": "disabled"}
                 },
-                {
-                    "role": "user",
-                    "content": json.dumps(
-                        context,
-                        ensure_ascii=False,
-                        default=str,
-                    ),
-                },
-            ],
-            response_format={"type": "json_object"},
-            temperature=0,
-            max_tokens=800,
-            extra_body={
-                "thinking": {"type": "disabled"}
-            },
-        )
+            )
+        except Exception:
+            self.call_metrics.append({
+                "success": False,
+                "duration_ms": round(
+                    (perf_counter() - started) * 1000
+                ),
+                "prompt_tokens": None,
+                "completion_tokens": None,
+                "total_tokens": None,
+            })
+            raise
+
+        # 请求成功后读取 API 返回的 Token 使用量
+        usage = completion.usage
+
+        self.call_metrics.append({
+            "success": True,
+            "duration_ms": round(
+                (perf_counter() - started) * 1000
+            ),
+            "prompt_tokens": (
+                usage.prompt_tokens if usage else None
+            ),
+            "completion_tokens": (
+                usage.completion_tokens if usage else None
+            ),
+            "total_tokens": (
+                usage.total_tokens if usage else None
+            ),
+        })
+
 
         # ======================================
         # 6. 检查模型返回内容

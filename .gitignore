@@ -15,3 +15,15 @@ backend/app/frontend/
 /backend/test_sales.csv
 /backend/test_sales.xlsx
 /backend/test_deepseek_connection.py
+# DataMind local backups
+**/*.bak_before_*
+**/*.tsx.bak
+
+# Temporary patch packages
+/datamind_*.zip
+/apply_*_v1.py
+/README_*_v1.txt
+/patch_datamind_agent.py
+
+# Generated evaluation datasets and outputs
+/backend/evals/data/

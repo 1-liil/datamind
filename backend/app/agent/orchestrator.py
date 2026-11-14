@@ -1,15 +1,23 @@
+"""DataMind Agent - 有界执行循环和统一步骤指标。
 
+每个 StepTrace 对应一次 Planner 决策及其随后的一次工具调用；
+finish 没有工具耗时。SQL 安全边界由实际 SQL 工具保证。
+"""
+
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from time import perf_counter
 from typing import Any, Literal
-import logging
+
+from app.agent.report_validator import validate_and_render_sales_report
+from app.agent.country_report import render_if_verified
 
 
 Action = Literal["get_schema", "execute_sql", "finish"]
+logger = logging.getLogger(__name__)
 
 
-# Agent 一次只能选择一个允许的动作
 @dataclass(frozen=True)
 class AgentDecision:
     action: Action
@@ -17,7 +25,6 @@ class AgentDecision:
     answer: str = ""
 
 
-# 工具执行结果
 @dataclass
 class ToolResult:
     ok: bool
@@ -26,42 +33,35 @@ class ToolResult:
     safe_message: str = ""
 
 
-# 一步执行轨迹
 @dataclass
 class StepTrace:
     step: int
     action: str
     success: bool
-    duration_ms: int
+    duration_ms: int  # 工具调用耗时；finish 为 0
     error_code: str | None = None
+    safe_message: str | None = None
+    attempted_sql: str | None = None
 
+    # 同一步中，Planner 决策的耗时（包含模型请求和本地解析）
+    planner_duration_ms: int | None = None
+    # DeepSeek 返回的 Token 数；模拟 Planner 时可能没有
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    total_tokens: int | None = None
 
-# 当前任务状态
 
 @dataclass
 class AgentState:
     question: str
     schema: dict[str, Any] | None = None
-
-    # 最近一次成功的查询结果
     query_result: dict[str, Any] | None = None
-
-    # 所有成功的查询结果，供多步骤分析使用
-    query_history: list[dict[str, Any]] = field(
-        default_factory=list
-    )
-
-    # 记录最近尝试的 SQL，便于错误修复
+    query_history: list[dict[str, Any]] = field(default_factory=list)
     last_sql: str | None = None
     last_error: str | None = None
-
-    traces: list[StepTrace] = field(
-        default_factory=list
-    )
+    traces: list[StepTrace] = field(default_factory=list)
 
 
-
-# 整个 Agent 任务的执行结果
 @dataclass
 class AgentRun:
     status: Literal["success", "failed"]
@@ -77,8 +77,8 @@ class AgentHarness:
         planner: Callable[[AgentState], AgentDecision],
         schema_tool: Callable[[], ToolResult],
         sql_tool: Callable[[str], ToolResult],
-        max_steps: int = 6,
-        max_sql_calls: int = 2,
+        max_steps: int = 10,
+        max_sql_calls: int = 6,
     ):
         if max_steps < 1 or max_sql_calls < 1:
             raise ValueError("Execution limits must be positive")
@@ -92,6 +92,7 @@ class AgentHarness:
     def run(self, question: str) -> AgentRun:
         state = AgentState(question=question)
         sql_calls = 0
+        last_report_rejection_sql_calls: int | None = None
 
         def fail(reason: str) -> AgentRun:
             return AgentRun(
@@ -104,127 +105,193 @@ class AgentHarness:
         if not question.strip():
             return fail("empty_question")
 
-        # Agent 执行循环
         for step in range(1, self.max_steps + 1):
+            # An entirely evidence-based report can finish without another model call.
+            # Only applies to R01-like two-month country sales questions and only
+            # after complete, reconciled successful SQL query results exist.
+            verified_country_answer = render_if_verified(question, state.query_history)
+            if verified_country_answer is not None:
+                state.traces.append(StepTrace(
+                    step=step,
+                    action="finish",
+                    success=True,
+                    duration_ms=0,
+                    planner_duration_ms=0,
+                    prompt_tokens=0,
+                    completion_tokens=0,
+                    total_tokens=0,
+                ))
+                return AgentRun(
+                    status="success",
+                    answer=verified_country_answer,
+                    error=None,
+                    state=state,
+                )
+            # 获取这次决策前的指标数量，用于将 Token 关联到正确步骤
+            before_metrics = getattr(self.planner, "call_metrics", None)
+            before_count = (
+                len(before_metrics)
+                if isinstance(before_metrics, list)
+                else 0
+            )
 
-            # 1. 让 Planner 决定下一步
+            started = perf_counter()
+            decision: AgentDecision | None = None
+            planner_failed = False
+
             try:
                 decision = self.planner(state)
             except Exception:
-                logging.getLogger(__name__).exception(
-                    "Agent planner failed"
-                )
-                return fail("planner_failed")
+                logger.exception("Agent planner failed")
+                planner_failed = True
 
-            # 2. 检查动作是否合法
-            if decision.action not in {
-                "get_schema",
-                "execute_sql",
-                "finish",
-            }:
-                return fail("invalid_action")
+            planner_duration_ms = max(
+                0, round((perf_counter() - started) * 1000)
+            )
 
-            # 3. Agent 主动结束任务
-            if decision.action == "finish":
+            # 不是所有 Planner 都提供 Token：模拟 Planner 的字段会是 None
+            after_metrics = getattr(self.planner, "call_metrics", None)
+            metric: dict[str, Any] = {}
+            if (
+                isinstance(after_metrics, list)
+                and len(after_metrics) > before_count
+                and isinstance(after_metrics[-1], dict)
+            ):
+                metric = after_metrics[-1]
 
-                # 必须执行过真实数据查询才能给出结果
-                if state.query_result is None:
-                    return fail("no_query_result")
-
-                if not decision.answer.strip():
-                    return fail("empty_answer")
-
+            def record(
+                action: str,
+                success: bool,
+                duration_ms: int = 0,
+                error_code: str | None = None,
+                safe_message: str | None = None,
+            ) -> None:
                 state.traces.append(
                     StepTrace(
                         step=step,
-                        action="finish",
-                        success=True,
-                        duration_ms=0,
+                        action=action,
+                        success=success,
+                        duration_ms=duration_ms,
+                        error_code=error_code,
+                        safe_message=safe_message,
+                        attempted_sql=(
+                            decision.sql
+                            if decision is not None
+                            and action == 'execute_sql'
+                            and not success
+                            else None
+                        ),
+                        planner_duration_ms=planner_duration_ms,
+                        prompt_tokens=metric.get("prompt_tokens"),
+                        completion_tokens=metric.get("completion_tokens"),
+                        total_tokens=metric.get("total_tokens"),
                     )
                 )
 
+            if planner_failed or decision is None:
+                record("planner", False, error_code="planner_failed")
+                return fail("planner_failed")
+
+            if decision.action not in {
+                "get_schema", "execute_sql", "finish"
+            }:
+                record(str(decision.action), False, error_code="invalid_action")
+                return fail("invalid_action")
+
+            if decision.action == "finish":
+                if state.query_result is None:
+                    record("finish", False, error_code="no_query_result")
+                    return fail("no_query_result")
+                if not decision.answer.strip():
+                    record("finish", False, error_code="empty_answer")
+                    return fail("empty_answer")
+
+                # V1: only for explicit two-month sales decline questions that
+                # request region/category/channel. Other tasks are unchanged.
+                report_check = validate_and_render_sales_report(
+                    state.question, state.query_history
+                )
+                if report_check.applicable and not report_check.ok:
+                    record("finish", False, error_code=report_check.error_code)
+                    # Never turn incomplete evidence into a successful report.
+                    # Give the Planner one chance to query missing evidence;
+                    # repeated finish without any new SQL fails instead of looping.
+                    if last_report_rejection_sql_calls == sql_calls or step >= self.max_steps:
+                        return fail(report_check.error_code or "report_evidence_incomplete")
+                    last_report_rejection_sql_calls = sql_calls
+                    state.last_error = report_check.safe_message[:200]
+                    continue
+
+                final_answer = (
+                    report_check.answer
+                    if report_check.applicable and report_check.answer is not None
+                    else decision.answer
+                )
+                record("finish", True)
                 return AgentRun(
                     status="success",
-                    answer=decision.answer,
+                    answer=final_answer,
                     error=None,
                     state=state,
                 )
 
-            # 4. 查询表结构
-            if decision.action == "get_schema":
-                tool = self.schema_tool
-
-            # 5. 执行 SQL
-            else:
+            if decision.action == "execute_sql":
                 if state.schema is None:
+                    record("execute_sql", False, error_code="schema_required")
                     return fail("schema_required")
 
                 if sql_calls >= self.max_sql_calls:
+                    record("execute_sql", False, error_code="sql_call_limit")
                     return fail("sql_call_limit")
 
                 if (
                     not decision.sql.strip()
                     or len(decision.sql) > 10000
                 ):
+                    record("execute_sql", False, error_code="invalid_sql_input")
                     return fail("invalid_sql_input")
 
                 sql_calls += 1
                 state.last_sql = decision.sql
 
-                tool = lambda sql=decision.sql: (
-                    self.sql_tool(sql)
-                )
-
-            # 6. 调用工具，并记录耗时
-            started = perf_counter()
-
+            tool_started = perf_counter()
             try:
-                result = tool()
+                if decision.action == "get_schema":
+                    result = self.schema_tool()
+                else:
+                    result = self.sql_tool(decision.sql)
             except Exception:
-                logging.getLogger(__name__).exception(
-                    "Agent tool execution failed"
+                logger.exception("Agent tool execution failed")
+                tool_duration_ms = max(
+                    0, round((perf_counter() - tool_started) * 1000)
                 )
-                state.traces.append(
-                    StepTrace(
-                        step=step,
-                        action=decision.action,
-                        success=False,
-                        duration_ms=round(
-                            (perf_counter() - started) * 1000
-                        ),
-                        error_code="internal_tool_error",
-                    )
+                record(
+                    decision.action,
+                    False,
+                    duration_ms=tool_duration_ms,
+                    error_code="internal_tool_error",
                 )
                 return fail("internal_tool_error")
 
-            duration_ms = max(
-                0,
-                round((perf_counter() - started) * 1000),
+            tool_duration_ms = max(
+                0, round((perf_counter() - tool_started) * 1000)
+            )
+            record(
+                decision.action,
+                result.ok,
+                duration_ms=tool_duration_ms,
+                error_code=result.error_code,
+                safe_message=result.safe_message if not result.ok else None,
             )
 
-            state.traces.append(
-                StepTrace(
-                    step=step,
-                    action=decision.action,
-                    success=result.ok,
-                    duration_ms=duration_ms,
-                    error_code=result.error_code,
-                )
-            )
-
-            # 7. 工具成功
             if result.ok:
                 state.last_error = None
 
                 if decision.action == "get_schema":
                     state.schema = result.data
-
-
-                elif decision.action == "execute_sql":
+                else:
                     state.query_result = result.data
-
                     rows = result.data.get("rows", [])
-
                     state.query_history.append(
                         {
                             "sql": (
@@ -232,39 +299,46 @@ class AgentHarness:
                                 or decision.sql
                             ),
                             "row_count": result.data.get("row_count"),
-                            "rows": rows[:10],
+                            # Store up to 100 returned rows for calculations.
+                            # Display/LLM previews are separately limited to 10.
+                            "rows": rows[:100],
                             "truncated": (
-                                result.data.get("truncated", False)
-                                or len(rows) > 10
+                                bool(result.data.get("truncated", False))
+                                or len(rows) > 100
+                                or (
+                                    type(result.data.get("row_count")) is int
+                                    and result.data["row_count"] > len(rows)
+                                )
                             ),
                         }
                     )
-                
-
-                # 回到循环，让 Planner 决定下一步
                 continue
 
-            # 8. 工具失败：只暴露安全的反馈
-            state.last_error = (
-                result.safe_message[:200]
-                or "工具执行失败"
-            )
+            # 不向模型暴露数据库原始异常、调用栈等内部信息
+            state.last_error = result.safe_message[:200] or "工具执行失败"
 
-            # Schema 失败，不能继续查询
             if decision.action == "get_schema":
-                return fail(
-                    result.error_code or "schema_failed"
-                )
+                return fail(result.error_code or "schema_failed")
 
-            # SQL 安全校验失败：直接停止
-            # 绝不绕过安全规则
+            # 既有规则：安全校验失败不允许自动重试
             if result.error_code == "validation_failed":
                 return fail("validation_failed")
 
-            # 仅允许执行类错误进入有限重试循环
-            if result.error_code != "execution_failed":
-                return fail(
-                    result.error_code or "tool_failed"
-                )
+            # 仅对已归类为可修复的数据库执行错误进行有限重试
+            if result.error_code not in {"execution_failed", "sql_rewrite_required"}:
+                return fail(result.error_code or "tool_failed")
 
+        verified_country_answer = render_if_verified(question, state.query_history)
+        if verified_country_answer is not None:
+            state.traces.append(StepTrace(
+                step=len(state.traces) + 1,
+                action="finish",
+                success=True,
+                duration_ms=0,
+                planner_duration_ms=0,
+                prompt_tokens=0,
+                completion_tokens=0,
+                total_tokens=0,
+            ))
+            return AgentRun(status="success", answer=verified_country_answer, error=None, state=state)
         return fail("max_steps_exceeded")
