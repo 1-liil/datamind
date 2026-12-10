@@ -675,22 +675,33 @@ def multiturn() -> list[Template]:
             ["orders"], ["order_date", "status"], tags=["多轮", "条件继承"]))
     # 5.2 time modification
     for i, (label, lo, hi) in enumerate(base_periods + base_periods[:1]):
+        # the month immediately BEFORE the period -> lo minus one month.
+        # (Using hi-1day was wrong: for H1 that yields the last month INSIDE
+        # the period, i.e. 2025-06, and the resulting range is empty.)
+        _dt = __import__("datetime")
+        lo_dt = _dt.date.fromisoformat(lo)
+        prev_lo_dt = (lo_dt.replace(day=1) - _dt.timedelta(days=1)).replace(day=1)
+        prev_label = prev_lo_dt.strftime("%Y-%m")
         out.append(T(
             f"mt_time_{i}", "multiturn", "hard",
+            # "环比上一个月" is genuinely ambiguous for a multi-month period:
+            # for H1 it can mean the month before H1 (2024-12) or the last month
+            # inside H1 (2025-06). Both readings are defensible, so the period
+            # is named explicitly instead of leaving it to interpretation.
             f"第 1 轮：{label} 的订单总额是多少？"
-            f" || 第 2 轮：换成环比上一个月再看一次总额。"
+            f" || 第 2 轮：再看紧邻 {label} 之前那一个月（即 {prev_label}）的订单总额。"
             f" || 第 3 轮：把这两个数字的差额也算出来。",
             "SELECT SUM(order_total) AS t FROM retail.orders "
             f"WHERE order_date >= '{lo}' AND order_date < '{hi}'"
             " [[TURN2]] SELECT SUM(order_total) AS t FROM retail.orders "
-            "WHERE order_date >= (date '" + hi + "' - interval '1 month') "
-            "AND order_date < date '" + hi + "'"
+            "WHERE order_date >= '" + prev_label + "-01' "
+            "AND order_date < '" + lo + "'"
             " [[TURN3]] SELECT a.t - b.t AS diff FROM "
             "(SELECT SUM(order_total) t FROM retail.orders "
             f" WHERE order_date >= '{lo}' AND order_date < '{hi}') a, "
             "(SELECT SUM(order_total) t FROM retail.orders "
-            " WHERE order_date >= (date '" + hi + "' - interval '1 month') "
-            " AND order_date < date '" + hi + "') b",
+            " WHERE order_date >= '" + prev_label + "-01' "
+            " AND order_date < '" + lo + "') b",
             ["orders"], ["order_total", "order_date"], tags=["多轮", "时间修改"]))
     # 5.3 metric switching
     for i, (label, lo, hi) in enumerate(base_periods + base_periods[:1]):

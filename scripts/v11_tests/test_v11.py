@@ -522,6 +522,33 @@ class TestRunnerWriteDiscipline:
 # ---------------------------------------------------------------------------
 # Decimal / multi-turn comparison (acceptance brief 5.4)
 # ---------------------------------------------------------------------------
+class TestMultiturnTolerance:
+    """Multi-turn grading must use the same numeric tolerance as single-turn.
+
+    A model that correctly applies ROUND(x,4) returns 6128.9107 while the gold
+    scalar is 6128.910692416155. Matching on 6-decimal string keys rejected that
+    as a failed turn (measured: Q0357/Q0359 wrongly marked wrong).
+    """
+
+    def test_rounded_value_matches_full_precision(self):
+        from run_ablation import _turn_present
+        want = [[{"aov": 6128.910692416155}]]
+        got = [{"aov": __import__("decimal").Decimal("6128.9107")}]
+        assert _turn_present(want[0], got, False)
+
+    def test_plainly_different_value_still_fails(self):
+        from run_ablation import _turn_present
+        want = [[{"aov": 6128.91}]]
+        got = [{"aov": __import__("decimal").Decimal("9999.99")}]
+        assert not _turn_present(want[0], got, False)
+
+    def test_missing_turn_value_still_fails(self):
+        from run_ablation import _turn_present
+        want = [[{"x": 12345}]]
+        got = [{"a": 1, "b": 2}]
+        assert not _turn_present(want[0], got, False)
+
+
 class TestTemporalRepresentationEquivalence:
     """Two correct SQL statements may render the same month differently.
 

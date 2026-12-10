@@ -499,9 +499,11 @@ def _turn_present(want: list[dict], got: list[dict], ordered: bool) -> bool:
     if compare_results(got, want, CompareConfig(ordered=ordered)).equal:
         return True
     if len(got) == 1 and len(want) == 1:
-        got_vals = set(_numset(got[0].values()))
-        need = _numset(want[0].values())
-        return need.issubset(got_vals)
+        # Scalar-subset match. Must use the SAME tolerance as compare_results:
+        # matching on 6-decimal string keys rejected a model that correctly
+        # applied ROUND(...,4) (6128.9107) against a gold of 6128.910692416155,
+        # i.e. a difference of 8e-6 wrongly failed the turn.
+        return _values_present(want[0].values(), got[0].values())
     # column-subset match: every expected column name exists with equal values
     wcols = set(want[0].keys()) if want and isinstance(want[0], dict) else set()
     gcols = set(got[0].keys()) if got and isinstance(got[0], dict) else set()
@@ -509,6 +511,35 @@ def _turn_present(want: list[dict], got: list[dict], ordered: bool) -> bool:
         return compare_results([{c: r[c] for c in wcols} for r in got], want,
                                CompareConfig(ordered=ordered)).equal
     return False
+
+
+def _values_present(wanted, available) -> bool:
+    """Every wanted scalar must match some available scalar within tolerance.
+
+    Numbers compare with the comparator's rtol/atol; everything else compares
+    after the same normalisation compare_results uses. Greedy matching is
+    sufficient here because a single merged row rarely holds two distinct
+    values that both fall inside tolerance.
+    """
+    avail = list(available)
+    used: set[int] = set()
+    for w in wanted:
+        if w is None:
+            hit = any(a is None for i, a in enumerate(avail) if i not in used)
+        else:
+            hit = False
+            for i, a in enumerate(avail):
+                if i in used or a is None:
+                    continue
+                single_w = [{"v": w}]
+                single_a = [{"v": a}]
+                if compare_results(single_a, single_w).equal:
+                    used.add(i)
+                    hit = True
+                    break
+        if not hit:
+            return False
+    return True
 
 
 def _numset(vals) -> set[str]:
