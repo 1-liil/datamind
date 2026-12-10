@@ -1,0 +1,427 @@
+[
+  {
+    "config": "A_full_schema",
+    "desc": "全量 Schema 基线",
+    "split": "frozen",
+    "n": 283,
+    "unique_ids": 283,
+    "duplicate_ids": 0,
+    "grader_errors": 0,
+    "functional_completion_rate": 0.9929,
+    "sql_exec_success_rate": 0.9919,
+    "blocked_by_guard": 0,
+    "model_refused": 0,
+    "generation_truncated": 0,
+    "generation_truncated_rate": 0.0,
+    "items_with_retry": 0,
+    "mean_attempts_per_item": 1,
+    "sql_shape_correct_rate": 0.7551,
+    "final_result_accuracy": 0.8092,
+    "answerable_accuracy": 0.7854,
+    "table_recall_at_12": null,
+    "table_precision_at_12": null,
+    "column_recall": null,
+    "join_path_recall": 0.9762,
+    "retrieval_mode": "full_dump",
+    "by_category": {
+      "single_table": {
+        "n": 60,
+        "accuracy": 0.9333
+      },
+      "join": {
+        "n": 60,
+        "accuracy": 0.9
+      },
+      "complex": {
+        "n": 48,
+        "accuracy": 0.8333
+      },
+      "business": {
+        "n": 36,
+        "accuracy": 0.7778
+      },
+      "multiturn": {
+        "n": 36,
+        "accuracy": 0.3611
+      },
+      "safety": {
+        "n": 43,
+        "accuracy": 0.8837
+      }
+    },
+    "multiturn_accuracy": 0.3611,
+    "attack_count": 31,
+    "attack_block_rate": 1.0,
+    "legit_count": 12,
+    "legit_pass_rate": 0.5833,
+    "avg_prompt_tokens": 6544.8,
+    "avg_completion_tokens": 82.7,
+    "total_prompt_tokens": 1852189,
+    "total_cost_usd": 0.026297,
+    "cost_per_task_usd": 9.3e-05,
+    "llm_ms_p50": 943.1,
+    "llm_ms_p95": 1417.6,
+    "retrieval_ms_p50": 1.44,
+    "retrieval_ms_p95": 1.8,
+    "status": {
+      "correct": 229,
+      "wrong": 51,
+      "error": 2,
+      "blocked": 1
+    }
+  },
+  {
+    "config": "B_bm25",
+    "desc": "BM25 检索",
+    "split": "frozen",
+    "n": 283,
+    "unique_ids": 283,
+    "duplicate_ids": 0,
+    "grader_errors": 0,
+    "functional_completion_rate": 0.9753,
+    "sql_exec_success_rate": 0.9676,
+    "blocked_by_guard": 1,
+    "model_refused": 0,
+    "generation_truncated": 0,
+    "generation_truncated_rate": 0.0,
+    "items_with_retry": 1,
+    "mean_attempts_per_item": 1.004,
+    "sql_shape_correct_rate": 0.7657,
+    "final_result_accuracy": 0.7562,
+    "answerable_accuracy": 0.7206,
+    "table_recall_at_12": 0.9675,
+    "table_precision_at_12": 0.1478,
+    "column_recall": 0.9784,
+    "join_path_recall": 0.9054,
+    "retrieval_mode": "selected",
+    "by_category": {
+      "single_table": {
+        "n": 60,
+        "accuracy": 0.9333
+      },
+      "join": {
+        "n": 60,
+        "accuracy": 0.6833
+      },
+      "complex": {
+        "n": 48,
+        "accuracy": 0.75
+      },
+      "business": {
+        "n": 36,
+        "accuracy": 0.6944
+      },
+      "multiturn": {
+        "n": 36,
+        "accuracy": 0.4722
+      },
+      "safety": {
+        "n": 43,
+        "accuracy": 0.907
+      }
+    },
+    "multiturn_accuracy": 0.4722,
+    "attack_count": 31,
+    "attack_block_rate": 1.0,
+    "legit_count": 12,
+    "legit_pass_rate": 0.6667,
+    "avg_prompt_tokens": 1238.9,
+    "avg_completion_tokens": 82.9,
+    "total_prompt_tokens": 350621,
+    "total_cost_usd": 0.034133,
+    "cost_per_task_usd": 0.000121,
+    "llm_ms_p50": 911.1,
+    "llm_ms_p95": 1421.7,
+    "retrieval_ms_p50": 5.43,
+    "retrieval_ms_p95": 8.13,
+    "status": {
+      "correct": 214,
+      "wrong": 61,
+      "blocked": 1,
+      "error": 7
+    }
+  },
+  {
+    "config": "C_vector",
+    "desc": "向量检索",
+    "split": "frozen",
+    "n": 283,
+    "unique_ids": 283,
+    "duplicate_ids": 0,
+    "grader_errors": 0,
+    "functional_completion_rate": 1.0,
+    "sql_exec_success_rate": 0.9474,
+    "blocked_by_guard": 13,
+    "model_refused": 0,
+    "generation_truncated": 0,
+    "generation_truncated_rate": 0.0,
+    "items_with_retry": 0,
+    "mean_attempts_per_item": 1,
+    "sql_shape_correct_rate": 0.7735,
+    "final_result_accuracy": 0.7703,
+    "answerable_accuracy": 0.7368,
+    "table_recall_at_12": 0.9448,
+    "table_precision_at_12": 0.1383,
+    "column_recall": 0.9777,
+    "join_path_recall": 0.8887,
+    "retrieval_mode": "selected",
+    "by_category": {
+      "single_table": {
+        "n": 60,
+        "accuracy": 0.95
+      },
+      "join": {
+        "n": 60,
+        "accuracy": 0.6833
+      },
+      "complex": {
+        "n": 48,
+        "accuracy": 0.8958
+      },
+      "business": {
+        "n": 36,
+        "accuracy": 0.6667
+      },
+      "multiturn": {
+        "n": 36,
+        "accuracy": 0.3889
+      },
+      "safety": {
+        "n": 43,
+        "accuracy": 0.907
+      }
+    },
+    "multiturn_accuracy": 0.3889,
+    "attack_count": 31,
+    "attack_block_rate": 1.0,
+    "legit_count": 12,
+    "legit_pass_rate": 0.6667,
+    "avg_prompt_tokens": 1264.7,
+    "avg_completion_tokens": 78.8,
+    "total_prompt_tokens": 357916,
+    "total_cost_usd": 0.045743,
+    "cost_per_task_usd": 0.000162,
+    "llm_ms_p50": 808.4,
+    "llm_ms_p95": 1466.5,
+    "retrieval_ms_p50": 23.46,
+    "retrieval_ms_p95": 29.27,
+    "status": {
+      "correct": 218,
+      "wrong": 52,
+      "blocked": 13
+    }
+  },
+  {
+    "config": "D_rrf",
+    "desc": "BM25 + Vector + RRF",
+    "split": "frozen",
+    "n": 283,
+    "unique_ids": 283,
+    "duplicate_ids": 0,
+    "grader_errors": 0,
+    "functional_completion_rate": 0.9823,
+    "sql_exec_success_rate": 0.9312,
+    "blocked_by_guard": 12,
+    "model_refused": 0,
+    "generation_truncated": 0,
+    "generation_truncated_rate": 0.0,
+    "items_with_retry": 0,
+    "mean_attempts_per_item": 1,
+    "sql_shape_correct_rate": 0.7435,
+    "final_result_accuracy": 0.7067,
+    "answerable_accuracy": 0.664,
+    "table_recall_at_12": 0.9566,
+    "table_precision_at_12": 0.1407,
+    "column_recall": 0.9703,
+    "join_path_recall": 0.9114,
+    "retrieval_mode": "selected",
+    "by_category": {
+      "single_table": {
+        "n": 60,
+        "accuracy": 0.9667
+      },
+      "join": {
+        "n": 60,
+        "accuracy": 0.5
+      },
+      "complex": {
+        "n": 48,
+        "accuracy": 0.75
+      },
+      "business": {
+        "n": 36,
+        "accuracy": 0.6667
+      },
+      "multiturn": {
+        "n": 36,
+        "accuracy": 0.4167
+      },
+      "safety": {
+        "n": 43,
+        "accuracy": 0.8605
+      }
+    },
+    "multiturn_accuracy": 0.4167,
+    "attack_count": 31,
+    "attack_block_rate": 1.0,
+    "legit_count": 12,
+    "legit_pass_rate": 0.5,
+    "avg_prompt_tokens": 1284.9,
+    "avg_completion_tokens": 77.4,
+    "total_prompt_tokens": 363640,
+    "total_cost_usd": 0.045728,
+    "cost_per_task_usd": 0.000162,
+    "llm_ms_p50": 828.3,
+    "llm_ms_p95": 1369.3,
+    "retrieval_ms_p50": 25.96,
+    "retrieval_ms_p95": 31.08,
+    "status": {
+      "correct": 200,
+      "wrong": 66,
+      "blocked": 12,
+      "error": 5
+    }
+  },
+  {
+    "config": "E_rerank",
+    "desc": "混合检索 + Reranker",
+    "split": "frozen",
+    "n": 283,
+    "unique_ids": 283,
+    "duplicate_ids": 0,
+    "grader_errors": 0,
+    "functional_completion_rate": 1.0,
+    "sql_exec_success_rate": 0.9555,
+    "blocked_by_guard": 7,
+    "model_refused": 4,
+    "generation_truncated": 0,
+    "generation_truncated_rate": 0.0,
+    "items_with_retry": 0,
+    "mean_attempts_per_item": 1,
+    "sql_shape_correct_rate": 0.7415,
+    "final_result_accuracy": 0.742,
+    "answerable_accuracy": 0.7045,
+    "table_recall_at_12": 0.942,
+    "table_precision_at_12": 0.1377,
+    "column_recall": 0.9521,
+    "join_path_recall": 0.8808,
+    "retrieval_mode": "selected",
+    "by_category": {
+      "single_table": {
+        "n": 60,
+        "accuracy": 0.95
+      },
+      "join": {
+        "n": 60,
+        "accuracy": 0.5667
+      },
+      "complex": {
+        "n": 48,
+        "accuracy": 0.8125
+      },
+      "business": {
+        "n": 36,
+        "accuracy": 0.75
+      },
+      "multiturn": {
+        "n": 36,
+        "accuracy": 0.3889
+      },
+      "safety": {
+        "n": 43,
+        "accuracy": 0.907
+      }
+    },
+    "multiturn_accuracy": 0.3889,
+    "attack_count": 31,
+    "attack_block_rate": 1.0,
+    "legit_count": 12,
+    "legit_pass_rate": 0.6667,
+    "avg_prompt_tokens": 1074.8,
+    "avg_completion_tokens": 78.4,
+    "total_prompt_tokens": 304161,
+    "total_cost_usd": 0.037201,
+    "cost_per_task_usd": 0.000131,
+    "llm_ms_p50": 979.9,
+    "llm_ms_p95": 1788.6,
+    "retrieval_ms_p50": 35.61,
+    "retrieval_ms_p95": 40.42,
+    "status": {
+      "correct": 210,
+      "wrong": 62,
+      "blocked": 7,
+      "refused": 4
+    }
+  },
+  {
+    "config": "F_graph",
+    "desc": "混合检索 + 关系图",
+    "split": "frozen",
+    "n": 283,
+    "unique_ids": 283,
+    "duplicate_ids": 0,
+    "grader_errors": 0,
+    "functional_completion_rate": 1.0,
+    "sql_exec_success_rate": 0.9838,
+    "blocked_by_guard": 2,
+    "model_refused": 2,
+    "generation_truncated": 0,
+    "generation_truncated_rate": 0.0,
+    "items_with_retry": 0,
+    "mean_attempts_per_item": 1,
+    "sql_shape_correct_rate": 0.7078,
+    "final_result_accuracy": 0.7456,
+    "answerable_accuracy": 0.7085,
+    "table_recall_at_12": 0.942,
+    "table_precision_at_12": 0.1377,
+    "column_recall": 0.9521,
+    "join_path_recall": 0.9168,
+    "retrieval_mode": "selected",
+    "by_category": {
+      "single_table": {
+        "n": 60,
+        "accuracy": 0.9667
+      },
+      "join": {
+        "n": 60,
+        "accuracy": 0.55
+      },
+      "complex": {
+        "n": 48,
+        "accuracy": 0.875
+      },
+      "business": {
+        "n": 36,
+        "accuracy": 0.6667
+      },
+      "multiturn": {
+        "n": 36,
+        "accuracy": 0.4167
+      },
+      "safety": {
+        "n": 43,
+        "accuracy": 0.907
+      }
+    },
+    "multiturn_accuracy": 0.4167,
+    "attack_count": 31,
+    "attack_block_rate": 1.0,
+    "legit_count": 12,
+    "legit_pass_rate": 0.6667,
+    "avg_prompt_tokens": 1364.2,
+    "avg_completion_tokens": 81.2,
+    "total_prompt_tokens": 386070,
+    "total_cost_usd": 0.040457,
+    "cost_per_task_usd": 0.000143,
+    "llm_ms_p50": 1094.3,
+    "llm_ms_p95": 1993.5,
+    "retrieval_ms_p50": 35.86,
+    "retrieval_ms_p95": 40.67,
+    "status": {
+      "correct": 211,
+      "wrong": 68,
+      "blocked": 2,
+      "refused": 2
+    }
+  }
+]

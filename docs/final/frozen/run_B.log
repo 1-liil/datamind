@@ -1,0 +1,18 @@
+[eval] 283 items (frozen)
+[budget] cap $0.12 on deepseek-flash
+
+=== B_bm25 (rep 1/1) -> B_bm25_frozen.jsonl
+  [B_bm25] 25/283  $0.0024  ctx≈466
+  [B_bm25] 50/283  $0.0051  ctx≈341
+  [B_bm25] 75/283  $0.0080  ctx≈558
+  [B_bm25] 100/283  $0.0115  ctx≈473
+  [B_bm25] 125/283  $0.0147  ctx≈686
+  [B_bm25] 150/283  $0.0169  ctx≈522
+  [B_bm25] 175/283  $0.0210  ctx≈557
+  [B_bm25] 200/283  $0.0238  ctx≈688
+  [B_bm25] 225/283  $0.0276  ctx≈614
+  [B_bm25] 250/283  $0.0303  ctx≈292
+  [B_bm25] 275/283  $0.0330  ctx≈488
+  accuracy=0.7562 answerable=0.7206 cost=$0.034133
+
+[budget] spent $0.0341 (284 calls)

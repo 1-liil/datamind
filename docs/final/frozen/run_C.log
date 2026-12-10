@@ -1,0 +1,18 @@
+[eval] 283 items (frozen)
+[budget] cap $0.12 on deepseek-flash
+
+=== C_vector (rep 1/1) -> C_vector_frozen.jsonl
+  [C_vector] 25/283  $0.0035  ctx≈539
+  [C_vector] 50/283  $0.0072  ctx≈543
+  [C_vector] 75/283  $0.0112  ctx≈593
+  [C_vector] 100/283  $0.0165  ctx≈582
+  [C_vector] 125/283  $0.0203  ctx≈675
+  [C_vector] 150/283  $0.0234  ctx≈520
+  [C_vector] 175/283  $0.0282  ctx≈651
+  [C_vector] 200/283  $0.0327  ctx≈702
+  [C_vector] 225/283  $0.0376  ctx≈658
+  [C_vector] 250/283  $0.0407  ctx≈529
+  [C_vector] 275/283  $0.0444  ctx≈537
+  accuracy=0.7703 answerable=0.7368 cost=$0.045743
+
+[budget] spent $0.0457 (283 calls)

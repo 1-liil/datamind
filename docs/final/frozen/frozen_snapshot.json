@@ -1,0 +1,36 @@
+{
+  "frozen_at_utc": "2026-12-10T10:32:56+00:00",
+  "git_commit": "8a694d9835ac235e8522d485b9c2e4abef495e35",
+  "git_commit_short": "8a694d9",
+  "note": "grader fixed for question-driven ordering BEFORE this run; dev unchanged by the fix",
+  "model": "deepseek-flash",
+  "params": {
+    "temperature": 0,
+    "thinking": "disabled",
+    "response_format": "json_object"
+  },
+  "output_budget": {
+    "simple": 400,
+    "standard": 700,
+    "complex": 1200
+  },
+  "retry": {
+    "max_attempts": 3,
+    "token_ceiling": 6000,
+    "cost_ceiling_usd": 0.02
+  },
+  "network_retry": {
+    "max": 6,
+    "backoff_s": 2.0
+  },
+  "split": "frozen",
+  "expected_items": 283,
+  "file_hashes": {
+    "eval_set": "70574c292ace24cb",
+    "schema_index": "d7afdb779131acd5",
+    "run_ablation": "8e81489ba2b50255",
+    "compare": "49fc53ff321b6499",
+    "generation": "f4192dad633742f1",
+    "retrieval": "50b5aa708a981b2b"
+  }
+}

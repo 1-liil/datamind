@@ -1,0 +1,18 @@
+[eval] 283 items (frozen)
+[budget] cap $0.12 on deepseek-flash
+
+=== E_rerank (rep 1/1) -> E_rerank_frozen.jsonl
+  [E_rerank] 25/283  $0.0028  ctx≈391
+  [E_rerank] 50/283  $0.0056  ctx≈327
+  [E_rerank] 75/283  $0.0091  ctx≈453
+  [E_rerank] 100/283  $0.0132  ctx≈453
+  [E_rerank] 125/283  $0.0163  ctx≈544
+  [E_rerank] 150/283  $0.0187  ctx≈312
+  [E_rerank] 175/283  $0.0228  ctx≈545
+  [E_rerank] 200/283  $0.0264  ctx≈594
+  [E_rerank] 225/283  $0.0304  ctx≈552
+  [E_rerank] 250/283  $0.0329  ctx≈362
+  [E_rerank] 275/283  $0.0362  ctx≈436
+  accuracy=0.742 answerable=0.7045 cost=$0.037201
+
+[budget] spent $0.0372 (283 calls)

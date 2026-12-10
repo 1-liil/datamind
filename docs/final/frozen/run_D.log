@@ -1,0 +1,18 @@
+[eval] 283 items (frozen)
+[budget] cap $0.12 on deepseek-flash
+
+=== D_rrf (rep 1/1) -> D_rrf_frozen.jsonl
+  [D_rrf] 25/283  $0.0036  ctx≈552
+  [D_rrf] 50/283  $0.0073  ctx≈543
+  [D_rrf] 75/283  $0.0115  ctx≈588
+  [D_rrf] 100/283  $0.0165  ctx≈575
+  [D_rrf] 125/283  $0.0203  ctx≈673
+  [D_rrf] 150/283  $0.0231  ctx≈518
+  [D_rrf] 175/283  $0.0280  ctx≈677
+  [D_rrf] 200/283  $0.0326  ctx≈677
+  [D_rrf] 225/283  $0.0376  ctx≈669
+  [D_rrf] 250/283  $0.0405  ctx≈546
+  [D_rrf] 275/283  $0.0443  ctx≈581
+  accuracy=0.7067 answerable=0.664 cost=$0.045728
+
+[budget] spent $0.0457 (283 calls)

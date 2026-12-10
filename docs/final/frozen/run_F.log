@@ -1,0 +1,18 @@
+[eval] 283 items (frozen)
+[budget] cap $0.12 on deepseek-flash
+
+=== F_graph (rep 1/1) -> F_graph_frozen.jsonl
+  [F_graph] 25/283  $0.0037  ctx≈588
+  [F_graph] 50/283  $0.0079  ctx≈506
+  [F_graph] 75/283  $0.0119  ctx≈567
+  [F_graph] 100/283  $0.0153  ctx≈608
+  [F_graph] 125/283  $0.0184  ctx≈613
+  [F_graph] 150/283  $0.0208  ctx≈494
+  [F_graph] 175/283  $0.0241  ctx≈656
+  [F_graph] 200/283  $0.0275  ctx≈729
+  [F_graph] 225/283  $0.0314  ctx≈688
+  [F_graph] 250/283  $0.0353  ctx≈642
+  [F_graph] 275/283  $0.0394  ctx≈635
+  accuracy=0.7456 answerable=0.7085 cost=$0.040457
+
+[budget] spent $0.0405 (283 calls)

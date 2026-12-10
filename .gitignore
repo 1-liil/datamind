@@ -42,3 +42,6 @@ __pycache__/
 /data/v12_results_prev/
 /data/v12_baseline_prefix/
 /data/v12_perf/
+# Frozen acceptance evidence IS tracked (small, auditable); raw per-question
+# JSONLs are included on purpose so the run can be re-verified.
+!/docs/final/frozen/

@@ -1,0 +1,18 @@
+[eval] 283 items (frozen)
+[budget] cap $0.12 on deepseek-flash
+
+=== A_full_schema (rep 1/1) -> A_full_schema_frozen.jsonl
+  [A_full_schema] 25/283  $0.0015  ctx≈4071
+  [A_full_schema] 50/283  $0.0031  ctx≈4071
+  [A_full_schema] 75/283  $0.0053  ctx≈4071
+  [A_full_schema] 100/283  $0.0084  ctx≈4071
+  [A_full_schema] 125/283  $0.0108  ctx≈4071
+  [A_full_schema] 150/283  $0.0130  ctx≈4071
+  [A_full_schema] 175/283  $0.0162  ctx≈4071
+  [A_full_schema] 200/283  $0.0184  ctx≈4071
+  [A_full_schema] 225/283  $0.0217  ctx≈4071
+  [A_full_schema] 250/283  $0.0239  ctx≈4071
+  [A_full_schema] 275/283  $0.0256  ctx≈4071
+  accuracy=0.8092 answerable=0.7854 cost=$0.026297
+
+[budget] spent $0.0263 (283 calls)
