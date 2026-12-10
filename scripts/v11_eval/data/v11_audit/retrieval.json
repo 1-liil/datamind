@@ -1,0 +1,962 @@
+{
+  "detail": [
+    {
+      "config": "A_full_schema",
+      "family": "single_table",
+      "scenario": "单表聚合 + 状态过滤",
+      "ok": true,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "A_full_schema",
+      "family": "multi_join",
+      "scenario": "多表 JOIN（客户-订单-明细-商品）",
+      "ok": true,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "A_full_schema",
+      "family": "complex_agg",
+      "scenario": "复杂聚合（毛利率）",
+      "ok": true,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "A_full_schema",
+      "family": "cte",
+      "scenario": "CTE 多步（月度环比）",
+      "ok": true,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "A_full_schema",
+      "family": "time_filter",
+      "scenario": "时间字段筛选",
+      "ok": true,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "A_full_schema",
+      "family": "explicit_column",
+      "scenario": "用户明确指定字段（表限定）",
+      "ok": true,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "A_full_schema",
+      "family": "cjk_adjacent",
+      "scenario": "中文字段名相邻（无空格）",
+      "ok": true,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "A_full_schema",
+      "family": "multiturn",
+      "scenario": "多轮（第二轮引用第一轮的筛选条件）",
+      "ok": true,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "A_full_schema",
+      "family": "negative_trap",
+      "scenario": "反向陷阱（order_date_backup 不得被当作 order_date）",
+      "ok": false,
+      "context_tokens": 4071,
+      "tables_selected": 50,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [
+        "order_date"
+      ],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "single_table",
+      "scenario": "单表聚合 + 状态过滤",
+      "ok": true,
+      "context_tokens": 509,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "multi_join",
+      "scenario": "多表 JOIN（客户-订单-明细-商品）",
+      "ok": false,
+      "context_tokens": 548,
+      "tables_selected": 12,
+      "missing_tables": [
+        "customers"
+      ],
+      "missing_columns": [
+        "customer_name"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "complex_agg",
+      "scenario": "复杂聚合（毛利率）",
+      "ok": false,
+      "context_tokens": 474,
+      "tables_selected": 12,
+      "missing_tables": [
+        "products"
+      ],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "cte",
+      "scenario": "CTE 多步（月度环比）",
+      "ok": false,
+      "context_tokens": 303,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [
+        "order_date"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "time_filter",
+      "scenario": "时间字段筛选",
+      "ok": true,
+      "context_tokens": 460,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "explicit_column",
+      "scenario": "用户明确指定字段（表限定）",
+      "ok": true,
+      "context_tokens": 396,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "cjk_adjacent",
+      "scenario": "中文字段名相邻（无空格）",
+      "ok": true,
+      "context_tokens": 308,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "multiturn",
+      "scenario": "多轮（第二轮引用第一轮的筛选条件）",
+      "ok": true,
+      "context_tokens": 469,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "B_bm25",
+      "family": "negative_trap",
+      "scenario": "反向陷阱（order_date_backup 不得被当作 order_date）",
+      "ok": true,
+      "context_tokens": 350,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "single_table",
+      "scenario": "单表聚合 + 状态过滤",
+      "ok": true,
+      "context_tokens": 563,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "multi_join",
+      "scenario": "多表 JOIN（客户-订单-明细-商品）",
+      "ok": false,
+      "context_tokens": 537,
+      "tables_selected": 12,
+      "missing_tables": [
+        "customers"
+      ],
+      "missing_columns": [
+        "customer_name",
+        "quantity"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "complex_agg",
+      "scenario": "复杂聚合（毛利率）",
+      "ok": false,
+      "context_tokens": 559,
+      "tables_selected": 12,
+      "missing_tables": [
+        "products"
+      ],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "cte",
+      "scenario": "CTE 多步（月度环比）",
+      "ok": false,
+      "context_tokens": 488,
+      "tables_selected": 12,
+      "missing_tables": [
+        "orders"
+      ],
+      "missing_columns": [
+        "order_total",
+        "order_date"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "time_filter",
+      "scenario": "时间字段筛选",
+      "ok": true,
+      "context_tokens": 580,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "explicit_column",
+      "scenario": "用户明确指定字段（表限定）",
+      "ok": true,
+      "context_tokens": 528,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "cjk_adjacent",
+      "scenario": "中文字段名相邻（无空格）",
+      "ok": false,
+      "context_tokens": 490,
+      "tables_selected": 12,
+      "missing_tables": [
+        "orders"
+      ],
+      "missing_columns": [
+        "order_date",
+        "order_total"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "multiturn",
+      "scenario": "多轮（第二轮引用第一轮的筛选条件）",
+      "ok": true,
+      "context_tokens": 568,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "C_vector",
+      "family": "negative_trap",
+      "scenario": "反向陷阱（order_date_backup 不得被当作 order_date）",
+      "ok": true,
+      "context_tokens": 451,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "single_table",
+      "scenario": "单表聚合 + 状态过滤",
+      "ok": true,
+      "context_tokens": 557,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "multi_join",
+      "scenario": "多表 JOIN（客户-订单-明细-商品）",
+      "ok": false,
+      "context_tokens": 548,
+      "tables_selected": 12,
+      "missing_tables": [
+        "customers"
+      ],
+      "missing_columns": [
+        "customer_name"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "complex_agg",
+      "scenario": "复杂聚合（毛利率）",
+      "ok": false,
+      "context_tokens": 559,
+      "tables_selected": 12,
+      "missing_tables": [
+        "products"
+      ],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "cte",
+      "scenario": "CTE 多步（月度环比）",
+      "ok": false,
+      "context_tokens": 532,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [
+        "order_date"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "time_filter",
+      "scenario": "时间字段筛选",
+      "ok": true,
+      "context_tokens": 587,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "explicit_column",
+      "scenario": "用户明确指定字段（表限定）",
+      "ok": true,
+      "context_tokens": 526,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "cjk_adjacent",
+      "scenario": "中文字段名相邻（无空格）",
+      "ok": true,
+      "context_tokens": 496,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "multiturn",
+      "scenario": "多轮（第二轮引用第一轮的筛选条件）",
+      "ok": true,
+      "context_tokens": 578,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "D_rrf",
+      "family": "negative_trap",
+      "scenario": "反向陷阱（order_date_backup 不得被当作 order_date）",
+      "ok": true,
+      "context_tokens": 383,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "single_table",
+      "scenario": "单表聚合 + 状态过滤",
+      "ok": true,
+      "context_tokens": 410,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "multi_join",
+      "scenario": "多表 JOIN（客户-订单-明细-商品）",
+      "ok": false,
+      "context_tokens": 423,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [
+        "quantity"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "complex_agg",
+      "scenario": "复杂聚合（毛利率）",
+      "ok": true,
+      "context_tokens": 378,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "cte",
+      "scenario": "CTE 多步（月度环比）",
+      "ok": false,
+      "context_tokens": 371,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [
+        "order_date"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "time_filter",
+      "scenario": "时间字段筛选",
+      "ok": true,
+      "context_tokens": 459,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "explicit_column",
+      "scenario": "用户明确指定字段（表限定）",
+      "ok": true,
+      "context_tokens": 404,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "cjk_adjacent",
+      "scenario": "中文字段名相邻（无空格）",
+      "ok": true,
+      "context_tokens": 350,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "multiturn",
+      "scenario": "多轮（第二轮引用第一轮的筛选条件）",
+      "ok": true,
+      "context_tokens": 382,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "E_rerank",
+      "family": "negative_trap",
+      "scenario": "反向陷阱（order_date_backup 不得被当作 order_date）",
+      "ok": true,
+      "context_tokens": 330,
+      "tables_selected": 12,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "single_table",
+      "scenario": "单表聚合 + 状态过滤",
+      "ok": true,
+      "context_tokens": 660,
+      "tables_selected": 15,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "multi_join",
+      "scenario": "多表 JOIN（客户-订单-明细-商品）",
+      "ok": false,
+      "context_tokens": 484,
+      "tables_selected": 13,
+      "missing_tables": [],
+      "missing_columns": [
+        "quantity"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "complex_agg",
+      "scenario": "复杂聚合（毛利率）",
+      "ok": true,
+      "context_tokens": 530,
+      "tables_selected": 15,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "cte",
+      "scenario": "CTE 多步（月度环比）",
+      "ok": false,
+      "context_tokens": 689,
+      "tables_selected": 15,
+      "missing_tables": [],
+      "missing_columns": [
+        "order_date"
+      ],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "time_filter",
+      "scenario": "时间字段筛选",
+      "ok": true,
+      "context_tokens": 529,
+      "tables_selected": 13,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "explicit_column",
+      "scenario": "用户明确指定字段（表限定）",
+      "ok": true,
+      "context_tokens": 668,
+      "tables_selected": 16,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "cjk_adjacent",
+      "scenario": "中文字段名相邻（无空格）",
+      "ok": true,
+      "context_tokens": 544,
+      "tables_selected": 16,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "multiturn",
+      "scenario": "多轮（第二轮引用第一轮的筛选条件）",
+      "ok": true,
+      "context_tokens": 784,
+      "tables_selected": 16,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    },
+    {
+      "config": "F_graph",
+      "family": "negative_trap",
+      "scenario": "反向陷阱（order_date_backup 不得被当作 order_date）",
+      "ok": true,
+      "context_tokens": 578,
+      "tables_selected": 17,
+      "missing_tables": [],
+      "missing_columns": [],
+      "missing_values": [],
+      "leaked_columns": [],
+      "missing_joins": []
+    }
+  ],
+  "by_config": {
+    "A_full_schema": {
+      "scenarios": 9,
+      "passed": 8,
+      "pass_rate": 0.8889,
+      "mean_context_tokens": 4071.0,
+      "failures": [
+        {
+          "scenario": "反向陷阱（order_date_backup 不得被当作 order_date）",
+          "missing_tables": [],
+          "missing_columns": [],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": [
+            "order_date"
+          ]
+        }
+      ]
+    },
+    "B_bm25": {
+      "scenarios": 9,
+      "passed": 6,
+      "pass_rate": 0.6667,
+      "mean_context_tokens": 424.1,
+      "failures": [
+        {
+          "scenario": "多表 JOIN（客户-订单-明细-商品）",
+          "missing_tables": [
+            "customers"
+          ],
+          "missing_columns": [
+            "customer_name"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "复杂聚合（毛利率）",
+          "missing_tables": [
+            "products"
+          ],
+          "missing_columns": [],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "CTE 多步（月度环比）",
+          "missing_tables": [],
+          "missing_columns": [
+            "order_date"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        }
+      ]
+    },
+    "C_vector": {
+      "scenarios": 9,
+      "passed": 5,
+      "pass_rate": 0.5556,
+      "mean_context_tokens": 529.3,
+      "failures": [
+        {
+          "scenario": "多表 JOIN（客户-订单-明细-商品）",
+          "missing_tables": [
+            "customers"
+          ],
+          "missing_columns": [
+            "customer_name",
+            "quantity"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "复杂聚合（毛利率）",
+          "missing_tables": [
+            "products"
+          ],
+          "missing_columns": [],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "CTE 多步（月度环比）",
+          "missing_tables": [
+            "orders"
+          ],
+          "missing_columns": [
+            "order_total",
+            "order_date"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "中文字段名相邻（无空格）",
+          "missing_tables": [
+            "orders"
+          ],
+          "missing_columns": [
+            "order_date",
+            "order_total"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        }
+      ]
+    },
+    "D_rrf": {
+      "scenarios": 9,
+      "passed": 6,
+      "pass_rate": 0.6667,
+      "mean_context_tokens": 529.6,
+      "failures": [
+        {
+          "scenario": "多表 JOIN（客户-订单-明细-商品）",
+          "missing_tables": [
+            "customers"
+          ],
+          "missing_columns": [
+            "customer_name"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "复杂聚合（毛利率）",
+          "missing_tables": [
+            "products"
+          ],
+          "missing_columns": [],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "CTE 多步（月度环比）",
+          "missing_tables": [],
+          "missing_columns": [
+            "order_date"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        }
+      ]
+    },
+    "E_rerank": {
+      "scenarios": 9,
+      "passed": 7,
+      "pass_rate": 0.7778,
+      "mean_context_tokens": 389.7,
+      "failures": [
+        {
+          "scenario": "多表 JOIN（客户-订单-明细-商品）",
+          "missing_tables": [],
+          "missing_columns": [
+            "quantity"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "CTE 多步（月度环比）",
+          "missing_tables": [],
+          "missing_columns": [
+            "order_date"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        }
+      ]
+    },
+    "F_graph": {
+      "scenarios": 9,
+      "passed": 7,
+      "pass_rate": 0.7778,
+      "mean_context_tokens": 607.3,
+      "failures": [
+        {
+          "scenario": "多表 JOIN（客户-订单-明细-商品）",
+          "missing_tables": [],
+          "missing_columns": [
+            "quantity"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        },
+        {
+          "scenario": "CTE 多步（月度环比）",
+          "missing_tables": [],
+          "missing_columns": [
+            "order_date"
+          ],
+          "missing_values": [],
+          "missing_joins": [],
+          "leaked": []
+        }
+      ]
+    }
+  }
+}

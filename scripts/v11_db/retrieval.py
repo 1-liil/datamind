@@ -156,10 +156,34 @@ _SINGULAR = {"orders": "order", "customers": "customer", "products": "product",
              "carriers": "carrier", "reviews": "review"}
 
 
+_ASCII_IDENT = "A-Za-z0-9_"
+
+
+def _contains_identifier(haystack: str, needle: str) -> bool:
+    """True iff `needle` occurs as a whole ASCII identifier inside `haystack`.
+
+    `\b` cannot be used here: in Python's `re`, CJK characters are word
+    characters, so in `"（order_date）"` or `"用order_date过滤"` there is NO word
+    boundary before `o`/after `e`, and a `\b`-anchored pattern never matches.
+    The lookarounds below only forbid *ASCII identifier* characters on either
+    side, so:
+        "（order_date）"        -> match
+        "用order_date过滤"     -> match
+        "orders.order_date"    -> match (the '.' is not an identifier char)
+        "order_date_backup"    -> NO match (underscore is an identifier char)
+    """
+    if not needle:
+        return False
+    return re.search(
+        rf"(?<![{_ASCII_IDENT}]){re.escape(needle)}(?![{_ASCII_IDENT}])",
+        haystack,
+    ) is not None
+
+
 def _mentions_column(question_lower: str, cand: Candidate) -> bool:
     """True when the column (or its Chinese business name) appears verbatim."""
     name = cand.ref.split(".")[-1].lower()
-    if re.search(rf"\b{re.escape(name)}\b", question_lower):
+    if _contains_identifier(question_lower, name):
         return True
     node = cand.node
     biz = getattr(node, "business_name", "") or ""
@@ -251,7 +275,7 @@ class SchemaRetriever:
         return sorted(fused.items(), key=lambda x: -x[1])
 
     def rerank(self, question: str, fused: list[tuple[int, float]],
-               top_n: int) -> list[tuple[int, float]]:
+               top_n: int, cfg_honor: bool = True) -> list[tuple[int, float]]:
         """Feature-based cross-encoder substitute over (question, candidate)."""
         qtok = set(tokenize(question))
         qlow = question.lower()
@@ -275,7 +299,8 @@ class SchemaRetriever:
             # hard requirement: dropping it makes the query unanswerable. The
             # earlier reranker did exactly that because overlap was diluted by
             # the long document text.
-            if cand.kind == "column" and _mentions_column(qlow, cand):
+            if (cfg_honor and cand.kind == "column"
+                    and _mentions_column(qlow, cand)):
                 kind_bonus += 0.60
             score = (0.45 * base / (max(b for _, b in fused) or 1.0)
                      + 0.30 * overlap + 0.10 * name_hit + 0.05 * table_hit
@@ -384,6 +409,8 @@ class RetrievalConfig:
     use_graph: bool = False
     top_k: int = 12
     column_k: int = 60
+    # when False, no column-name bonus is applied (used for the true baseline A)
+    honor_explicit_columns: bool = True
 
     @property
     def label(self) -> str:
@@ -395,7 +422,7 @@ class RetrievalConfig:
 
 
 ABLATIONS = [
-    RetrievalConfig("A_full_schema"),
+    RetrievalConfig("A_full_schema", honor_explicit_columns=False),
     RetrievalConfig("B_bm25", use_bm25=True),
     RetrievalConfig("C_vector", use_vector=True),
     RetrievalConfig("D_rrf", use_bm25=True, use_vector=True, use_rrf=True),
@@ -416,6 +443,8 @@ class RetrievalResult:
     context_text: str
     context_tokens: int
     retrieval_ms: float
+    # "full" = the whole schema was dumped (baseline A); "selected" = retrieved
+    dump_mode: str = "selected"
     debug: dict[str, Any] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
@@ -426,13 +455,19 @@ class RetrievalResult:
                 "debug": self.debug}
 
 
-def render_full_schema(index: SchemaIndex, max_chars: int = 6000) -> str:
-    """Baseline A: dump every table and column - what the current system does.
+def render_full_schema(index: SchemaIndex, max_chars: int | None = None) -> str:
+    """Baseline A: dump every table and column.
 
-    Truncated at `max_chars` because the system prompt contract must stay
-    inside the model's attention window; the truncation marker is explicit so
-    the ablation honestly reflects a context-limited baseline rather than a
-    silently-incomplete one.
+    `max_chars=None` means NO truncation. This is the honest baseline: a 50-table
+    / 551-column schema renders to ~20,142 chars (~6k tokens), which fits
+    comfortably in a 1M-token context window, so truncating it would cripple the
+    baseline artificially.
+
+    This matters: the previous default (6000 chars) cut the dump to 30% and
+    silently dropped `orders` and `order_items` - the two most important tables.
+    Baseline A then scored 88.5% *without* its core tables, which understated
+    the baseline and would have biased the whole ablation in favour of
+    retrieval. Truncation is now opt-in and reported when it happens.
     """
     lines = []
     for name in sorted(index.tables):
@@ -442,7 +477,7 @@ def render_full_schema(index: SchemaIndex, max_chars: int = 6000) -> str:
             lines.append(f"  {c.name} {c.pg_type}"
                          + (f" -- {c.business_name or c.comment}" if (c.business_name or c.comment) else ""))
     text = "\n".join(lines)
-    if len(text) > max_chars:
+    if max_chars is not None and len(text) > max_chars:
         text = text[:max_chars] + f"\n... [schema truncated at {max_chars} chars]"
     return text
 
@@ -497,6 +532,7 @@ def retrieve(index: SchemaIndex, retriever: SchemaRetriever, question: str,
             bridges=[], paths=[], context_text=text,
             context_tokens=count_tokens_approx(text),
             retrieval_ms=(time.perf_counter() - t0) * 1000,
+            dump_mode="full",
         )
 
     allowed: set[int] = set()
@@ -530,7 +566,9 @@ def retrieve(index: SchemaIndex, retriever: SchemaRetriever, question: str,
             debug={"warning": "no retrieval hit; fell back to full schema"},
         )
 
-    pool = retriever.rerank(question, fused, top_n=80) if cfg.use_reranker else fused
+    pool = (retriever.rerank(question, fused, top_n=80,
+                             cfg_honor=cfg.honor_explicit_columns)
+            if cfg.use_reranker else fused)
 
     # Hard constraint: any column named verbatim in the question (or matched by
     # its Chinese business name) must be available to the model. Lexical

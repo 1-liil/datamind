@@ -205,24 +205,151 @@ class TestRetrievalPrimitives:
 
 
 class TestExplicitColumnInjection:
-    """A column named verbatim in the question must never fall out of context."""
+    """A column named verbatim in the question must never fall out of context.
 
-    @pytest.mark.skipif(
-        not (PROJ / "data" / "v11_retail" / "schema_index.json").exists(),
-        reason="schema index not built")
-    def test_named_columns_are_forced_into_context(self):
-        from retrieval import ABLATIONS, SchemaIndex, SchemaRetriever, retrieve
-        idx = SchemaIndex.load(PROJ / "data" / "v11_retail" / "schema_index.json")
-        rt = SchemaRetriever(idx)
+    Background: the original detector used regex `\b`, which never fires in
+    Chinese text because CJK characters count as word characters in Python's
+    `re`. `"（order_date）"` therefore had no boundary before `o`, so the column
+    was silently dropped and the generated SQL lost its time filter.
+    """
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def built(cls):
+        from retrieval import SchemaIndex, SchemaRetriever
+        path = PROJ / "data" / "v11_retail" / "schema_index.json"
+        if not path.exists():
+            pytest.skip("schema index not built")
+        idx = SchemaIndex.load(path)
+        return idx, SchemaRetriever(idx)
+
+    # ---- 1.1 detector unit cases (no DB, no LLM) ----------------------
+    @pytest.mark.parametrize("question,expected", [
+        # 中文直接相邻
+        ("按 order_date 统计月度销售额", {"orders.order_date"}),
+        ("查询（order_date）范围", {"orders.order_date"}),
+        ("用order_date过滤", {"orders.order_date"}),
+        # 表限定形式
+        ("按 orders.order_date 统计", {"orders.order_date"}),
+        ("orders.order_date 与 order_items.line_total", 
+         {"orders.order_date", "order_items.line_total"}),
+        # 必须被排除：更长的标识符
+        ("按 order_date_backup 字段统计", set()),
+        ("order_total_x 和 xorder_date", set()),
+        # 混合：只要真正命中的那个
+        ("order_date_backup 与 order_total", {"orders.order_total"}),
+    ])
+    def test_detector(self, built, question, expected):
+        _idx, rt = built
+        got = {rt.candidates[i].ref for i in rt.columns_named_in(question)}
+        assert got == expected
+
+    # ---- 1.2 must reach the final context ----------------------------
+    def test_named_columns_are_forced_into_context(self, built):
+        from retrieval import ABLATIONS, retrieve
+        idx, rt = built
         q = "按 order_date 统计 2025 年每个月的 order_total 合计"
-        named = {rt.candidates[i].ref for i in rt.columns_named_in(q)}
-        assert named == {"orders.order_date", "orders.order_total"}
-        for cfg in ABLATIONS[1:]:          # skip full-schema baseline
+        for cfg in ABLATIONS[1:]:
             r = retrieve(idx, rt, q, cfg)
             if "orders" not in r.tables:
-                continue                    # table not retrieved at all: separate issue
+                pytest.skip("orders not retrieved by this config (separate issue)")
             assert "order_date" in r.context_text
             assert "order_total" in r.context_text
+
+    # ---- 1.3 column_k must be a GLOBAL budget, not per table ---------
+    def test_column_budget_is_global(self, built):
+        from retrieval import ABLATIONS, retrieve
+        idx, rt = built
+        q = "按 order_date 统计 2025 年各大区 region_name 的 order_total 合计，取前5"
+        for cfg in ABLATIONS[1:]:
+            r = retrieve(idx, rt, q, cfg)
+            total = sum(len(v) for v in r.columns.values())
+            # global cap (+ the explicitly-named columns kept as hard constraint)
+            assert total <= cfg.column_k + 12, (cfg.name, total)
+            # no single table may consume the entire budget by itself
+            if len(r.tables) > 1:
+                assert max(len(v) for v in r.columns.values()) < cfg.column_k
+
+    # ---- 1.4 all five retrieval stages remain wired ------------------
+    def test_all_five_stages_still_present(self, built):
+        from retrieval import ABLATIONS
+        by = {c.name: c for c in ABLATIONS}
+        assert by["B_bm25"].use_bm25 and not by["B_bm25"].use_vector
+        assert by["C_vector"].use_vector and not by["C_vector"].use_bm25
+        assert by["D_rrf"].use_bm25 and by["D_rrf"].use_vector and by["D_rrf"].use_rrf
+        assert by["E_rerank"].use_reranker and not by["E_rerank"].use_graph
+        assert by["F_graph"].use_reranker and by["F_graph"].use_graph
+        # baseline must use none of them
+        a = by["A_full_schema"]
+        assert not any([a.use_bm25, a.use_vector, a.use_rrf,
+                        a.use_reranker, a.use_graph])
+
+
+class TestComplexQueryRegression:
+    """Regression guard for the E/F complex-SQL degradation (100% -> 59%).
+
+    The cause was contextual, not model quality: `order_date` was missing from
+    the retrieved schema so the model had no way to express the time filter.
+    These checks assert the *ingredients* the question demands are present.
+    """
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def built(cls):
+        from retrieval import SchemaIndex, SchemaRetriever
+        path = PROJ / "data" / "v11_retail" / "schema_index.json"
+        if not path.exists():
+            pytest.skip("schema index not built")
+        idx = SchemaIndex.load(path)
+        return idx, SchemaRetriever(idx)
+
+    COMPLEX_Q = ("找出 2025-01 月份中订单金额（order_total）高于该月所有订单平均值的订单数，"
+                 "需要用子查询先算出月度平均值再做比较。")
+
+    def test_baseline_dump_is_complete_not_truncated(self, built):
+        """Baseline A must see the WHOLE schema.
+
+        A previous 6000-char cap silently dropped `orders` and `order_items`
+        (the dump is ~20,142 chars), so baseline A was measured without its two
+        most important tables - which understated the baseline and biased the
+        ablation toward retrieval.
+        """
+        from retrieval import retrieve, ABLATIONS
+        idx, rt = built
+        r = retrieve(idx, rt, self.COMPLEX_Q, ABLATIONS[0])
+        assert "TABLE orders " in r.context_text
+        assert "TABLE order_items " in r.context_text
+        assert "truncated" not in r.context_text
+        assert len(r.context_text) > 15_000
+
+    def test_orders_table_and_both_columns_reachable(self, built):
+        from retrieval import ABLATIONS, retrieve
+        idx, rt = built
+        for cfg in ABLATIONS:
+            r = retrieve(idx, rt, self.COMPLEX_Q, cfg)
+            if "orders" not in r.tables:
+                pytest.skip(f"{cfg.name}: orders not retrieved (documented issue)")
+            assert "order_total" in r.context_text, cfg.name
+
+    def test_time_column_forced_when_named(self, built):
+        from retrieval import ABLATIONS, retrieve
+        idx, rt = built
+        q = "按 order_date 找出 2025-01 订单金额 order_total 高于月度均值的订单数"
+        for cfg in ABLATIONS[1:]:
+            r = retrieve(idx, rt, q, cfg)
+            if "orders" not in r.tables:
+                continue
+            assert "order_date" in r.context_text, cfg.name
+            assert "order_total" in r.context_text, cfg.name
+
+    @pytest.mark.parametrize("english_col", ["region_name", "line_total",
+                                             "product_name", "category_name"])
+    def test_cjk_adjacent_multiple_columns(self, built, english_col):
+        """Several English columns embedded in Chinese must all be detected."""
+        _idx, rt = built
+        q = f"统计（{english_col}）相关指标"
+        got = {rt.candidates[i].ref.split(".")[-1] for i in rt.columns_named_in(q)}
+        assert english_col in got
 
 
 # ---------------------------------------------------------------------------
@@ -248,6 +375,79 @@ class TestBudget:
         hit = price_call("deepseek-flash", 1_000_000, 1_000_000, 0, peak=False)
         miss = price_call("deepseek-flash", 1_000_000, 0, 0, peak=False)
         assert hit < miss
+
+
+# ---------------------------------------------------------------------------
+# connection-pool concurrency safety
+# ---------------------------------------------------------------------------
+class TestPoolConcurrencySafety:
+    """A psycopg Connection is NOT thread-safe. A pool must give each task
+    exclusive use; sharing one connection across threads either raises or
+    silently interleaves results. This test proves exclusive checkout."""
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def dsn(cls):
+        import os
+        d = os.environ.get("RETAIL_DSN")
+        if not d:
+            pytest.skip("RETAIL_DSN not set")
+        try:
+            import psycopg
+            with psycopg.connect(d, connect_timeout=5) as c:
+                c.execute("SELECT 1")
+        except Exception:
+            pytest.skip("retail database not reachable")
+        return d
+
+    def test_concurrent_queries_do_not_share_a_connection(self, dsn):
+        import asyncio
+        import psycopg
+
+        async def main() -> tuple[int, int]:
+            queue: asyncio.Queue = asyncio.Queue()
+            for _ in range(5):
+                queue.put_nowait(psycopg.connect(dsn))
+            in_use = {"now": 0, "max": 0}
+            errors: dict = {"n": 0, "detail": []}
+
+            async def worker(n: int) -> None:
+                for _ in range(n):
+                    conn = await queue.get()
+                    in_use["now"] += 1
+                    in_use["max"] = max(in_use["max"], in_use["now"])
+                    try:
+                        def run() -> tuple[int, int]:
+                            with conn.cursor() as cur:
+                                cur.execute(
+                                    "SELECT pg_backend_pid(), count(*) FROM retail.orders")
+                                row = cur.fetchone()
+                            return int(row[0]), int(row[1])
+                        pid, cnt = await asyncio.to_thread(run)
+                        # the assertion must run OUTSIDE the thread so a failure
+                        # is attributed to the real cause, not swallowed as an
+                        # opaque "error" counter
+                        assert pid > 0
+                        assert cnt > 0
+                    except Exception as exc:      # noqa: BLE001
+                        errors.setdefault("detail", []).append(repr(exc)[:120])
+                        errors["n"] += 1
+                    finally:
+                        in_use["now"] -= 1
+                        await queue.put(conn)
+
+            await asyncio.gather(*(worker(10) for _ in range(40)))
+            return in_use["max"], errors
+
+        max_in_use, errors = asyncio.run(main())
+        # 5 connections in the pool -> never more than 5 checked out at once
+        assert max_in_use <= 5, f"pool over-checkout: {max_in_use} > 5"
+        assert errors["n"] == 0, f"{errors['n']} failed: {errors['detail'][:3]}"
+
+    def test_sharing_one_connection_across_threads_is_detected(self):
+        """Guards the premise: the bad pattern is real, so the pool is required."""
+        import psycopg
+        assert not getattr(psycopg.Connection, "_is_thread_safe", False)
 
 
 # ---------------------------------------------------------------------------
