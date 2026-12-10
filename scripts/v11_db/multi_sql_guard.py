@@ -267,6 +267,20 @@ def validate_multi_table_sql(
         if a is not None:
             alias_map[_normalise(a.name)] = name
 
+    # A CTE reference can itself carry an alias: `WITH annual AS (...) ...
+    # FROM annual a`. The qualifier in `a.total` is then `a`, which is in
+    # neither `cte_names` nor `derived`, so the guard raised
+    # unknown_table_alias on a perfectly legal query (measured: 5 multiturn
+    # items blocked, A config multiturn 10/24). Register CTE refs by their
+    # alias as well, and remember the alias so the qualifier test can skip it.
+    cte_aliases: set[str] = set()
+    for t in tree.find_all(exp.Table):
+        tname = _normalise(t.name)
+        if tname in cte_names:
+            a = t.args.get("alias")
+            if a is not None:
+                cte_aliases.add(_normalise(a.name))
+
     # output aliases of each SELECT block, so HAVING/ORDER BY on an alias works
     out_aliases: set[str] = set()
     for sel in tree.find_all(exp.Select):
@@ -281,7 +295,7 @@ def validate_multi_table_sql(
         if not cname:
             continue
         if qual:
-            if qual in cte_names or qual in derived:
+            if qual in cte_names or qual in derived or qual in cte_aliases:
                 continue          # column belongs to a CTE / derived table
             owner = alias_map.get(qual)
             if owner is None:

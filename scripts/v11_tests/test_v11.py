@@ -88,6 +88,24 @@ class TestMultiGuard:
             validate_multi_table_sql(sql, ALLOW)
         assert exc.value.code == code
 
+    def test_aliased_cte_reference_is_not_unknown_alias(self):
+        """`FROM annual a` makes `a.total` legal; it was blocked as unknown alias.
+
+        Measured impact: 5 multiturn items blocked, A config multiturn 10/24.
+        """
+        sql = ("WITH monthly AS (SELECT EXTRACT(MONTH FROM order_date)::int AS m, "
+               "SUM(order_total) AS total FROM retail.orders GROUP BY 1), "
+               "annual AS (SELECT SUM(order_total) AS total FROM retail.orders) "
+               "SELECT a.total, m.total FROM annual a CROSS JOIN monthly m")
+        assert validate_multi_table_sql(sql, ALLOW).ok
+
+    def test_truly_undefined_alias_still_blocked(self):
+        """Security must not loosen: an alias that maps to nothing is rejected."""
+        with pytest.raises(UnsafeMultiTableSQL) as exc:
+            validate_multi_table_sql(
+                "SELECT x.order_total FROM retail.orders o", ALLOW)
+        assert exc.value.code == "unknown_table_alias"
+
     def test_single_row_cte_cross_reference_allowed(self):
         # `FROM annual, latest, prev` over single-row CTEs is legitimate scalar
         # combination, not a cartesian attack; it was a false positive.
