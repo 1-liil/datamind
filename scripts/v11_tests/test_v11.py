@@ -377,6 +377,48 @@ class TestBudget:
         assert hit < miss
 
 
+class TestRunnerWriteDiscipline:
+    """A re-run must not append onto a previous run's records."""
+
+    def test_fresh_run_truncates_output(self, tmp_path):
+        from run_ablation import ItemResult, run_config
+        from retrieval import ABLATIONS, SchemaIndex, SchemaRetriever
+        import json as _json
+
+        path = PROJ / "data" / "v11_retail" / "schema_index.json"
+        if not path.exists():
+            pytest.skip("schema index not built")
+        idx = SchemaIndex.load(path)
+        rt = SchemaRetriever(idx)
+        out = tmp_path / "A_dev.jsonl"
+        # simulate leftovers from a killed run
+        out.write_text(_json.dumps({"id": "STALE"}) + "\n", encoding="utf-8")
+
+        class StubLLM:
+            class budget:
+                usage = type("U", (), {"cost_usd": 0.0})()
+
+            def complete(self, *_a, **_k):
+                return _json.dumps({"sql": None, "refusal": "stub"}), {
+                    "prompt_tokens": 1, "completion_tokens": 1,
+                    "cached_tokens": 0, "cost_usd": 0.0, "ms": 0.0}
+
+        items = [{"id": "Q0001", "question": "x", "category": "single_table",
+                  "split": "dev", "answerable": False,
+                  "expected_behavior": "allow", "required_tables": [],
+                  "required_columns": [], "gold_sql": None, "gold_result": None}]
+        allowed = {t: {c.name for c in idx.tables[t].columns} for t in idx.tables}
+        import os
+        dsn = os.environ.get("RETAIL_DSN")
+        if not dsn:
+            pytest.skip("RETAIL_DSN not set")
+        # a real connection is required because run_config connects eagerly
+        run_config(items, ABLATIONS[0], idx, rt, StubLLM(), dsn,
+                   allowed, out, verbose_every=0)
+        ids = [_json.loads(l)["id"] for l in out.read_text(encoding="utf-8").splitlines()]
+        assert "STALE" not in ids, "stale record survived a fresh run"
+
+
 # ---------------------------------------------------------------------------
 # Decimal / multi-turn comparison (acceptance brief 5.4)
 # ---------------------------------------------------------------------------

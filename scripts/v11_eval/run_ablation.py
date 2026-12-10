@@ -253,6 +253,13 @@ def run_config(
                 d = json.loads(line)
                 done[d["id"]] = ItemResult(**d)
 
+    # A fresh (non-resume) run must TRUNCATE its output file. Appending silently
+    # duplicated records whenever the same config was re-run, which both hides
+    # write collisions and makes "217 unique ids" unverifiable.
+    if not resume:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text("", encoding="utf-8")
+
     deadline = (time.perf_counter() + max_wall_s) if max_wall_s else None
     results: list[ItemResult] = list(done.values())
     todo = [i for i in items if i["id"] not in done]
