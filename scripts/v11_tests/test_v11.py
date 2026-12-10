@@ -504,6 +504,43 @@ class TestRunnerWriteDiscipline:
 # ---------------------------------------------------------------------------
 # Decimal / multi-turn comparison (acceptance brief 5.4)
 # ---------------------------------------------------------------------------
+class TestTemporalRepresentationEquivalence:
+    """Two correct SQL statements may render the same month differently.
+
+    `to_char(d,'YYYY-MM')` -> '2025-01' and `date_trunc('month',d)::date` ->
+    2025-01-01 both mean January and both return identical counts. The comparator
+    used to treat them as different types and marked a correct answer wrong
+    (measured: Q0482, counts 6801/6344/7045 identical).
+    """
+
+    def test_month_string_equals_first_of_month_date(self):
+        import datetime as dt
+        assert compare_results([{"m": dt.date(2025, 1, 1)}], [{"m": "2025-01"}]).equal
+        assert compare_results([{"m": "2025-01"}], [{"m": dt.date(2025, 1, 1)}]).equal
+
+    def test_midnight_datetime_equals_date(self):
+        import datetime as dt
+        assert compare_results([{"m": dt.datetime(2025, 1, 1)}],
+                               [{"m": dt.date(2025, 1, 1)}]).equal
+
+    def test_midday_datetime_is_not_the_date(self):
+        """Guards over-permissiveness: 15:30 is a different value."""
+        import datetime as dt
+        assert not compare_results([{"m": dt.datetime(2025, 1, 1, 15, 30)}],
+                                   [{"m": dt.date(2025, 1, 1)}]).equal
+
+    def test_non_first_day_is_not_the_month(self):
+        """A day-level value only represents the month when it is the 1st."""
+        import datetime as dt
+        assert not compare_results([{"m": dt.date(2025, 1, 5)}],
+                                   [{"m": "2025-01"}]).equal
+
+    def test_different_months_still_differ(self):
+        import datetime as dt
+        assert not compare_results([{"m": dt.date(2025, 2, 1)}],
+                                   [{"m": "2025-01"}]).equal
+
+
 class TestDecimalAndMultiturnComparison:
     def test_decimal_equals_float_and_string(self):
         from decimal import Decimal

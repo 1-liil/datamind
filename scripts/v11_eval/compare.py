@@ -21,9 +21,10 @@ Both directions are guarded here and the rules are printed in the report.
 from __future__ import annotations
 
 import datetime as _dt
+import re as _re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from typing import Any, Sequence
+from typing import Any, Optional, Sequence
 
 
 @dataclass
@@ -52,6 +53,73 @@ def _num(v: Any) -> Decimal | None:
         except (InvalidOperation, ValueError):
             return None
     return None
+
+
+def _as_period(v: Any) -> Optional[str]:
+    """Normalise a temporal value to a comparable period key, or None.
+
+    A month can legitimately be rendered in several equivalent ways and two
+    correct SQL statements will disagree on the rendering, not the value:
+
+        to_char(order_date,'YYYY-MM')       -> '2025-01'
+        date_trunc('month', order_date)::date -> 2025-01-01
+
+    Both mean January 2025 and both return identical counts. Treating them as
+    different marks a correct answer wrong (measured: Q0482, 6801/6344/7045
+    identical, scored wrong on representation alone).
+
+    Returns 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD' so the granularity must still
+    agree: a day-level value never equals a month-level one.
+    """
+    if isinstance(v, _dt.datetime):
+        return v.date().isoformat()
+    if isinstance(v, _dt.date):
+        return v.isoformat()
+    if isinstance(v, str):
+        s = v.strip()
+        # A normalised datetime is rendered as 'YYYY-MM-DD HH:MM:SS' by
+        # _norm_value, so accept that form too before falling back to period
+        # patterns - otherwise datetime-vs-date can never be equated.
+        m = _re.match(r"^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})", s)
+        if m:
+            # midnight only: 15:30 is NOT the same value as the date, and
+            # equating them would let a genuinely wrong answer pass
+            if m.group(2) == "00" and m.group(3) == "00":
+                return m.group(1)
+            return None
+        m = _re.fullmatch(r"(\d{4})-(\d{2})", s)
+        if m:
+            return f"{m.group(1)}-{m.group(2)}"
+        m = _re.fullmatch(r"(\d{4})", s)
+        if m:
+            return m.group(1)
+        m = _re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", s)
+        if m:
+            return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    return None
+
+
+def _periods_equivalent(a: Optional[str], b: Optional[str]) -> bool:
+    """Compare two period keys at the COARSER of their granularities.
+
+    `date(2025,1,1)` normalises to '2025-01-01' while the string '2025-01' is a
+    month key. They denote the same month (which is what
+    `date_trunc('month', x)::date` vs `to_char(x,'YYYY-MM')` produce), so the
+    comparison uses the shorter key and requires the longer one to start with
+    it. A day-level value only matches a month-level value when its day is the
+    1st - otherwise they are genuinely different periods.
+    """
+    if a is None or b is None:
+        return False
+    if a == b:
+        return True
+    short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    if not long_.startswith(short):
+        return False
+    if len(short) == 7:                      # month key 'YYYY-MM'
+        # long_ is 'YYYY-MM-DD': only the 1st represents the whole month
+        return long_.endswith("-01")
+    return True
 
 
 def _norm_value(v: Any) -> Any:
@@ -99,6 +167,15 @@ def _rows_close(a: tuple, b: tuple, cfg: CompareConfig) -> bool:
             if not _num_close(x[1], y[1], cfg):
                 return False
         elif x != y:
+            # Cross-representation temporal equality: a date object and its
+            # equivalent 'YYYY-MM' / 'YYYY-MM-DD' string denote the same period,
+            # so the two columns must be compared on the period, not the type.
+            px, py = x[1] if x[0] in ("date", "dt") else None, \
+                     y[1] if y[0] in ("date", "dt") else None
+            sa = _as_period(x[1]) if x[0] in ("date", "dt", "str") else None
+            sb = _as_period(y[1]) if y[0] in ("date", "dt", "str") else None
+            if _periods_equivalent(sa, sb):
+                continue
             return False
     return True
 

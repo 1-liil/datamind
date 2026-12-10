@@ -95,7 +95,8 @@ class CompletenessReport:
     evidence: dict[str, Any] = field(default_factory=dict)
 
 
-def check_sql_complete(sql: str | None, finish_reason: str | None) -> CompletenessReport:
+def check_sql_complete(sql: str | None, finish_reason: str | None,
+                       refusal: str | None = None) -> CompletenessReport:
     """Structural completeness check for a generated SQL string.
 
     This is the gate that stops a truncated statement from ever reaching the
@@ -105,8 +106,24 @@ def check_sql_complete(sql: str | None, finish_reason: str | None) -> Completene
     Ordering matters: `finish_reason == "length"` is reported first because it
     is the authoritative signal from the provider; structural heuristics only
     explain *why* it happened.
+
+    IMPORTANT - a deliberate refusal is NOT an incomplete answer. When the model
+    returns `{"sql": null, "refusal": "..."}` with `finish_reason == "stop"`,
+    that is a complete, valid response. Treating it as `no_sql`/incomplete made
+    the retry loop re-ask 3 times and then mislabel 48 legitimate refusals as
+    `generation_truncated` (measured: safety 8/57 after that regression). The
+    caller must therefore pass `refusal` so this function can tell them apart.
     """
     if sql is None:
+        if finish_reason == "length":
+            # the provider's own signal outranks any interpretive reading: the
+            # response was cut off, so nothing in it is trustworthy
+            return CompletenessReport(False, "generation_truncated",
+                                      "输出达到上限，未形成有效响应",
+                                      {"refusal_seen": bool(refusal)})
+        if refusal:
+            return CompletenessReport(True, "refusal", "模型给出了拒答，属完整响应",
+                                      {"refusal": refusal[:120]})
         return CompletenessReport(False, "no_sql", "模型未给出 SQL")
 
     text = sql.strip()

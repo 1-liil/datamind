@@ -356,7 +356,7 @@ def run_config(
                     if rb.attempts == 0:
                         r.gen_prefix_tokens = meta["prompt_tokens"]
                     sql, refusal = parse_decision(content)
-                    comp = check_sql_complete(sql, meta.get("finish_reason"))
+                    comp = check_sql_complete(sql, meta.get("finish_reason"), refusal)
                     rb.record(meta["completion_tokens"], meta["cost_usd"])
                     details.append({
                         "attempt": rb.attempts,
