@@ -246,17 +246,63 @@ class TestExplicitColumnInjection:
 
     # ---- 1.2 must reach the final context ----------------------------
     def test_named_columns_are_forced_into_context(self, built):
+        """Every config that DID retrieve `orders` must carry both columns.
+
+        Configs that failed to retrieve `orders` at all are a separate, known
+        retrieval-recall defect (see test_table_recall_known_gap below), so they
+        are asserted there rather than silently skipped here.
+        """
         from retrieval import ABLATIONS, retrieve
         idx, rt = built
         q = "按 order_date 统计 2025 年每个月的 order_total 合计"
+        checked = 0
         for cfg in ABLATIONS[1:]:
             r = retrieve(idx, rt, q, cfg)
             if "orders" not in r.tables:
-                pytest.skip("orders not retrieved by this config (separate issue)")
-            assert "order_date" in r.context_text
-            assert "order_total" in r.context_text
+                continue
+            assert "order_date" in r.context_text, cfg.name
+            assert "order_total" in r.context_text, cfg.name
+            checked += 1
+        # guard the guard: if this ever hits 0 the assertion above proved nothing
+        assert checked >= 3, f"only {checked} configs retrieved orders; test is vacuous"
 
-    # ---- 1.3 column_k must be a GLOBAL budget, not per table ---------
+    def test_column_named_without_mention_still_reaches_context_when_time(self, built):
+        """A TIME constraint forces the time column even if not named verbatim.
+
+        Regression for the V1.2 root cause: "2025-01 月份..." names no column,
+        so C/D/E/F shipped a context with no `order_date`, and the model then
+        dropped the time filter entirely (measured: 145,621 rows vs 2,020).
+        """
+        from retrieval import ABLATIONS, retrieve
+        idx, rt = built
+        q = "找出 2025-01 月份中订单金额（order_total）高于该月所有订单平均值的订单数"
+        for cfg in ABLATIONS[1:]:
+            r = retrieve(idx, rt, q, cfg)
+            if "orders" not in r.tables:
+                continue
+            named = rt.columns_named_in(q)
+            named_refs = {rt.candidates[i].ref for i in named}
+            assert "orders.order_date" not in named_refs, \
+                "precondition broken: order_date should NOT be named verbatim"
+            assert "order_date" in r.context_text, (
+                f"{cfg.name}: time column missing although the question has a "
+                f"time constraint")
+
+    def test_no_time_constraint_does_not_inject_time_columns(self, built):
+        """The time-column rule must not fire on questions without a time scope."""
+        from retrieval import ABLATIONS, retrieve
+        idx, rt = built
+        q = "统计每个订单状态的订单数量，按数量降序"
+        for cfg in ABLATIONS[1:]:
+            r = retrieve(idx, rt, q, cfg)
+            if "orders" not in r.tables:
+                continue
+            # order_date may still appear by legitimate relevance ranking; what
+            # must NOT happen is the wholesale injection of every date column
+            date_cols = [c for c in r.columns.get("orders", [])
+                         if c.endswith("_at") or c.endswith("_date")]
+            assert len(date_cols) <= 3, (cfg.name, date_cols)
+
     def test_column_budget_is_global(self, built):
         from retrieval import ABLATIONS, retrieve
         idx, rt = built
@@ -283,6 +329,42 @@ class TestExplicitColumnInjection:
         a = by["A_full_schema"]
         assert not any([a.use_bm25, a.use_vector, a.use_rrf,
                         a.use_reranker, a.use_graph])
+
+
+class TestTableRecallForComplexQuestions:
+    """C_vector used to miss `orders` on complex questions - now fixed.
+
+    This started life as an `xfail` documenting a real recall gap: the
+    deterministic hashing embedder did not rank `retail.orders` into the top-K
+    for questions like "找出 2025-01 月份中订单金额高于该月平均值的订单数".
+
+    The V1.2 time-column rule fixed it as a side effect: injecting
+    `orders.order_date` into the candidate pool also raised the `orders` table's
+    aggregate score, so the table now clears the cut for every retrieval config.
+    It is therefore a hard assertion now - and if the embedder changes and
+    regresses, this fails instead of being quietly skipped.
+    """
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def built(cls):
+        from retrieval import SchemaIndex, SchemaRetriever
+        path = PROJ / "data" / "v11_retail" / "schema_index.json"
+        if not path.exists():
+            pytest.skip("schema index not built")
+        idx = SchemaIndex.load(path)
+        return idx, SchemaRetriever(idx)
+
+    @pytest.mark.parametrize("question", [
+        "找出 2025-01 月份中订单金额（order_total）高于该月所有订单平均值的订单数",
+        "用 CTE 先按客户汇总 2025-01 的订单总额，再筛选出总额超过 5000 元的客户数量，表为 retail.orders。",
+    ])
+    def test_every_retrieval_config_finds_orders(self, built, question):
+        from retrieval import ABLATIONS, retrieve
+        idx, rt = built
+        for cfg in ABLATIONS[1:]:                      # skip the full-dump baseline
+            r = retrieve(idx, rt, question, cfg)
+            assert "orders" in r.tables, f"{cfg.name} missed retail.orders"
 
 
 class TestComplexQueryRegression:

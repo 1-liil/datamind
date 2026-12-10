@@ -121,6 +121,9 @@ def evaluate(cfg: str, rows: list[dict], items: dict[str, dict],
                 if r["status"] in ("correct", "wrong") and r.get("generated_sql")]
     blocked = [r for r in answerable if r["status"] == "blocked"]
     refused = [r for r in answerable if r["status"] == "refused"]
+    # V1.2: an incomplete generation is an engineering failure, kept distinct
+    # from a model decision to decline the question
+    truncated = [r for r in answerable if r["status"] == "generation_truncated"]
 
     # 3. SQL shape correct
     shape_ok = 0
@@ -163,6 +166,14 @@ def evaluate(cfg: str, rows: list[dict], items: dict[str, dict],
         "sql_exec_success_rate": rate(len(executed), len(answerable)),
         "blocked_by_guard": len(blocked),
         "model_refused": len(refused),
+        # generation integrity (V1.2)
+        "generation_truncated": len(truncated),
+        "generation_truncated_rate": rate(len(truncated), len(answerable)),
+        "items_with_retry": sum(1 for r in rows
+                                if (r.get("generation_attempts") or 1) > 1),
+        "mean_attempts_per_item": (
+            round(statistics.mean(r.get("generation_attempts") or 1
+                                  for r in rows), 3) if rows else None),
         # 3
         "sql_shape_correct_rate": rate(shape_ok, len(executed)),
         # 4

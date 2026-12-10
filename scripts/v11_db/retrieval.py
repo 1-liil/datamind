@@ -180,6 +180,19 @@ def _contains_identifier(haystack: str, needle: str) -> bool:
     ) is not None
 
 
+_TIME_EXPR = re.compile(
+    r"(\d{4}\s*[-/年]\s*\d{1,2})"          # 2025-01 / 2025/1 / 2025年1月
+    r"|(\b\d{4}\b\s*年)"                    # 2025 年
+    r"|(\b(?:19|20)\d{2}\b)"                # a bare 4-digit year
+    r"|(本月|上月|去年|今年|同期|同比|环比|季度|月度|每日|每日|日期)"
+)
+
+
+def _has_time_expression(question: str) -> bool:
+    """True when the question imposes a time constraint in any form."""
+    return _TIME_EXPR.search(question) is not None
+
+
 def _mentions_column(question_lower: str, cand: Candidate) -> bool:
     """True when the column (or its Chinese business name) appears verbatim."""
     name = cand.ref.split(".")[-1].lower()
@@ -575,6 +588,7 @@ def retrieve(index: SchemaIndex, retriever: SchemaRetriever, question: str,
     # ranking alone can push a required column out of the top-N pool, which
     # makes the item unanswerable no matter how good the prompt is.
     named = retriever.columns_named_in(question, allowed)
+    named = sorted(set(named))
     have = {i for i, _ in pool}
     for idx in named:
         if idx not in have:
@@ -623,13 +637,28 @@ def retrieve(index: SchemaIndex, retriever: SchemaRetriever, question: str,
         columns[cand.table].append(cname)
         picked[cand.table] += 1
         budget -= 1
-    # columns named verbatim in the question are always kept
+    # columns named verbatim in the question are always kept.
+    # NOTE: `\b` is wrong here - CJK characters are word characters in Python's
+    # `re`, so "（order_date）" has no boundary. Use the shared ASCII-identifier
+    # helper (same fix already applied in _mentions_column).
+    qlow = question.lower()
     for t in tables:
         tcols = {c.name: c for c in index.tables[t].columns}
         for cname, node in tcols.items():
-            if re.search(rf"\b{re.escape(cname)}\b", question.lower()) \
-                    and cname not in columns[t]:
+            if _contains_identifier(qlow, cname) and cname not in columns[t]:
                 columns[t].insert(0, cname)
+
+    # A time constraint may be stated without naming the column ("2025-01 月份",
+    # "今年", "同比"). Without a time column the model physically cannot write
+    # the filter, and it silently returns a full-table answer instead
+    # (measured: 145,621 rows vs the correct 2,020 for Q0201 on C_vector).
+    if _has_time_expression(question):
+        for t in tables:
+            for node in index.tables[t].columns:
+                pg_type = (getattr(node, "pg_type", "") or "").lower()
+                if ("date" in pg_type or "timestamp" in pg_type) \
+                        and node.name not in columns[t]:
+                    columns[t].insert(0, node.name)
 
     text = render_selected(index, tables, columns, bridges)
     return RetrievalResult(

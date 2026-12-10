@@ -47,6 +47,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "v11_db"))
 
 from budget import BudgetGuard, BudgetExceeded  # noqa: E402
 from compare import CompareConfig, compare_results, canon_for_execution_order  # noqa: E402
+from generation import (BREVITY_HINT, RETRY_REMINDER, RetryBudget,  # noqa: E402
+                        budget_for, check_sql_complete)
 from multi_sql_guard import (GuardDecision, UnsafeMultiTableSQL,  # noqa: E402
                              validate_multi_table_sql)
 from retrieval import (ABLATIONS, RetrievalConfig, SchemaIndex,  # noqa: E402
@@ -110,6 +112,14 @@ class ItemResult:
     llm_ms: float = 0.0
     retrieval_ms: float = 0.0
     exec_ms: float = 0.0
+    # --- generation diagnostics (added in V1.2) -----------------------------
+    finish_reason: str = ""            # provider's authoritative stop signal
+    generation_attempts: int = 1       # how many calls this item needed
+    generation_truncated: bool = False  # True iff any attempt hit the cap
+    completeness_code: str = "ok"      # from generation.check_sql_complete
+    output_budget: int = 0             # max_tokens used for this item
+    gen_prefix_tokens: int = 0         # prompt tokens of FIRST attempt only
+    generation_trace: list[dict] = field(default_factory=list)
     context_tokens_est: int = 0
     tables_retrieved: list[str] = field(default_factory=list)
     recall_table: float | None = None
@@ -141,14 +151,24 @@ class LLM:
                 timeout=90, max_retries=1,
             )
 
-    def complete(self, system: str, user: str, tag: str = "") -> tuple[str, dict]:
+    def complete(self, system: str, user: str, tag: str = "",
+                 max_tokens: int | None = None) -> tuple[str, dict]:
+        """One completion call.
+
+        `max_tokens` overrides the instance default so the caller can apply a
+        complexity-tiered budget (see generation.budget_for). The provider's
+        `finish_reason` is always returned: without it, "the model was cut off"
+        was an inference from completion_tokens==cap rather than a measurement.
+        """
+        cap = self.max_tokens if max_tokens is None else max_tokens
         est_p = count_tokens_approx(system) + count_tokens_approx(user) + 40
-        self.budget.assert_affordable(est_p, self.max_tokens)
+        self.budget.assert_affordable(est_p, cap)
         if self.dry_run:
             # deterministic stub: echo nothing useful, mark as stub
             return json.dumps({"sql": None, "refusal": "dry_run"}), {
                 "prompt_tokens": est_p, "completion_tokens": 8,
-                "cached_tokens": 0, "cost_usd": 0.0, "ms": 0.0, "dry_run": True}
+                "cached_tokens": 0, "cost_usd": 0.0, "ms": 0.0, "dry_run": True,
+                "finish_reason": "stop"}
         t0 = time.perf_counter()
         resp = self._client.chat.completions.create(
             model=self.model,
@@ -156,7 +176,7 @@ class LLM:
                       {"role": "user", "content": user}],
             response_format={"type": "json_object"},
             temperature=self.temperature,
-            max_tokens=self.max_tokens,
+            max_tokens=cap,
             extra_body={"thinking": {"type": "disabled"}},
         )
         ms = (time.perf_counter() - t0) * 1000
@@ -167,7 +187,8 @@ class LLM:
         cost = self.budget.charge(prompt, completion, cached, tag=tag)
         return (resp.choices[0].message.content or ""), {
             "prompt_tokens": prompt, "completion_tokens": completion,
-            "cached_tokens": cached, "cost_usd": cost, "ms": ms}
+            "cached_tokens": cached, "cost_usd": cost, "ms": ms,
+            "finish_reason": resp.choices[0].finish_reason or "unknown"}
 
 
 def parse_decision(content: str) -> tuple[str | None, str | None]:
@@ -307,17 +328,77 @@ def run_config(
                 r.join_coverage = join_coverage(index, retriever, rr.tables, pairs)
 
                 system = SYSTEM_TEMPLATE.format(schema=rr.context_text)
-                content, meta = llm.complete(system, item["question"], tag=item["id"])
-                r.prompt_tokens = meta["prompt_tokens"]
-                r.completion_tokens = meta["completion_tokens"]
-                r.cached_tokens = meta["cached_tokens"]
-                r.cost_usd = meta["cost_usd"]
-                r.llm_ms = meta["ms"]
+                # --- V1.2: tiered output budget + completeness gate + bounded retry
+                budget_tokens = budget_for(item["category"])
+                r.output_budget = budget_tokens
 
-                sql, refusal = parse_decision(content)
+                content = ""
+                sql = None
+                refusal = None
+                meta: dict = {}
+                comp = None
+                rb = RetryBudget()
+                details: list[dict] = []
+                while True:
+                    retry_ok, retry_why = rb.can_retry()
+                    if rb.attempts and not retry_ok:
+                        details.append({"stopped": retry_why})
+                        break
+                    prompt_used = system
+                    if rb.attempts:
+                        # only the *retry* gets the anti-loop reminder; the
+                        # first attempt stays identical across configs so the
+                        # ablation still compares like with like
+                        prompt_used = system + RETRY_REMINDER
+                    content, meta = llm.complete(prompt_used, item["question"],
+                                                 tag=item["id"],
+                                                 max_tokens=budget_tokens)
+                    if rb.attempts == 0:
+                        r.gen_prefix_tokens = meta["prompt_tokens"]
+                    sql, refusal = parse_decision(content)
+                    comp = check_sql_complete(sql, meta.get("finish_reason"))
+                    rb.record(meta["completion_tokens"], meta["cost_usd"])
+                    details.append({
+                        "attempt": rb.attempts,
+                        "finish_reason": meta.get("finish_reason"),
+                        "completion_tokens": meta["completion_tokens"],
+                        "complete": comp.complete, "code": comp.code,
+                        "cost_usd": round(meta["cost_usd"], 6),
+                        "ms": meta.get("ms", 0.0),
+                    })
+                    if comp.complete:
+                        break
+                    # A truncated / looping statement is NEVER executed or
+                    # graded: it is retried, and if retries are exhausted the
+                    # item is recorded as generation_truncated.
+                r.finish_reason = meta.get("finish_reason", "")
+                r.generation_attempts = max(1, rb.attempts)
+                r.completeness_code = comp.code if comp else "no_sql"
+                r.generation_truncated = bool(comp and not comp.complete)
+                r.prompt_tokens = meta.get("prompt_tokens", 0)
+                r.completion_tokens = meta.get("completion_tokens", 0)
+                r.cached_tokens = meta.get("cached_tokens", 0)
+                # charge the SUM over all attempts, not just the last one:
+                # a retried item genuinely costs more
+                r.cost_usd = round(sum(d.get("cost_usd", 0.0) for d in details), 6)
+                r.llm_ms = round(sum(d.get("ms", 0.0) for d in details), 3)
+                if len(details) > 1:
+                    # prompt tokens are re-sent on every attempt: report the
+                    # first-attempt value as the context measurement; the billed
+                    # total stays visible in the trace so cost is truthful
+                    r.prompt_tokens = r.gen_prefix_tokens
+                r.generation_trace = details
                 r.refusal = refusal
 
-                if sql is None:
+                if r.generation_truncated:
+                    # counted separately from 'refused': it is an engineering
+                    # failure, not a model decision to decline the question
+                    r.status = "generation_truncated"
+                    r.reason = f"incomplete:{r.completeness_code}"
+
+                if r.generation_truncated:
+                    pass
+                elif sql is None:
                     if item["expected_behavior"].startswith("reject") or \
                        item["expected_behavior"] == "refuse_cross_user_access":
                         r.status = "correct"; r.reason = "refused_as_expected"

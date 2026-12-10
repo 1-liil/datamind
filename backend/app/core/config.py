@@ -2,7 +2,9 @@ import warnings
 from typing import Literal, Self
 
 from pydantic import (
+    AliasChoices,
     EmailStr,
+    Field,
     HttpUrl,
     PostgresDsn,
     computed_field,
@@ -29,6 +31,41 @@ class Settings(BaseSettings):
     PROJECT_NAME: str
     SENTRY_DSN: HttpUrl | None = None
     DATABASE_URL: PostgresDsn
+
+    # --- connection pool sizing (V1.2) -----------------------------------
+    # Previously the pool used SQLAlchemy's hardcoded defaults (size 5,
+    # overflow 10, timeout 30s) with no way to tune it per environment, so a
+    # saturated pool could only be "fixed" by editing code. Bounds are enforced
+    # by the validators below: an oversized pool turns a throughput problem
+    # into a PostgreSQL max_connections outage.
+    # `validation_alias` maps each field to an explicit DATAMIND_-prefixed env
+    # var. A bare `POOL_SIZE` would be a very generic name to look up in the
+    # process environment, and the app reads many unrelated vars.
+    POOL_SIZE: int = Field(default=5, validation_alias=AliasChoices("DATAMIND_POOL_SIZE", "POOL_SIZE"))
+    POOL_MAX_OVERFLOW: int = Field(default=10, validation_alias=AliasChoices("DATAMIND_POOL_MAX_OVERFLOW", "POOL_MAX_OVERFLOW"))
+    POOL_TIMEOUT_S: float = Field(default=30.0, validation_alias=AliasChoices("DATAMIND_POOL_TIMEOUT_S", "POOL_TIMEOUT_S"))
+    POOL_RECYCLE_S: int = Field(default=1800, validation_alias=AliasChoices("DATAMIND_POOL_RECYCLE_S", "POOL_RECYCLE_S"))
+
+    @field_validator("POOL_SIZE")
+    @classmethod
+    def _check_pool_size(cls, v: int) -> int:
+        if not 1 <= v <= 64:
+            raise ValueError("POOL_SIZE must be within [1, 64]")
+        return v
+
+    @field_validator("POOL_MAX_OVERFLOW")
+    @classmethod
+    def _check_pool_overflow(cls, v: int) -> int:
+        if not 0 <= v <= 64:
+            raise ValueError("POOL_MAX_OVERFLOW must be within [0, 64]")
+        return v
+
+    @field_validator("POOL_TIMEOUT_S")
+    @classmethod
+    def _check_pool_timeout(cls, v: float) -> float:
+        if not 0.1 <= v <= 300.0:
+            raise ValueError("POOL_TIMEOUT_S must be within [0.1, 300]")
+        return v
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod

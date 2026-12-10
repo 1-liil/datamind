@@ -4,7 +4,18 @@ from app import crud
 from app.core.config import settings
 from app.models import User, UserCreate
 
-engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
+engine = create_engine(
+    str(settings.DATABASE_URL),
+    pool_pre_ping=True,
+    # Explicit, environment-tunable sizing. Without these, SQLAlchemy silently
+    # used size=5/overflow=10/timeout=30 and the only way to change behaviour
+    # under load was to edit code. `pool_timeout` also bounds how long a request
+    # blocks when the pool is exhausted, instead of hanging indefinitely.
+    pool_size=settings.POOL_SIZE,
+    max_overflow=settings.POOL_MAX_OVERFLOW,
+    pool_timeout=settings.POOL_TIMEOUT_S,
+    pool_recycle=settings.POOL_RECYCLE_S,
+)
 
 
 # make sure all SQLModel models are imported (app.models) before initializing DB
