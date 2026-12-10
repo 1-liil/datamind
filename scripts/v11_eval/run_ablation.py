@@ -475,7 +475,8 @@ def run_config(
                             continue
                         r.exec_ms = ms
                         try:
-                            ordered = canon_for_execution_order(item["gold_sql"] or "")
+                            ordered = canon_for_execution_order(
+                                item["gold_sql"] or "", item.get("question"))
                             all_turns = item.get("gold_result_all_turns")
                             if all_turns:
                                 # Multi-turn items are graded turn-wise: a combined

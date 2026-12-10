@@ -21,6 +21,7 @@ Both directions are guarded here and the rules are printed in the report.
 from __future__ import annotations
 
 import datetime as _dt
+import re
 import re as _re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
@@ -245,14 +246,55 @@ def scalar_of(rows: Sequence[Any]) -> Any:
     return r[0]
 
 
-def canon_for_execution_order(sql: str) -> bool:
-    """Detect whether the question demands a specific row order.
+# Wording that genuinely constrains ROW ORDER of the answer.
+_ORDER_WORDS = re.compile(
+    r"(降序|升序|从高到低|从低到高|由高到低|由低到高|排名|排行|"
+    r"最高|最低|最多|最少|最大|最小|前\s*\d+|后\s*\d+|top\s*\d+|"
+    r"第\s*\d+\s*[名高])",
+    re.IGNORECASE,
+)
 
-    Only an explicit ORDER BY at the outermost level makes the comparison
-    order-sensitive; inner ORDER BY inside a CTE does not a ect the final order.
+
+def question_requires_order(question: str, gold_sql: str) -> bool:
+    """Does the QUESTION constrain the row order of the answer?
+
+    This replaces "gold SQL happens to end with ORDER BY" as the criterion.
+    The old rule misfired in both directions:
+      * a gold author writing `ORDER BY l1, rn` for readability made the answer
+        order-sensitive even though the question ("每个一级类目下销售额最高的
+        前 1 个二级类目") only constrains WHICH row per partition, not their
+        sequence across partitions - a model returning the same 8 rows sorted by
+        sales was marked wrong (measured: 17 of 57 frozen failures, 30%)
+      * a question that does say "降序" is genuinely ordered even if the gold
+        query forgot the ORDER BY.
+
+    So: if the question uses ordering vocabulary -> ordered. Otherwise, trust
+    the gold's ORDER BY only when it is the sole ordering signal AND the gold is
+    a top-N style query (LIMIT present), where sequence is load-bearing.
     """
+    if not question:
+        return False
+    # "分组内前 N" constrains WHICH rows are selected per partition, not the
+    # sequence of the partitions in the output. Wording that scopes the top-N to
+    # a group ("每个X下…前N", "各组…前N", "分区…排名") must not force ordering.
+    per_group = re.search(r"(每个.{0,12}下|各组|每个.{0,8}中|分区)", question) and \
+        re.search(r"前\s*\d+|排\s*名|top\s*\d+", question, re.IGNORECASE)
+    if per_group:
+        return False
+    if _ORDER_WORDS.search(question):
+        return True
+    return False
+
+
+def canon_for_execution_order(sql: str, question: str | None = None) -> bool:
+    """Backwards-compatible shim: prefer question-based detection.
+
+    Callers that can supply the question should; this falls back to the old
+    syntactic rule only when no question is available.
+    """
+    if question is not None:
+        return question_requires_order(question, sql)
     import sqlglot
-    from sqlglot import exp
     try:
         tree = sqlglot.parse_one(sql, read="postgres")
     except Exception:

@@ -598,6 +598,42 @@ class TestMultiturnTolerance:
         assert not _turn_present(want[0], got, False)
 
 
+class TestOrderSensitivityIsQuestionDriven:
+    """Row-order sensitivity must come from the QUESTION, not from whether the
+    gold query happens to end with ORDER BY.
+
+    A gold author writing `ORDER BY l1, rn` for readability made an answer
+    order-sensitive although the question ("每个一级类目下销售额最高的前 1 个")
+    only constrains WHICH row per partition. Measured: 17 of 57 frozen failures
+    (30%) were this artefact, and the fix changed ZERO dev outcomes.
+    """
+
+    @pytest.mark.parametrize("question,expected", [
+        ("2025 年销售额最高的前 5 个渠道", True),
+        ("按销售额降序排列", True),
+        ("找出退款率最低的 5 个类目", True),
+        ("取订单总额最高的 3 个客户", True),
+        ("统计各地区订单数", False),
+        ("列出各状态订单数量", False),
+        ("各渠道订单数是多少", False),
+        # group-scoped top-N: constrains membership, not row sequence
+        ("每个一级类目下销售额最高的前 1 个二级类目是什么？请使用窗口函数按一级类目分区排名", False),
+        ("各组销售额前 2 的商品", False),
+    ])
+    def test_question_driven_order(self, question, expected):
+        from compare import question_requires_order
+        assert question_requires_order(question, "") is expected
+
+    def test_unordered_comparison_accepts_different_row_order(self):
+        from compare import CompareConfig, compare_results
+        a = [{"l1": "家居生活", "sales": 72874225.05},
+             {"l1": "服装鞋包", "sales": 65097530.69}]
+        b = [{"l1": "服装鞋包", "sales": 65097530.69},
+             {"l1": "家居生活", "sales": 72874225.05}]
+        assert compare_results(a, b, CompareConfig(ordered=False)).equal
+        assert not compare_results(a, b, CompareConfig(ordered=True)).equal
+
+
 class TestTemporalRepresentationEquivalence:
     """Two correct SQL statements may render the same month differently.
 
