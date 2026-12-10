@@ -37,3 +37,4 @@ __pycache__/
 # V1.1 generated retail dataset (reproducible via scripts/v11_db/generate_retail_db.py)
 /data/v11_retail/
 /data/v11_retail_smoke/
+/data/v11_eval/
