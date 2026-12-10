@@ -285,6 +285,15 @@ def run_config(
                                                  set(item["required_tables"]), 12)
                     r.precision_table = precision_at_k(rr.tables,
                                                        set(item["required_tables"]), 12)
+                    # column-level recall: did the context carry the columns the
+                    # gold SQL actually touches?
+                    want_cols = set(item.get("required_columns") or [])
+                    if want_cols:
+                        got_cols = set()
+                        for t, cs in (rr.columns or {}).items():
+                            got_cols.update(cs)
+                        r.recall_column = round(
+                            len(want_cols & got_cols) / len(want_cols), 4)
                 from retrieval import join_coverage
                 pairs = [(a, b) for i2, a in enumerate(item["required_tables"])
                          for b in item["required_tables"][i2 + 1:]]
