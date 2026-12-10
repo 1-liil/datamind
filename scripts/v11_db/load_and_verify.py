@@ -183,6 +183,25 @@ def verify(dsn: str, data_dir: Path) -> dict[str, Any]:
           "SELECT count(*) FROM retail.order_items i "
           "WHERE NOT EXISTS (SELECT 1 FROM retail.orders o WHERE o.order_id = i.order_id)")
 
+    # R10: the accounting identities above are NULL-tolerant (NULL = NULL),
+    # so they pass vacuously if a money column is entirely NULL. Assert real
+    # coverage: every monetary column must be non-null on >=99% of rows.
+    money_cols = [
+        ("orders", "items_subtotal"), ("orders", "order_total"),
+        ("orders", "discount_amount"), ("order_items", "line_total"),
+        ("order_items", "unit_price"), ("order_items", "unit_cost"),
+        ("payments", "paid_amount"), ("refunds", "refund_amount"),
+        ("products", "list_price"), ("products", "cost_price"),
+    ]
+    for tbl, colname in money_cols:
+        check(f"R10.{tbl}.{colname}", f"{colname} non-null coverage >= 99.5%",
+              f"SELECT CASE WHEN count(*) = 0 THEN 1 ELSE "
+              f"CASE WHEN count({colname})::numeric / count(*) < 0.995 THEN 1 ELSE 0 END END "
+              f"FROM retail.{tbl}")
+    check("R10.orders.positive_total", "order_total has positive values",
+          "SELECT CASE WHEN count(*) FILTER (WHERE order_total > 0) = 0 THEN 1 ELSE 0 END "
+          "FROM retail.orders")
+
     out["tables"] = manifest["tables"]
     out["columns"] = manifest["columns"]
     out["total_rows"] = manifest["total_rows"]

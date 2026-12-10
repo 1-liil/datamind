@@ -394,8 +394,14 @@ class RetrievalResult:
                 "debug": self.debug}
 
 
-def render_full_schema(index: SchemaIndex) -> str:
-    """Baseline A: dump every table and column - what the current system does."""
+def render_full_schema(index: SchemaIndex, max_chars: int = 6000) -> str:
+    """Baseline A: dump every table and column - what the current system does.
+
+    Truncated at `max_chars` because the system prompt contract must stay
+    inside the model's attention window; the truncation marker is explicit so
+    the ablation honestly reflects a context-limited baseline rather than a
+    silently-incomplete one.
+    """
     lines = []
     for name in sorted(index.tables):
         t = index.tables[name]
@@ -403,7 +409,10 @@ def render_full_schema(index: SchemaIndex) -> str:
         for c in t.columns:
             lines.append(f"  {c.name} {c.pg_type}"
                          + (f" -- {c.business_name or c.comment}" if (c.business_name or c.comment) else ""))
-    return "\n".join(lines)
+    text = "\n".join(lines)
+    if len(text) > max_chars:
+        text = text[:max_chars] + f"\n... [schema truncated at {max_chars} chars]"
+    return text
 
 
 def render_selected(index: SchemaIndex, tables: Sequence[str],

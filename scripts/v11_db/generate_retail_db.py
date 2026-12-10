@@ -259,7 +259,7 @@ table("districts", [
     col("city_id", "int", "所属城市"),
     col("postal_code", "varchar(12)", "邮政编码"),
     col("is_urban", "boolean", "是否城区"),
-    col("avg_house_price", "numeric(12,2)", "平均房价"),
+    col("avg_house_price", "numeric(18,2)", "平均房价"),
     col("is_remote", "boolean", "是否偏远地区"),
     col("delivery_surcharge", "numeric(8,2)", "偏远附加费"),
     col("area_km2", "int", "面积"),
@@ -274,7 +274,7 @@ table("warehouses", [
     col("capacity_units", "int", "设计容量(件)"),
     col("is_active", "boolean", "是否启用"),
     col("address", "varchar(255)", "仓库地址"),
-    col("rent_per_sqm", "numeric(10,2)", "月租金单价"),
+    col("rent_per_sqm", "numeric(16,2)", "月租金单价"),
     col("opened_at", "date", "启用日期"),
     col("manager_name", "varchar(64)", "仓管负责人"),
     col("utilization_rate", "numeric(5,4)", "库容利用率"),
@@ -292,8 +292,8 @@ table("stores", [
     col("opened_at", "date", "开业日期"),
     col("is_active", "boolean", "是否营业"),
     col("manager_name", "varchar(64)", "店长姓名"),
-    col("area_sqm", "numeric(10,2)", "营业面积(平方米)"),
-    col("monthly_rent", "numeric(12,2)", "月租金"),
+    col("area_sqm", "numeric(16,2)", "营业面积(平方米)"),
+    col("monthly_rent", "numeric(18,2)", "月租金"),
     col("rating", "numeric(3,2)", "门店评分"),
     col("seats", "int", "体验座位数"),
     col("closed_at", "date", "闭店日期(可空)"),
@@ -306,7 +306,7 @@ table("employees", [
     col("store_id", "int", "所属门店"),
     col("role", "varchar(32)", "岗位"),
     col("hired_at", "date", "入职日期"),
-    col("monthly_salary", "numeric(12,2)", "月薪"),
+    col("monthly_salary", "numeric(18,2)", "月薪"),
     col("gender", "varchar(8)", "性别"),
     col("phone", "varchar(32)", "联系电话"),
     col("is_active", "boolean", "是否在职"),
@@ -367,8 +367,8 @@ table("products", [
     col("category_id", "int", "所属类别"),
     col("brand_id", "int", "所属品牌"),
     col("supplier_id", "int", "主供应商"),
-    col("list_price", "numeric(12,2)", "标价"),
-    col("cost_price", "numeric(12,2)", "成本价"),
+    col("list_price", "numeric(18,2)", "标价"),
+    col("cost_price", "numeric(18,2)", "成本价"),
     col("weight_gram", "int", "重量(克)"),
     col("launched_at", "date", "上架日期"),
     col("is_active", "boolean", "是否在售"),
@@ -391,7 +391,7 @@ table("product_variants", [
     col("variant_code", "varchar(32)", "变体编码"),
     col("color", "varchar(32)", "颜色"),
     col("size", "varchar(32)", "尺码"),
-    col("extra_price", "numeric(10,2)", "加价"),
+    col("extra_price", "numeric(16,2)", "加价"),
     col("barcode", "varchar(32)", "条码"),
     col("stock_qty", "int", "变体现货数量"),
     col("is_active", "boolean", "是否可售"),
@@ -424,7 +424,7 @@ table("product_suppliers", [
     col("product_supplier_id", "int", "商品供应商关系ID"),
     col("product_id", "int", "商品ID"),
     col("supplier_id", "int", "供应商ID"),
-    col("supply_price", "numeric(12,2)", "供货价"),
+    col("supply_price", "numeric(18,2)", "供货价"),
     col("lead_time_days", "int", "供货周期(天)"),
     col("is_primary", "boolean", "是否主供应商"),
     col("min_order_qty", "int", "最小起订量"),
@@ -439,8 +439,8 @@ table("price_history", [
     col("price_history_id", "int", "价格历史ID"),
     col("product_id", "int", "商品ID"),
     col("effective_date", "date", "生效日期"),
-    col("old_price", "numeric(12,2)", "变更前价格"),
-    col("new_price", "numeric(12,2)", "变更后价格"),
+    col("old_price", "numeric(18,2)", "变更前价格"),
+    col("new_price", "numeric(18,2)", "变更后价格"),
     col("change_reason", "varchar(32)", "调价原因"),
     col("created_by", "varchar(32)", "操作人"),
     col("channel", "varchar(32)", "适用渠道"),
@@ -540,7 +540,7 @@ table("campaign_channels", [
     col("cost_model", "varchar(16)", "计费模式"),
     col("is_active", "boolean", "是否启用"),
     col("owner_team", "varchar(64)", "归属团队"),
-    col("avg_cpm", "numeric(10,2)", "平均千次曝光成本"),
+    col("avg_cpm", "numeric(16,2)", "平均千次曝光成本"),
 ], "channel_id")
 
 table("campaigns", [
@@ -549,10 +549,10 @@ table("campaigns", [
     col("campaign_type", "varchar(32)", "活动类型"),
     col("start_date", "date", "开始日期"),
     col("end_date", "date", "结束日期"),
-    col("budget", "numeric(14,2)", "预算金额"),
-    col("actual_cost", "numeric(14,2)", "实际花费"),
+    col("budget", "numeric(20,2)", "预算金额"),
+    col("actual_cost", "numeric(20,2)", "实际花费"),
     col("owner", "varchar(64)", "活动负责人"),
-    col("target_gmv", "numeric(14,2)", "目标GMV"),
+    col("target_gmv", "numeric(20,2)", "目标GMV"),
     col("status", "varchar(16)", "活动状态"),
     col("brand_id", "int", "主推品牌(可空)"),
     col("category_id", "int", "主推类目(可空)"),
@@ -566,9 +566,9 @@ table("campaign_spend", [
     col("spend_date", "date", "投放日期"),
     col("impressions", "int", "曝光量"),
     col("clicks", "int", "点击量"),
-    col("cost", "numeric(14,2)", "当日花费"),
+    col("cost", "numeric(20,2)", "当日花费"),
     col("conversions", "int", "转化数"),
-    col("revenue", "numeric(14,2)", "带来收入"),
+    col("revenue", "numeric(20,2)", "带来收入"),
     col("avg_cpc", "numeric(10,4)", "平均点击成本"),
     col("roi", "numeric(10,4)", "投入产出比"),
 ], "spend_id", [("campaign_id", "campaigns", "campaign_id"),
@@ -579,8 +579,8 @@ table("coupons", [
     col("coupon_code", "varchar(24)", "优惠券编码"),
     col("campaign_id", "int", "所属活动"),
     col("discount_type", "varchar(16)", "优惠类型"),
-    col("discount_value", "numeric(12,2)", "优惠值"),
-    col("min_order_amount", "numeric(12,2)", "最低订单金额"),
+    col("discount_value", "numeric(18,2)", "优惠值"),
+    col("min_order_amount", "numeric(18,2)", "最低订单金额"),
     col("valid_from", "date", "有效期开始"),
     col("valid_to", "date", "有效期结束"),
     col("issued_qty", "int", "发行数量"),
@@ -596,12 +596,12 @@ table("coupon_redemptions", [
     col("coupon_id", "int", "优惠券ID"),
     col("customer_id", "int", "客户ID"),
     col("order_id", "int", "订单ID"),
-    col("discount_amount", "numeric(12,2)", "抵扣金额"),
+    col("discount_amount", "numeric(18,2)", "抵扣金额"),
     col("redeemed_at", "timestamp", "核销时间"),
     col("channel", "varchar(32)", "核销渠道"),
     col("is_first_order", "boolean", "是否首单"),
     col("device", "varchar(16)", "设备类型"),
-    col("order_amount", "numeric(14,2)", "订单金额"),
+    col("order_amount", "numeric(20,2)", "订单金额"),
 ], "redemption_id", [("coupon_id", "coupons", "coupon_id"),
                      ("customer_id", "customers", "customer_id"),
                      ("order_id", "orders", "order_id")])
@@ -679,11 +679,11 @@ table("orders", [
     col("order_ts", "timestamp", "下单时间"),
     col("status", "varchar(16)", "订单状态"),
     col("currency_code", "varchar(8)", "货币代码"),
-    col("items_subtotal", "numeric(14,2)", "商品小计"),
-    col("discount_amount", "numeric(14,2)", "优惠金额"),
-    col("shipping_fee", "numeric(10,2)", "运费"),
-    col("tax_amount", "numeric(12,2)", "税额"),
-    col("order_total", "numeric(14,2)", "订单总额"),
+    col("items_subtotal", "numeric(20,2)", "商品小计"),
+    col("discount_amount", "numeric(20,2)", "优惠金额"),
+    col("shipping_fee", "numeric(16,2)", "运费"),
+    col("tax_amount", "numeric(18,2)", "税额"),
+    col("order_total", "numeric(20,2)", "订单总额"),
     col("coupon_id", "int", "使用的优惠券(可空)"),
     col("campaign_id", "int", "归因活动(可空)"),
     col("is_first_order", "boolean", "是否首单"),
@@ -705,10 +705,10 @@ table("order_items", [
     col("product_id", "int", "商品ID"),
     col("variant_id", "int", "变体ID(可空)"),
     col("quantity", "int", "购买数量"),
-    col("unit_price", "numeric(12,2)", "成交单价"),
-    col("discount_amount", "numeric(12,2)", "明细优惠"),
-    col("line_total", "numeric(14,2)", "明细金额"),
-    col("unit_cost", "numeric(12,2)", "单位成本"),
+    col("unit_price", "numeric(18,2)", "成交单价"),
+    col("discount_amount", "numeric(18,2)", "明细优惠"),
+    col("line_total", "numeric(20,2)", "明细金额"),
+    col("unit_cost", "numeric(18,2)", "单位成本"),
     col("warehouse_id", "int", "发货仓库"),
     col("is_gift", "boolean", "是否赠品"),
     col("item_status", "varchar(16)", "明细状态"),
@@ -735,8 +735,8 @@ table("payments", [
     col("payment_id", "int", "支付ID"),
     col("order_id", "int", "订单ID"),
     col("payment_method_id", "int", "支付方式ID"),
-    col("paid_amount", "numeric(14,2)", "支付金额"),
-    col("fee_amount", "numeric(10,2)", "手续费"),
+    col("paid_amount", "numeric(20,2)", "支付金额"),
+    col("fee_amount", "numeric(16,2)", "手续费"),
     col("status", "varchar(16)", "支付状态"),
     col("paid_at", "timestamp", "支付时间"),
     col("transaction_no", "varchar(64)", "支付流水号"),
@@ -751,7 +751,7 @@ table("refunds", [
     col("refund_id", "int", "退款ID"),
     col("order_id", "int", "订单ID"),
     col("reason_id", "int", "退款原因ID"),
-    col("refund_amount", "numeric(14,2)", "退款金额"),
+    col("refund_amount", "numeric(20,2)", "退款金额"),
     col("status", "varchar(16)", "退款状态"),
     col("requested_at", "timestamp", "申请时间"),
     col("completed_at", "timestamp", "完成时间(可空)"),
@@ -767,7 +767,7 @@ table("refund_items", [
     col("refund_id", "int", "退款ID"),
     col("order_item_id", "int", "订单明细ID"),
     col("quantity", "int", "退款数量"),
-    col("refund_amount", "numeric(12,2)", "明细退款金额"),
+    col("refund_amount", "numeric(18,2)", "明细退款金额"),
     col("restocked", "boolean", "是否已回库"),
     col("item_reason", "varchar(64)", "明细退款原因"),
 ], "refund_item_id", [("refund_id", "refunds", "refund_id"),
@@ -782,7 +782,7 @@ table("shipments", [
     col("delivered_at", "timestamp", "签收时间(可空)"),
     col("status", "varchar(16)", "发货状态"),
     col("tracking_no", "varchar(32)", "运单号"),
-    col("freight_cost", "numeric(10,2)", "运费成本"),
+    col("freight_cost", "numeric(16,2)", "运费成本"),
     col("package_count", "int", "包裹数"),
     col("estimated_days", "int", "预计时效(天)"),
     col("actual_days", "int", "实际时效(天)"),
@@ -832,7 +832,7 @@ table("inventory_snapshot", [
     col("damaged_qty", "int", "残次数量"),
     col("safety_stock", "int", "安全库存"),
     col("reorder_point", "int", "补货点"),
-    col("avg_daily_sales", "numeric(10,2)", "日均销量"),
+    col("avg_daily_sales", "numeric(16,2)", "日均销量"),
 ], "snapshot_id", [("warehouse_id", "warehouses", "warehouse_id"),
                    ("product_id", "products", "product_id")])
 
@@ -848,7 +848,7 @@ table("inventory_movements", [
     col("operator", "varchar(64)", "操作员"),
     col("batch_no", "varchar(32)", "批次号"),
     col("note", "varchar(255)", "备注"),
-    col("unit_cost", "numeric(12,2)", "单位成本"),
+    col("unit_cost", "numeric(18,2)", "单位成本"),
     col("department", "varchar(32)", "归属部门"),
 ], "movement_id", [("warehouse_id", "warehouses", "warehouse_id"),
                    ("product_id", "products", "product_id")])
@@ -860,7 +860,7 @@ table("supplier_orders", [
     col("ordered_at", "date", "下单日期"),
     col("expected_at", "date", "预计到货"),
     col("status", "varchar(16)", "采购状态"),
-    col("total_amount", "numeric(14,2)", "采购金额"),
+    col("total_amount", "numeric(20,2)", "采购金额"),
     col("po_no", "varchar(32)", "采购单号"),
     col("buyer", "varchar(64)", "采购员"),
     col("received_at", "date", "实际到货日(可空)"),
@@ -875,12 +875,12 @@ table("supplier_order_items", [
     col("supplier_order_id", "int", "采购单ID"),
     col("product_id", "int", "商品ID"),
     col("quantity", "int", "采购数量"),
-    col("unit_cost", "numeric(12,2)", "采购单价"),
-    col("line_amount", "numeric(14,2)", "明细金额"),
+    col("unit_cost", "numeric(18,2)", "采购单价"),
+    col("line_amount", "numeric(20,2)", "明细金额"),
     col("received_qty", "int", "实收数量"),
     col("defect_qty", "int", "不良数量"),
     col("batch_no", "varchar(32)", "批次号"),
-    col("unit_price", "numeric(12,2)", "含税单价"),
+    col("unit_price", "numeric(18,2)", "含税单价"),
 ], "supplier_order_item_id",
    [("supplier_order_id", "supplier_orders", "supplier_order_id"),
     ("product_id", "products", "product_id")])
@@ -927,7 +927,7 @@ table("cart_events", [
     col("quantity", "int", "数量"),
     col("occurred_at", "timestamp", "发生时间"),
     col("session_id", "varchar(64)", "会话ID"),
-    col("price_at_add", "numeric(12,2)", "加购时价格"),
+    col("price_at_add", "numeric(18,2)", "加购时价格"),
     col("channel", "varchar(32)", "渠道"),
     col("device", "varchar(16)", "设备类型"),
     col("is_deleted", "boolean", "是否已删除"),
@@ -1845,21 +1845,33 @@ def main() -> int:
     manifest: dict[str, dict] = {}
     total = 0
 
+    staged: dict[str, list] = {}
+
+    # Phase 1: generate every table FIRST, then write. gen_order_items mutates
+    # the orders rows in place to fill money columns, so orders cannot be
+    # written to disk before order_items has run.
     for name, gen in ORDER_OF_EXECUTION:
         rows = gen(c)
         if name == "refunds":
-            # record refund -> order mapping for refund_items
             c._refund_order = {r[0]: r[1] for r in rows}  # type: ignore[attr-defined]
-        header = cols_by_table[name]
-        rows = align_rows(name, rows, header)
-        n = write_csv(root / "tables" / f"{name}.csv.gz", header, rows)
+        if name == "orders":
+            rows = [list(r) for r in align_rows(name, rows, cols_by_table[name])]
+            c.orders = rows
+        else:
+            rows = align_rows(name, rows, cols_by_table[name])
+        staged[name] = rows
+
+    # Phase 2: write all staged tables
+    for name, _gen in ORDER_OF_EXECUTION:
+        rows = staged[name]
+        n = write_csv(root / "tables" / f"{name}.csv.gz", cols_by_table[name], rows)
         total += n
         t = next(x for x in SCHEMA if x["name"] == name)
         manifest[name] = {
-            "rows": n, "columns": len(header), "pk": t["pk"],
+            "rows": n, "columns": len(cols_by_table[name]), "pk": t["pk"],
             "fks": [{"column": f[0], "table": f[1], "ref": f[2]} for f in t["fks"]],
         }
-        print(f"[ok] {name:<30} {n:>9,} rows x {len(header):>2} cols")
+        print(f"[ok] {name:<30} {n:>9,} rows x {len(cols_by_table[name]):>2} cols")
 
     missing = set(cols_by_table) - set(manifest)
     if missing:

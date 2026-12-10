@@ -218,6 +218,12 @@ def validate_multi_table_sql(
             raise UnsafeMultiTableSQL("system_schema_blocked", name)
         if name not in allowed_tables:
             raise UnsafeMultiTableSQL("unauthorized_table", name)
+        if not schema:
+            # An unqualified table resolves through search_path, which depends on
+            # the database role - accepting it would mean the guard cannot prove
+            # which object is read. Rejected explicitly (not a false positive:
+            # the caller is told the exhaustive fix).
+            raise UnsafeMultiTableSQL("unqualified_table", name)
         tables_used.append(name)
 
     if not tables_used:
