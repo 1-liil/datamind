@@ -378,6 +378,40 @@ class TestBudget:
 
 
 # ---------------------------------------------------------------------------
+# Decimal / multi-turn comparison (acceptance brief 5.4)
+# ---------------------------------------------------------------------------
+class TestDecimalAndMultiturnComparison:
+    def test_decimal_equals_float_and_string(self):
+        from decimal import Decimal
+        assert compare_results([{"v": Decimal("12.50")}], [{"v": 12.5}]).equal
+        assert compare_results([{"v": Decimal("12.50")}], [{"v": "12.50"}]).equal
+        assert not compare_results([{"v": Decimal("12.51")}], [{"v": 12.5}]).equal
+
+    def test_large_decimal_keeps_precision(self):
+        from decimal import Decimal
+        # 50 万订单总额 ~2.39e9: float would still be fine, but Decimal must not
+        # be truncated by float() conversion in the comparator
+        a = [{"v": Decimal("2394931981.31")}]
+        b = [{"v": "2394931981.31"}]
+        assert compare_results(a, b).equal
+
+    def test_null_semantics(self):
+        assert compare_results([{"v": None}], [{"v": None}]).equal
+        assert not compare_results([{"v": None}], [{"v": 0}]).equal
+
+    def test_multiturn_requires_every_turn(self):
+        from decimal import Decimal
+        from run_ablation import _turn_present
+        want = [[{"c": 101557}], [{"c": 28452}], [{"cancel_ratio": 0.0604}]]
+        good = [{"total_orders": 101557, "completed_orders": 28452,
+                 "cancelled_ratio": Decimal("0.0604")}]
+        bad = [{"total_orders": 101557, "completed_orders": 999,
+                "cancelled_ratio": Decimal("0.0604")}]
+        assert all(_turn_present(w, good, False) for w in want)
+        assert not all(_turn_present(w, bad, False) for w in want)
+
+
+# ---------------------------------------------------------------------------
 # connection-pool concurrency safety
 # ---------------------------------------------------------------------------
 class TestPoolConcurrencySafety:

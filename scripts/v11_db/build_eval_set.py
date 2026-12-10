@@ -108,8 +108,12 @@ def single_table() -> list[Template]:
     ]):
         out.append(T(
             f"st_time_{i}", "single_table", "easy",
-            f"2025 年这类统计：请只统计下单日期在 {lo} 到 {hi} 之间的订单数，"
-            f"订单表为 retail.orders。".replace("2025 年这类统计：", ""),
+            # The upper bound is stated as exclusive in the wording itself.
+            # "A 到 B 之间" is genuinely ambiguous (closed vs half-open); the
+            # earlier version left it implicit and a model choosing the closed
+            # interpretation was marked wrong for a defensible reading.
+            f"请统计下单日期 order_date 从 {lo}（含）起、"
+            f"到 {hi}（不含）为止的订单数，订单表为 retail.orders。",
             "SELECT COUNT(*) AS order_count FROM retail.orders "
             f"WHERE order_date >= '{lo}' AND order_date < '{hi}'",
             ["orders"], ["order_date"], tags=["time_filter"]))
@@ -265,7 +269,7 @@ def joins() -> list[Template]:
     ]):
         out.append(T(
             f"j_cust_rev_{i}", "join", "medium",
-            f"统计 {lo} 至 {hi} 期间每个客户的订单总金额，"
+            f"统计订单日期 order_date 从 {lo}（含）到 {hi}（不含）期间每个客户的订单总金额，"
             f"输出客户姓名和总金额，按总金额降序取前 20。"
             f"需要关联订单表和客户表。",
             "SELECT c.customer_name, SUM(o.order_total) AS total_amount "
@@ -282,7 +286,8 @@ def joins() -> list[Template]:
                                       ("2024-01-01", "2025-01-01")]):
             out.append(T(
                 f"j_cat_{i}_{j}", "join", "hard",
-                f"计算 {lo} 至 {hi} 期间「{l1}」一级类目下所有商品产生的销售额合计"
+                f"计算订单日期 order_date 从 {lo}（含）到 {hi}（不含）期间"
+                f"「{l1}」一级类目下所有商品产生的销售额合计"
                 f"（销售额按订单明细金额 order_items.line_total 计算），"
                 f"需要经过订单、订单明细、商品、二级类目、一级类目共五张表关联。",
                 "SELECT SUM(i.line_total) AS sales_amount "
@@ -302,7 +307,8 @@ def joins() -> list[Template]:
                                             (3, "2025-07-01", "2026-01-01")]):
         out.append(T(
             f"j_brand_{i}", "join", "medium",
-            f"请统计品牌 ID 为 {brand_idx + 1} 的品牌在 {lo} 至 {hi} 的销量"
+            f"请统计品牌 ID 为 {brand_idx + 1} 的品牌在 order_date 从 {lo}（含）"
+            f"到 {hi}（不含）区间的销量"
             f"（按 sum(quantity) 计算），需要关联订单明细和商品表。",
             "SELECT SUM(i.quantity) AS total_qty FROM retail.order_items i "
             "JOIN retail.orders o ON i.order_id = o.order_id "
