@@ -356,8 +356,6 @@ def run_config(
                                 # behaviour - made every combined answer wrong by
                                 # construction and would have understated accuracy.
                                 per_turn = []
-                                seen = {json.dumps(_canon_turn(rows), sort_keys=True,
-                                                   ensure_ascii=False)}
                                 for want in all_turns:
                                     ok = _turn_present(want, rows, ordered)
                                     per_turn.append(ok)
@@ -389,10 +387,6 @@ def run_config(
                 print(f"  [{cfg.name}] {n}/{len(todo)}  ${spent:.4f}  "
                       f"ctx≈{r.context_tokens_est}")
     return results
-
-
-def _canon_turn(rows) -> Any:
-    return rows
 
 
 def _turn_present(want: list[dict], got: list[dict], ordered: bool) -> bool:
