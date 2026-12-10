@@ -1007,7 +1007,11 @@ def build(dsn: str, out_dir: Path, verbose: bool = True) -> dict[str, Any]:
                             seq.append({"turn": k + 1, "sql": seg,
                                         "rows": jsonable(rows), "status": status})
                         item["gold_turns"] = seq
+                        # gold_result is the LAST turn's rows; the head-to-head
+                        # comparison must use all turns, so the first-turn result
+                        # is exposed separately for turn-wise grading.
                         item["gold_result"] = seq[-1]["rows"]
+                        item["gold_result_all_turns"] = [t["rows"] for t in seq]
                         item["evidence"]["executed"] = True
                         item["evidence"]["turns"] = len(seq)
                     else:

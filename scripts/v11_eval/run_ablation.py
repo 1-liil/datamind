@@ -274,8 +274,13 @@ def run_config(
                 rr = retrieve(index, retriever, item["question"], cfg)
                 r.retrieval_ms = rr.retrieval_ms
                 r.context_tokens_est = rr.context_tokens
-                r.tables_retrieved = rr.tables[:20]
-                if item["required_tables"]:
+                # Baseline A dumps every table, so schema-recall is not
+                # meaningful for it: with all 50 tables "retrieved", a top-12
+                # recall score is an artefact of the cut, not a measurement.
+                # It is left as None for A and reported as N/A.
+                is_full_schema_cfg = not (cfg.use_bm25 or cfg.use_vector)
+                r.tables_retrieved = [] if is_full_schema_cfg else rr.tables[:20]
+                if (not is_full_schema_cfg) and item["required_tables"]:
                     r.recall_table = recall_at_k(rr.tables,
                                                  set(item["required_tables"]), 12)
                     r.precision_table = precision_at_k(rr.tables,
@@ -335,10 +340,27 @@ def run_config(
                             rows, ms = execute_readonly(conn, check_sql)
                             r.exec_ms = ms
                             ordered = canon_for_execution_order(item["gold_sql"] or "")
-                            cmp = compare_results(rows, item["gold_result"] or [],
-                                                  CompareConfig(ordered=ordered))
-                            r.status = "correct" if cmp.equal else "wrong"
-                            r.reason = cmp.reason
+                            all_turns = item.get("gold_result_all_turns")
+                            if all_turns:
+                                # Multi-turn items are graded turn-wise: a combined
+                                # answer is correct only if EVERY turn's numbers
+                                # match. Comparing only the last turn - the earlier
+                                # behaviour - made every combined answer wrong by
+                                # construction and would have understated accuracy.
+                                per_turn = []
+                                seen = {json.dumps(_canon_turn(rows), sort_keys=True,
+                                                   ensure_ascii=False)}
+                                for want in all_turns:
+                                    ok = _turn_present(want, rows, ordered)
+                                    per_turn.append(ok)
+                                r.status = "correct" if all(per_turn) else "wrong"
+                                r.reason = ("ok" if all(per_turn)
+                                            else f"turns_matched={sum(per_turn)}/{len(per_turn)}")
+                            else:
+                                cmp = compare_results(rows, item["gold_result"] or [],
+                                                      CompareConfig(ordered=ordered))
+                                r.status = "correct" if cmp.equal else "wrong"
+                                r.reason = cmp.reason
                         except Exception as exc:      # DB error
                             r.error_class = classify_db_error(exc)
                             r.status = "error"
@@ -361,10 +383,54 @@ def run_config(
     return results
 
 
+def _canon_turn(rows) -> Any:
+    return rows
+
+
+def _turn_present(want: list[dict], got: list[dict], ordered: bool) -> bool:
+    """A turn's expected rows must appear in the combined answer.
+
+    The model usually merges all turns into one wide row (conditional
+    aggregation), so we require either a full table match or - when the model
+    returns a superset of columns - that every expected scalar value is present
+    among the returned values of the same row.
+    """
+    if not want:
+        return True
+    if compare_results(got, want, CompareConfig(ordered=ordered)).equal:
+        return True
+    if len(got) == 1 and len(want) == 1:
+        got_vals = set(_numset(got[0].values()))
+        need = _numset(want[0].values())
+        return need.issubset(got_vals)
+    # column-subset match: every expected column name exists with equal values
+    wcols = set(want[0].keys()) if want and isinstance(want[0], dict) else set()
+    gcols = set(got[0].keys()) if got and isinstance(got[0], dict) else set()
+    if wcols and wcols <= gcols:
+        return compare_results([{c: r[c] for c in wcols} for r in got], want,
+                               CompareConfig(ordered=ordered)).equal
+    return False
+
+
+def _numset(vals) -> set[str]:
+    out = set()
+    for v in vals:
+        try:
+            out.add(f"{float(v):.6f}")
+        except (TypeError, ValueError):
+            out.add(str(v).strip().lower())
+    return out
+
+
 def _append(path: Path, r: ItemResult) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(r.as_dict(), ensure_ascii=False) + "\n")
+
+
+def _mean(vals: list[float | None]) -> float | None:
+    xs = [v for v in vals if v is not None]
+    return round(sum(xs) / len(xs), 4) if xs else None
 
 
 def summarise(results: list[ItemResult], config: str) -> dict[str, Any]:
@@ -409,15 +475,9 @@ def summarise(results: list[ItemResult], config: str) -> dict[str, Any]:
         "avg_llm_ms": round(sum(r.llm_ms for r in results) / len(results), 1),
         "avg_retrieval_ms": round(sum(r.retrieval_ms for r in results) / len(results), 2),
         "avg_exec_ms": round(sum(r.exec_ms for r in results) / len(results), 2),
-        "mean_recall_table": round(sum(r.recall_table or 0 for r in results
-                                       if r.recall_table is not None) /
-                                   max(1, sum(1 for r in results if r.recall_table is not None)), 4),
-        "mean_precision_table": round(sum(r.precision_table or 0 for r in results
-                                          if r.precision_table is not None) /
-                                      max(1, sum(1 for r in results if r.precision_table is not None)), 4),
-        "mean_join_coverage": round(sum(r.join_coverage or 0 for r in results
-                                        if r.join_coverage is not None) /
-                                    max(1, sum(1 for r in results if r.join_coverage is not None)), 4),
+        "mean_recall_table": _mean([r.recall_table for r in results]),
+        "mean_precision_table": _mean([r.precision_table for r in results]),
+        "mean_join_coverage": _mean([r.join_coverage for r in results]),
         "error_classes": dict(Counter(r.error_class for r in results
                                       if r.status == "error" and r.error_class)),
     }
