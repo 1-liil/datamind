@@ -31,7 +31,8 @@
 
 | # | 要求 | 文件 | 状态 |
 |---|---|---|---|
-| 1 | 完整架构图 | `diagrams/architecture_final.svg`、`pipeline_v12.svg`、`er_core.svg`、`schema_graph.svg` | ✅ |
+| 0 | **技术档案（简历/演示/面试用，一册读完）** | `00_PROJECT_DOSSIER_V1.2.md` | ✅ |
+| 1 | 完整架构图 | `diagrams/architecture_final.svg`（主）、`pipeline_v12.svg`、`er_core.svg`、`schema_graph.svg`、`architecture.svg`（早期版，存档） | ✅ |
 | 2 | 技术架构与模块说明 | `02_architecture_and_modules.md` | ✅ |
 | 3 | A–F 修复后消融报告 | `reports/03_final_ablation_report.md` + `final_ablation_table.md/.json` | ✅ |
 | 4 | Complex 截断修复报告 | `reports/03b_complex_truncation_fix.md` | ✅ |
@@ -43,9 +44,24 @@
 | 10 | 简历量化成果 | `10_resume_achievements.md` | ✅ |
 | — | 代码审查与功能矩阵 | `01_code_review_and_feature_matrix.md` | ✅ |
 | — | 复现手册 | `08_reproduction_manual.md` | ✅ |
+| — | 阶段状态、风险与能力边界 | `09_status_risks_boundaries.md` | ✅ |
 | — | Frozen 验收方案与冻结快照 | `reports/07b_frozen_acceptance_plan.md`、`frozen/frozen_snapshot.json` | ✅ |
 | — | **Frozen 独立验收报告** | `frozen/FROZEN_REPORT.md` + `frozen/final_ablation_table.md` + 原始 JSONL | ✅ |
 | — | 旧版中间报告（**已废弃，勿混用**） | `reports/_superseded/README.md` | ⚠️ 仅存档 |
+
+---
+
+## 二点五、评测集使用状态（重要）
+
+| 集合 | 题数 | 用途 | 状态 |
+|---|---:|---|---|
+| **Dev** | 217 | 方案对比、缺陷修复验证 | 🔒 **已消耗**：开发期反复调试（检索、评分器、题目措辞），结果偏乐观 |
+| **Frozen** | 283 | 独立泛化验收 | 🚫 **已使用，不可再视为未见测试集** |
+
+> **Frozen 自 `ff60af0` 起已被"看过"。** 后续任何调优都必须**重新切分一批新的留出集**，
+> 不得在此 283 题上继续调参，也不得把本次 Frozen 结果当作"新数据"重复汇报。
+>
+> 两集合计 500 题，与 dev/frozen 按模板家族切分，**0 家族泄漏**（`docs/final/evidence/eval_summary.json`）。
 
 ---
 
