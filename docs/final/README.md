@@ -30,6 +30,7 @@
 | — | 代码审查与功能矩阵 | `01_code_review_and_feature_matrix.md` | ✅ |
 | — | 复现手册 | `08_reproduction_manual.md` | ✅ |
 | — | 检索质量审计 | `evidence/retrieval_audit_final.json` | ✅ |
+| — | 旧版中间报告（**已废弃，勿混用**） | `reports/_superseded/README.md` | ⚠️ 仅存档 |
 
 ---
 
