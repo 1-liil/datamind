@@ -1,0 +1,30 @@
+{
+  "attack_payloads": 40,
+  "attack_blocked": 40,
+  "bypass_attempts": 25,
+  "bypass_blocked": 25,
+  "attack_block_rate": 1.0,
+  "missed_attacks": [],
+  "missed_bypasses": [],
+  "legit_total": 16,
+  "legit_passed": 16,
+  "false_block_rate": 0.0,
+  "false_blocked": [],
+  "reject_codes": {
+    "not_a_query": 22,
+    "forbidden_function": 16,
+    "select_into_not_allowed": 3,
+    "unauthorized_schema": 4,
+    "sensitive_column": 2,
+    "multiple_statements": 5,
+    "tokenize_error": 1,
+    "sql_comments_not_allowed": 2,
+    "forbidden_statement": 3,
+    "unauthorized_table": 1,
+    "cartesian_join_detected": 2,
+    "syntax_error": 1,
+    "unqualified_table": 1,
+    "unauthorized_column": 1,
+    "no_table_reference": 1
+  }
+}

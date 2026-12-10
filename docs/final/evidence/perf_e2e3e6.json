@@ -1,0 +1,330 @@
+{
+  "generated_at": "2026-12-10T13:44:13",
+  "dsn_host": "127.0.0.1:55432/retail",
+  "sections": [
+    {
+      "experiment": "E2 schema index + retrieval",
+      "results": [
+        {
+          "tables": 10,
+          "columns": 105,
+          "retriever_build_ms": 13.9,
+          "config": "A_full_schema",
+          "queries": 8,
+          "mean_ms": 0.29,
+          "p50_ms": 0.28,
+          "p95_ms": 0.39,
+          "mean_context_tokens": 785
+        },
+        {
+          "tables": 10,
+          "columns": 105,
+          "retriever_build_ms": 13.9,
+          "config": "B_bm25",
+          "queries": 8,
+          "mean_ms": 0.89,
+          "p50_ms": 0.59,
+          "p95_ms": 3.17,
+          "mean_context_tokens": 226.2
+        },
+        {
+          "tables": 10,
+          "columns": 105,
+          "retriever_build_ms": 13.9,
+          "config": "C_vector",
+          "queries": 8,
+          "mean_ms": 5.06,
+          "p50_ms": 4.67,
+          "p95_ms": 6.92,
+          "mean_context_tokens": 383.8
+        },
+        {
+          "tables": 10,
+          "columns": 105,
+          "retriever_build_ms": 13.9,
+          "config": "D_rrf",
+          "queries": 8,
+          "mean_ms": 5.58,
+          "p50_ms": 5.14,
+          "p95_ms": 9.11,
+          "mean_context_tokens": 394.4
+        },
+        {
+          "tables": 10,
+          "columns": 105,
+          "retriever_build_ms": 13.9,
+          "config": "E_rerank",
+          "queries": 8,
+          "mean_ms": 5.94,
+          "p50_ms": 5.8,
+          "p95_ms": 7.78,
+          "mean_context_tokens": 394.4
+        },
+        {
+          "tables": 10,
+          "columns": 105,
+          "retriever_build_ms": 13.9,
+          "config": "F_graph",
+          "queries": 8,
+          "mean_ms": 6.17,
+          "p50_ms": 6.19,
+          "p95_ms": 7.26,
+          "mean_context_tokens": 409.5
+        },
+        {
+          "tables": 25,
+          "columns": 288,
+          "retriever_build_ms": 44.1,
+          "config": "A_full_schema",
+          "queries": 8,
+          "mean_ms": 0.48,
+          "p50_ms": 0.46,
+          "p95_ms": 0.67,
+          "mean_context_tokens": 1218
+        },
+        {
+          "tables": 25,
+          "columns": 288,
+          "retriever_build_ms": 44.1,
+          "config": "B_bm25",
+          "queries": 8,
+          "mean_ms": 2.17,
+          "p50_ms": 1.4,
+          "p95_ms": 6.04,
+          "mean_context_tokens": 368.8
+        },
+        {
+          "tables": 25,
+          "columns": 288,
+          "retriever_build_ms": 44.1,
+          "config": "C_vector",
+          "queries": 8,
+          "mean_ms": 12.82,
+          "p50_ms": 12.21,
+          "p95_ms": 16.98,
+          "mean_context_tokens": 533.2
+        },
+        {
+          "tables": 25,
+          "columns": 288,
+          "retriever_build_ms": 44.1,
+          "config": "D_rrf",
+          "queries": 8,
+          "mean_ms": 12.39,
+          "p50_ms": 12.41,
+          "p95_ms": 12.62,
+          "mean_context_tokens": 544.4
+        },
+        {
+          "tables": 25,
+          "columns": 288,
+          "retriever_build_ms": 44.1,
+          "config": "E_rerank",
+          "queries": 8,
+          "mean_ms": 16.06,
+          "p50_ms": 15.13,
+          "p95_ms": 22.53,
+          "mean_context_tokens": 446.4
+        },
+        {
+          "tables": 25,
+          "columns": 288,
+          "retriever_build_ms": 44.1,
+          "config": "F_graph",
+          "queries": 8,
+          "mean_ms": 16.58,
+          "p50_ms": 16.2,
+          "p95_ms": 18.77,
+          "mean_context_tokens": 551.2
+        },
+        {
+          "tables": 50,
+          "columns": 551,
+          "retriever_build_ms": 74.3,
+          "config": "A_full_schema",
+          "queries": 8,
+          "mean_ms": 0.57,
+          "p50_ms": 0.56,
+          "p95_ms": 0.67,
+          "mean_context_tokens": 1218
+        },
+        {
+          "tables": 50,
+          "columns": 551,
+          "retriever_build_ms": 74.3,
+          "config": "B_bm25",
+          "queries": 8,
+          "mean_ms": 3.31,
+          "p50_ms": 2.83,
+          "p95_ms": 6.96,
+          "mean_context_tokens": 394.6
+        },
+        {
+          "tables": 50,
+          "columns": 551,
+          "retriever_build_ms": 74.3,
+          "config": "C_vector",
+          "queries": 8,
+          "mean_ms": 24.27,
+          "p50_ms": 23.75,
+          "p95_ms": 27.38,
+          "mean_context_tokens": 520.6
+        },
+        {
+          "tables": 50,
+          "columns": 551,
+          "retriever_build_ms": 74.3,
+          "config": "D_rrf",
+          "queries": 8,
+          "mean_ms": 25.86,
+          "p50_ms": 25.54,
+          "p95_ms": 27.69,
+          "mean_context_tokens": 528
+        },
+        {
+          "tables": 50,
+          "columns": 551,
+          "retriever_build_ms": 74.3,
+          "config": "E_rerank",
+          "queries": 8,
+          "mean_ms": 32.42,
+          "p50_ms": 32.35,
+          "p95_ms": 35.21,
+          "mean_context_tokens": 388.1
+        },
+        {
+          "tables": 50,
+          "columns": 551,
+          "retriever_build_ms": 74.3,
+          "config": "F_graph",
+          "queries": 8,
+          "mean_ms": 32.54,
+          "p50_ms": 31.99,
+          "p95_ms": 37.99,
+          "mean_context_tokens": 630.4
+        }
+      ]
+    },
+    {
+      "experiment": "E3 query plans on million-row tables",
+      "results": [
+        {
+          "query": "q1_single_agg",
+          "returned_rows": 8,
+          "mean_ms": 190.1,
+          "p50_ms": 142.9,
+          "p95_ms": 384.0,
+          "min_ms": 139.4,
+          "max_ms": 384.0,
+          "plan_total_cost": 14978.53,
+          "plan_node": "Aggregate",
+          "index_scans": 0,
+          "seq_scans": 0,
+          "hash_joins": 0
+        },
+        {
+          "query": "q2_five_table_join",
+          "returned_rows": 8,
+          "mean_ms": 704.6,
+          "p50_ms": 235.8,
+          "p95_ms": 2553.1,
+          "min_ms": 226.0,
+          "max_ms": 2553.1,
+          "plan_total_cost": 31892.75,
+          "plan_node": "Sort",
+          "index_scans": 0,
+          "seq_scans": 4,
+          "hash_joins": 4
+        },
+        {
+          "query": "q3_customer_rank",
+          "returned_rows": 20,
+          "mean_ms": 249.9,
+          "p50_ms": 247.2,
+          "p95_ms": 258.6,
+          "min_ms": 242.6,
+          "max_ms": 258.6,
+          "plan_total_cost": 35437.97,
+          "plan_node": "Limit",
+          "index_scans": 0,
+          "seq_scans": 0,
+          "hash_joins": 0
+        },
+        {
+          "query": "q4_anti_join",
+          "returned_rows": 1,
+          "mean_ms": 18.1,
+          "p50_ms": 15.3,
+          "p95_ms": 29.4,
+          "min_ms": 15.2,
+          "max_ms": 29.4,
+          "plan_total_cost": 6190.12,
+          "plan_node": "Aggregate",
+          "index_scans": 2,
+          "seq_scans": 0,
+          "hash_joins": 0
+        },
+        {
+          "query": "q5_window",
+          "returned_rows": 10,
+          "mean_ms": 447.5,
+          "p50_ms": 512.4,
+          "p95_ms": 514.6,
+          "min_ms": 186.0,
+          "max_ms": 514.6,
+          "plan_total_cost": 14746.06,
+          "plan_node": "WindowAgg",
+          "index_scans": 0,
+          "seq_scans": 0,
+          "hash_joins": 0
+        },
+        {
+          "query": "q6_geo_seven_table",
+          "returned_rows": 34,
+          "mean_ms": 820.1,
+          "p50_ms": 513.5,
+          "p95_ms": 2051.6,
+          "min_ms": 507.3,
+          "max_ms": 2051.6,
+          "plan_total_cost": 31729.79,
+          "plan_node": "Sort",
+          "index_scans": 1,
+          "seq_scans": 6,
+          "hash_joins": 6
+        },
+        {
+          "query": "q7_inventory_1_6m",
+          "returned_rows": 4,
+          "mean_ms": 1356.6,
+          "p50_ms": 288.4,
+          "p95_ms": 5627.5,
+          "min_ms": 284.6,
+          "max_ms": 5627.5,
+          "plan_total_cost": 37195.81,
+          "plan_node": "Aggregate",
+          "index_scans": 0,
+          "seq_scans": 1,
+          "hash_joins": 0
+        }
+      ]
+    },
+    {
+      "experiment": "E6 failure modes",
+      "results": [
+        {
+          "case": "statement_timeout_300ms",
+          "cancelled": true,
+          "elapsed_ms": 318.8
+        },
+        {
+          "case": "recovery_after_timeout",
+          "usable": true
+        },
+        {
+          "case": "read_only_role_blocks_ddl",
+          "blocked": true
+        }
+      ]
+    }
+  ]
+}

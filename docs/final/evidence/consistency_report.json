@@ -1,0 +1,647 @@
+{
+  "checks": [
+    {
+      "id": "R1.provinces.region_id",
+      "desc": "no orphan FK to regions",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 668.8
+    },
+    {
+      "id": "R1.cities.province_id",
+      "desc": "no orphan FK to provinces",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 98.3
+    },
+    {
+      "id": "R1.districts.city_id",
+      "desc": "no orphan FK to cities",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 101.8
+    },
+    {
+      "id": "R1.warehouses.province_id",
+      "desc": "no orphan FK to provinces",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 98.4
+    },
+    {
+      "id": "R1.warehouses.city_id",
+      "desc": "no orphan FK to cities",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 93.7
+    },
+    {
+      "id": "R1.stores.district_id",
+      "desc": "no orphan FK to districts",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 96.4
+    },
+    {
+      "id": "R1.employees.store_id",
+      "desc": "no orphan FK to stores",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 97.5
+    },
+    {
+      "id": "R1.suppliers.province_id",
+      "desc": "no orphan FK to provinces",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 96.9
+    },
+    {
+      "id": "R1.products.category_id",
+      "desc": "no orphan FK to categories",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 100.6
+    },
+    {
+      "id": "R1.products.brand_id",
+      "desc": "no orphan FK to brands",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 97.6
+    },
+    {
+      "id": "R1.products.supplier_id",
+      "desc": "no orphan FK to suppliers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 97.6
+    },
+    {
+      "id": "R1.product_variants.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 109.9
+    },
+    {
+      "id": "R1.product_attribute_values.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 121.3
+    },
+    {
+      "id": "R1.product_attribute_values.attribute_id",
+      "desc": "no orphan FK to product_attributes",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 107.2
+    },
+    {
+      "id": "R1.product_suppliers.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 105.7
+    },
+    {
+      "id": "R1.product_suppliers.supplier_id",
+      "desc": "no orphan FK to suppliers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 101.0
+    },
+    {
+      "id": "R1.price_history.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 225.6
+    },
+    {
+      "id": "R1.tax_jurisdictions.province_id",
+      "desc": "no orphan FK to provinces",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 92.7
+    },
+    {
+      "id": "R1.tax_rates.jurisdiction_id",
+      "desc": "no orphan FK to tax_jurisdictions",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 95.3
+    },
+    {
+      "id": "R1.tax_rates.category_id",
+      "desc": "no orphan FK to categories",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 92.9
+    },
+    {
+      "id": "R1.customers.tier_id",
+      "desc": "no orphan FK to loyalty_tiers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 196.6
+    },
+    {
+      "id": "R1.customer_addresses.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 261.2
+    },
+    {
+      "id": "R1.customer_addresses.district_id",
+      "desc": "no orphan FK to districts",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 237.3
+    },
+    {
+      "id": "R1.loyalty_ledger.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 258.9
+    },
+    {
+      "id": "R1.campaign_spend.campaign_id",
+      "desc": "no orphan FK to campaigns",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 96.3
+    },
+    {
+      "id": "R1.campaign_spend.channel_id",
+      "desc": "no orphan FK to campaign_channels",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 94.1
+    },
+    {
+      "id": "R1.coupons.campaign_id",
+      "desc": "no orphan FK to campaigns",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 96.0
+    },
+    {
+      "id": "R1.exchange_rates.currency_code",
+      "desc": "no orphan FK to currencies",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 118.5
+    },
+    {
+      "id": "R1.orders.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 249.2
+    },
+    {
+      "id": "R1.orders.store_id",
+      "desc": "no orphan FK to stores",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 110.6
+    },
+    {
+      "id": "R1.orders.currency_code",
+      "desc": "no orphan FK to currencies",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 234.5
+    },
+    {
+      "id": "R1.orders.coupon_id",
+      "desc": "no orphan FK to coupons",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 244.4
+    },
+    {
+      "id": "R1.orders.campaign_id",
+      "desc": "no orphan FK to campaigns",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 113.4
+    },
+    {
+      "id": "R1.order_items.order_id",
+      "desc": "no orphan FK to orders",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 360.2
+    },
+    {
+      "id": "R1.order_items.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 241.2
+    },
+    {
+      "id": "R1.order_items.variant_id",
+      "desc": "no orphan FK to product_variants",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 235.4
+    },
+    {
+      "id": "R1.order_items.warehouse_id",
+      "desc": "no orphan FK to warehouses",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 235.0
+    },
+    {
+      "id": "R1.order_status_history.order_id",
+      "desc": "no orphan FK to orders",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 341.8
+    },
+    {
+      "id": "R1.payments.order_id",
+      "desc": "no orphan FK to orders",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 515.4
+    },
+    {
+      "id": "R1.payments.payment_method_id",
+      "desc": "no orphan FK to payment_methods",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 511.4
+    },
+    {
+      "id": "R1.refunds.order_id",
+      "desc": "no orphan FK to orders",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 515.2
+    },
+    {
+      "id": "R1.refunds.reason_id",
+      "desc": "no orphan FK to refund_reasons",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 101.0
+    },
+    {
+      "id": "R1.refund_items.refund_id",
+      "desc": "no orphan FK to refunds",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 130.0
+    },
+    {
+      "id": "R1.refund_items.order_item_id",
+      "desc": "no orphan FK to order_items",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 279.7
+    },
+    {
+      "id": "R1.shipments.order_id",
+      "desc": "no orphan FK to orders",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 510.9
+    },
+    {
+      "id": "R1.shipments.carrier_id",
+      "desc": "no orphan FK to carriers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 512.2
+    },
+    {
+      "id": "R1.shipments.warehouse_id",
+      "desc": "no orphan FK to warehouses",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 509.6
+    },
+    {
+      "id": "R1.shipment_tracking.shipment_id",
+      "desc": "no orphan FK to shipments",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 511.7
+    },
+    {
+      "id": "R1.reviews.order_item_id",
+      "desc": "no orphan FK to order_items",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 559.2
+    },
+    {
+      "id": "R1.reviews.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 464.8
+    },
+    {
+      "id": "R1.inventory_snapshot.warehouse_id",
+      "desc": "no orphan FK to warehouses",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 98.1
+    },
+    {
+      "id": "R1.inventory_snapshot.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 101.9
+    },
+    {
+      "id": "R1.inventory_movements.warehouse_id",
+      "desc": "no orphan FK to warehouses",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 826.7
+    },
+    {
+      "id": "R1.inventory_movements.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 513.6
+    },
+    {
+      "id": "R1.supplier_orders.supplier_id",
+      "desc": "no orphan FK to suppliers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 115.2
+    },
+    {
+      "id": "R1.supplier_orders.warehouse_id",
+      "desc": "no orphan FK to warehouses",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 103.9
+    },
+    {
+      "id": "R1.supplier_order_items.supplier_order_id",
+      "desc": "no orphan FK to supplier_orders",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 149.7
+    },
+    {
+      "id": "R1.supplier_order_items.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 120.3
+    },
+    {
+      "id": "R1.customer_tickets.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 146.0
+    },
+    {
+      "id": "R1.customer_tickets.order_id",
+      "desc": "no orphan FK to orders",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 201.2
+    },
+    {
+      "id": "R1.customer_tickets.topic_id",
+      "desc": "no orphan FK to ticket_topics",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 106.1
+    },
+    {
+      "id": "R1.page_views.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 251.9
+    },
+    {
+      "id": "R1.page_views.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 152.2
+    },
+    {
+      "id": "R1.cart_events.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 223.5
+    },
+    {
+      "id": "R1.cart_events.product_id",
+      "desc": "no orphan FK to products",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 135.8
+    },
+    {
+      "id": "R1.search_events.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 197.8
+    },
+    {
+      "id": "R1.coupon_redemptions.coupon_id",
+      "desc": "no orphan FK to coupons",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 143.1
+    },
+    {
+      "id": "R1.coupon_redemptions.customer_id",
+      "desc": "no orphan FK to customers",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 195.9
+    },
+    {
+      "id": "R1.coupon_redemptions.order_id",
+      "desc": "no orphan FK to orders",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 313.4
+    },
+    {
+      "id": "R2.order_total",
+      "desc": "order_total == subtotal - discount + ship + tax",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 343.7
+    },
+    {
+      "id": "R3.items_subtotal",
+      "desc": "sum(line_total) == orders.items_subtotal",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 1199.0
+    },
+    {
+      "id": "R4.payments_le_total",
+      "desc": "payments.paid_amount <= order_total",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 523.6
+    },
+    {
+      "id": "R5.refunds_le_total",
+      "desc": "refunds.refund_amount <= order_total",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 328.3
+    },
+    {
+      "id": "R6.unit_cost",
+      "desc": "order_items.unit_cost == products.cost_price",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 317.8
+    },
+    {
+      "id": "R7.products",
+      "desc": "no duplicate product_id",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 103.3
+    },
+    {
+      "id": "R7.customers",
+      "desc": "no duplicate customer_id",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 114.5
+    },
+    {
+      "id": "R7.orders",
+      "desc": "no duplicate order_id",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 148.9
+    },
+    {
+      "id": "R7.order_items",
+      "desc": "no duplicate order_item_id",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 204.6
+    },
+    {
+      "id": "R8.order_status",
+      "desc": "orders.status within known enum",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 249.7
+    },
+    {
+      "id": "R9.order_items_order",
+      "desc": "every order_items.order_id exists",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 328.8
+    },
+    {
+      "id": "R10.orders.items_subtotal",
+      "desc": "items_subtotal non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 501.9
+    },
+    {
+      "id": "R10.orders.order_total",
+      "desc": "order_total non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 510.9
+    },
+    {
+      "id": "R10.orders.discount_amount",
+      "desc": "discount_amount non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 234.3
+    },
+    {
+      "id": "R10.order_items.line_total",
+      "desc": "line_total non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 233.2
+    },
+    {
+      "id": "R10.order_items.unit_price",
+      "desc": "unit_price non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 234.6
+    },
+    {
+      "id": "R10.order_items.unit_cost",
+      "desc": "unit_cost non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 229.1
+    },
+    {
+      "id": "R10.payments.paid_amount",
+      "desc": "paid_amount non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 240.0
+    },
+    {
+      "id": "R10.refunds.refund_amount",
+      "desc": "refund_amount non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 249.0
+    },
+    {
+      "id": "R10.products.list_price",
+      "desc": "list_price non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 97.0
+    },
+    {
+      "id": "R10.products.cost_price",
+      "desc": "cost_price non-null coverage >= 99.5%",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 93.7
+    },
+    {
+      "id": "R10.orders.positive_total",
+      "desc": "order_total has positive values",
+      "value": 0,
+      "ok": true,
+      "elapsed_ms": 253.5
+    }
+  ],
+  "passed": 91,
+  "failed": 0,
+  "tables": 50,
+  "columns": 551,
+  "total_rows": 8739132,
+  "rows_scale": 1.0
+}

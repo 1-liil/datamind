@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-10T13:11:54",
+  "dsn_host": "127.0.0.1:55432/retail",
+  "sections": [
+    {
+      "experiment": "E5 concurrency (MOCK model, not real LLM)",
+      "note": "The model call is replaced by a fixed 120 ms latency stub and the DB call by a real query on the 500k-row orders table. These numbers measure scheduler + connection-pool behaviour, NOT vendor throughput, and are NOT comparable to real-LLM latency figures.",
+      "results": [
+        {
+          "concurrency": 50,
+          "tasks": 400,
+          "mock_latency_ms": 120.0,
+          "db_pool_size": 20,
+          "wall_seconds": 6.78,
+          "throughput_tasks_per_second": 58.97,
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 732.0,
+          "p95_ms": 1442.4,
+          "p99_ms": 1812.0,
+          "max_ms": 2409.3,
+          "model_calls": 400
+        },
+        {
+          "concurrency": 100,
+          "tasks": 400,
+          "mock_latency_ms": 120.0,
+          "db_pool_size": 20,
+          "wall_seconds": 5.95,
+          "throughput_tasks_per_second": 67.26,
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 1255.7,
+          "p95_ms": 2968.0,
+          "p99_ms": 3417.5,
+          "max_ms": 5309.7,
+          "model_calls": 400
+        },
+        {
+          "concurrency": 200,
+          "tasks": 400,
+          "mock_latency_ms": 120.0,
+          "db_pool_size": 20,
+          "wall_seconds": 6.42,
+          "throughput_tasks_per_second": 62.29,
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 2771.0,
+          "p95_ms": 5433.3,
+          "p99_ms": 5853.7,
+          "max_ms": 5975.0,
+          "model_calls": 400
+        },
+        {
+          "concurrency": 50,
+          "tasks": 100,
+          "mock_latency_ms": 120.0,
+          "db_pool_size": -1,
+          "wall_seconds": 14.58,
+          "throughput_tasks_per_second": 6.86,
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 7067.1,
+          "p95_ms": 7742.8,
+          "p99_ms": 7878.0,
+          "max_ms": 8011.5,
+          "model_calls": 100,
+          "scenario": "no_connection_pool"
+        },
+        {
+          "concurrency": 200,
+          "tasks": 400,
+          "mock_latency_ms": 120.0,
+          "db_pool_size": -1,
+          "wall_seconds": 58.13,
+          "throughput_tasks_per_second": 6.88,
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 28600.2,
+          "p95_ms": 29429.2,
+          "p99_ms": 29579.5,
+          "max_ms": 29780.0,
+          "model_calls": 400,
+          "scenario": "no_connection_pool"
+        }
+      ]
+    }
+  ]
+}

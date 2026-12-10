@@ -1,0 +1,21 @@
+{
+  "total": 500,
+  "by_category": {
+    "single_table": 100,
+    "join": 100,
+    "complex": 80,
+    "business": 60,
+    "multiturn": 60,
+    "safety": 100
+  },
+  "by_split": {
+    "dev": 217,
+    "frozen": 283
+  },
+  "answerable": 415,
+  "refusal_expected": 80,
+  "gold_executed_ok": 415,
+  "gold_failures": 0,
+  "failure_detail": [],
+  "seed": 20261210
+}

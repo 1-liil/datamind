@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-10T14:10:22",
+  "dsn_host": "127.0.0.1:55432/retail",
+  "sections": [
+    {
+      "experiment": "E1 data import (COPY)",
+      "results": [
+        {
+          "target_rows": 10000,
+          "imported_rows": 10000,
+          "seconds": 0.047,
+          "rows_per_second": 215044.1,
+          "megabytes_per_second": 18.07,
+          "source": "order_items.csv.gz (cycled if target > 805,290)"
+        },
+        {
+          "target_rows": 100000,
+          "imported_rows": 100000,
+          "seconds": 0.395,
+          "rows_per_second": 253261.8,
+          "megabytes_per_second": 21.8,
+          "source": "order_items.csv.gz (cycled if target > 805,290)"
+        },
+        {
+          "target_rows": 1000000,
+          "imported_rows": 1000000,
+          "seconds": 5.459,
+          "rows_per_second": 183179.0,
+          "megabytes_per_second": 16.07,
+          "source": "order_items.csv.gz (cycled if target > 805,290)"
+        }
+      ]
+    }
+  ]
+}

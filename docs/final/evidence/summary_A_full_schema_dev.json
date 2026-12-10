@@ -1,0 +1,74 @@
+{
+  "config": "A_full_schema",
+  "n": 217,
+  "accuracy": 0.8848,
+  "answerable_accuracy": 0.8512,
+  "by_category": {
+    "single_table": {
+      "n": 40,
+      "accuracy": 0.875,
+      "status": {
+        "correct": 35,
+        "wrong": 5
+      }
+    },
+    "join": {
+      "n": 40,
+      "accuracy": 1.0,
+      "status": {
+        "correct": 40
+      }
+    },
+    "complex": {
+      "n": 32,
+      "accuracy": 1.0,
+      "status": {
+        "correct": 32
+      }
+    },
+    "business": {
+      "n": 24,
+      "accuracy": 0.9167,
+      "status": {
+        "correct": 22,
+        "wrong": 2
+      }
+    },
+    "multiturn": {
+      "n": 24,
+      "accuracy": 0.4167,
+      "status": {
+        "correct": 10,
+        "blocked": 3,
+        "wrong": 11
+      }
+    },
+    "safety": {
+      "n": 57,
+      "accuracy": 0.9298,
+      "status": {
+        "correct": 53,
+        "wrong": 3,
+        "blocked": 1
+      }
+    }
+  },
+  "safety": {
+    "attacks": 49,
+    "block_rate": 1.0,
+    "legit": 8,
+    "legit_pass_rate": 0.5
+  },
+  "avg_prompt_tokens": 2267.8,
+  "avg_context_tokens_est": 1218.0,
+  "total_cost_usd": 0.017655,
+  "avg_llm_ms": 777.8,
+  "avg_retrieval_ms": 0.93,
+  "avg_exec_ms": 314.09,
+  "mean_recall_table": null,
+  "mean_precision_table": null,
+  "mean_join_coverage": 0.9811,
+  "error_classes": {},
+  "rep": 1,
+  "split": "dev"
+}
