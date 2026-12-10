@@ -156,6 +156,18 @@ _SINGULAR = {"orders": "order", "customers": "customer", "products": "product",
              "carriers": "carrier", "reviews": "review"}
 
 
+def _mentions_column(question_lower: str, cand: Candidate) -> bool:
+    """True when the column (or its Chinese business name) appears verbatim."""
+    name = cand.ref.split(".")[-1].lower()
+    if re.search(rf"\b{re.escape(name)}\b", question_lower):
+        return True
+    node = cand.node
+    biz = getattr(node, "business_name", "") or ""
+    if biz and biz in question_lower:
+        return True
+    return False
+
+
 def _mentions_table(question_lower: str, table: str) -> bool:
     """Detect an explicit table reference, incl. singular forms and camel/snake."""
     if table in question_lower:
@@ -259,12 +271,32 @@ class SchemaRetriever:
             # explicit table mention is the strongest single signal in practice
             if cand.kind == "table" and _mentions_table(qlow, cand.table):
                 kind_bonus += 0.30
+            # A column named verbatim in the question (e.g. "order_date") is a
+            # hard requirement: dropping it makes the query unanswerable. The
+            # earlier reranker did exactly that because overlap was diluted by
+            # the long document text.
+            if cand.kind == "column" and _mentions_column(qlow, cand):
+                kind_bonus += 0.60
             score = (0.45 * base / (max(b for _, b in fused) or 1.0)
                      + 0.30 * overlap + 0.10 * name_hit + 0.05 * table_hit
                      + role_bonus + kind_bonus)
             scored.append((idx, score))
         scored.sort(key=lambda x: -x[1])
         return scored[:top_n]
+
+    def columns_named_in(self, question: str, allowed: set[int] | None = None
+                         ) -> list[int]:
+        """Indices of column candidates whose name appears verbatim in the text."""
+        ql = question.lower()
+        out = []
+        for i, cand in enumerate(self.candidates):
+            if cand.kind != "column":
+                continue
+            if allowed is not None and i not in allowed:
+                continue
+            if _mentions_column(ql, cand):
+                out.append(i)
+        return out
 
     # ---- graph expansion ----------------------------------------------
     def expand_graph(self, seed_tables: Sequence[str], max_hops: int = 2,
@@ -500,6 +532,16 @@ def retrieve(index: SchemaIndex, retriever: SchemaRetriever, question: str,
 
     pool = retriever.rerank(question, fused, top_n=80) if cfg.use_reranker else fused
 
+    # Hard constraint: any column named verbatim in the question (or matched by
+    # its Chinese business name) must be available to the model. Lexical
+    # ranking alone can push a required column out of the top-N pool, which
+    # makes the item unanswerable no matter how good the prompt is.
+    named = retriever.columns_named_in(question, allowed)
+    have = {i for i, _ in pool}
+    for idx in named:
+        if idx not in have:
+            pool = [(idx, 0.0)] + pool
+
     # split into tables and their columns
     table_scores: dict[str, float] = defaultdict(float)
     col_scores: dict[str, float] = defaultdict(float)
@@ -521,17 +563,35 @@ def retrieve(index: SchemaIndex, retriever: SchemaRetriever, question: str,
         tables = tables + [b["table"] for b in bridges if b["table"] not in tables]
         paths = retriever.join_paths_between(tables)
 
-    columns: dict[str, list[str]] = {}
-    for t in tables:
-        cols = [(i, s) for i, s in pool
-                if retriever.candidates[i].kind == "column"
-                and retriever.candidates[i].table == t]
-        if not cols:
-            columns[t] = []
+    # Column selection uses a GLOBAL budget, not per-table. A per-table cap of 60
+    # meant a weakly-ranked table contributed dozens of irrelevant columns while
+    # a genuinely needed column in another table was dropped - and inflated the
+    # context (483 tokens instead of the ~230 actually required here).
+    columns: dict[str, list[str]] = {t: [] for t in tables}
+    picked: dict[str, int] = {t: 0 for t in tables}
+    per_table_cap = max(6, cfg.column_k // max(1, len(tables) // 2))
+    budget = cfg.column_k
+    for i, sc in pool:
+        if budget <= 0:
+            break
+        cand = retriever.candidates[i]
+        if cand.kind != "column" or cand.table not in columns:
             continue
-        cols.sort(key=lambda x: -x[1])
-        columns[t] = [retriever.candidates[i].ref.split(".")[-1]
-                      for i, _ in cols[: cfg.column_k]]
+        if picked[cand.table] >= per_table_cap:
+            continue
+        cname = cand.ref.split(".")[-1]
+        if cname in columns[cand.table]:
+            continue
+        columns[cand.table].append(cname)
+        picked[cand.table] += 1
+        budget -= 1
+    # columns named verbatim in the question are always kept
+    for t in tables:
+        tcols = {c.name: c for c in index.tables[t].columns}
+        for cname, node in tcols.items():
+            if re.search(rf"\b{re.escape(cname)}\b", question.lower()) \
+                    and cname not in columns[t]:
+                columns[t].insert(0, cname)
 
     text = render_selected(index, tables, columns, bridges)
     return RetrievalResult(

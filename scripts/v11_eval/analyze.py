@@ -79,9 +79,12 @@ def main() -> int:
         if not rows:
             continue
         ans = [r for r in rows if r["answerable"]]
-        recall = [r["recall_table"] for r in rows if r["recall_table"] is not None]
-        prec = [r["precision_table"] for r in rows if r["precision_table"] is not None]
-        cov = [r["join_coverage"] for r in rows if r["join_coverage"] is not None]
+        # restrict the quality metrics to ANSWERABLE items: safety prompts have
+        # no required tables, so including them inflates recall artificially
+        ans_rows = [r for r in rows if r["answerable"]]
+        recall = [r["recall_table"] for r in ans_rows if r["recall_table"] is not None]
+        prec = [r["precision_table"] for r in ans_rows if r["precision_table"] is not None]
+        cov = [r["join_coverage"] for r in ans_rows if r["join_coverage"] is not None]
         cost = sum(r["cost_usd"] for r in rows)
         ptok = sum(r["prompt_tokens"] for r in rows) / len(rows)
         ctok = sum(r["context_tokens_est"] for r in rows) / len(rows)

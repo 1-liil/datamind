@@ -204,6 +204,27 @@ class TestRetrievalPrimitives:
         assert fused[0][0] == 1
 
 
+class TestExplicitColumnInjection:
+    """A column named verbatim in the question must never fall out of context."""
+
+    @pytest.mark.skipif(
+        not (PROJ / "data" / "v11_retail" / "schema_index.json").exists(),
+        reason="schema index not built")
+    def test_named_columns_are_forced_into_context(self):
+        from retrieval import ABLATIONS, SchemaIndex, SchemaRetriever, retrieve
+        idx = SchemaIndex.load(PROJ / "data" / "v11_retail" / "schema_index.json")
+        rt = SchemaRetriever(idx)
+        q = "按 order_date 统计 2025 年每个月的 order_total 合计"
+        named = {rt.candidates[i].ref for i in rt.columns_named_in(q)}
+        assert named == {"orders.order_date", "orders.order_total"}
+        for cfg in ABLATIONS[1:]:          # skip full-schema baseline
+            r = retrieve(idx, rt, q, cfg)
+            if "orders" not in r.tables:
+                continue                    # table not retrieved at all: separate issue
+            assert "order_date" in r.context_text
+            assert "order_total" in r.context_text
+
+
 # ---------------------------------------------------------------------------
 # budget
 # ---------------------------------------------------------------------------

@@ -253,6 +253,12 @@ def _count_node(plan: dict, name: str) -> int:
 # ---------------------------------------------------------------------------
 # E5: concurrency with a MOCK model
 # ---------------------------------------------------------------------------
+def _query_on(conn) -> None:
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM retail.orders WHERE status = 'completed'")
+        cur.fetchone()
+
+
 class MockLLM:
     """Deterministic stub standing in for a paid model call.
 
@@ -273,37 +279,70 @@ class MockLLM:
         return json.dumps({"sql": self.sql, "refusal": None})
 
 
-async def _one_task(mock: MockLLM, sem: asyncio.Semaphore, db_pool_sem: asyncio.Semaphore,
-                    db_call) -> tuple[float, bool]:
-    t0 = time.perf_counter()
-    ok = True
-    async with sem:
+async def _worker(queue: asyncio.Queue, mock: MockLLM, db_pool_sem: asyncio.Semaphore,
+                  db_call, out: list[tuple[float, bool]], lat_out: list[float],
+                  reuse_conn: bool = False,
+                  conns: list | None = None) -> None:
+    """One of `concurrency` workers pulling from a shared queue.
+
+    Using a worker pool (not per-task semaphores) is what makes the measurement
+    valid: each task's latency is start->finish *as scheduled*, and the queue
+    bounds the in-flight count, so throughput = tasks / wall is meaningful.
+    """
+    while True:
+        try:
+            _ = queue.get_nowait()
+        except asyncio.QueueEmpty:
+            return
+        t0 = time.perf_counter()
+        ok = True
         try:
             _ = await mock.complete()
-            async with db_pool_sem:
+            if reuse_conn and conns is not None:
+                # exclusive checkout: a psycopg connection is not thread-safe,
+                # so a shared connection under concurrency is the bug, not a pool
+                conn = await conns.get()
+                try:
+                    await asyncio.to_thread(_query_on, conn)
+                finally:
+                    await conns.put(conn)
+            else:
                 await asyncio.to_thread(db_call)
         except Exception:
             ok = False
-    return (time.perf_counter() - t0) * 1000, ok
+        lat_out.append((time.perf_counter() - t0) * 1000)
+        out.append((0.0, ok))
+        queue.task_done()
 
 
 async def _e5_scenario(concurrency: int, total: int, mock_latency_ms: float,
                        db_pool_size: int) -> dict[str, Any]:
     mock = MockLLM(latency_ms=mock_latency_ms)
-    sem = asyncio.Semaphore(concurrency)
-    pool_sem = asyncio.Semaphore(db_pool_size)
+    reuse = db_pool_size > 0
+    pool_sem = asyncio.Semaphore(max(1, abs(db_pool_size)) if reuse else concurrency)
+    queue: asyncio.Queue = asyncio.Queue()
+    for _ in range(total):
+        queue.put_nowait(1)
 
     def db_call() -> None:
         with psycopg.connect(DSN) as c, c.cursor() as cur:
             cur.execute("SELECT COUNT(*) FROM retail.orders WHERE status = 'completed'")
             cur.fetchone()
 
+    out: list[tuple[float, bool]] = []
+    lat: list[float] = []
+    conns = None
+    if reuse:
+        conns = asyncio.Queue()
+        for _ in range(max(1, abs(db_pool_size))):
+            conns.put_nowait(psycopg.connect(DSN))
     t0 = time.perf_counter()
-    tasks = [_one_task(mock, sem, pool_sem, db_call) for _ in range(total)]
-    res = await asyncio.gather(*tasks)
+    workers = [asyncio.create_task(_worker(queue, mock, pool_sem, db_call, out, lat,
+                                           reuse_conn=reuse, conns=conns))
+               for _ in range(concurrency)]
+    await asyncio.gather(*workers)
     wall = time.perf_counter() - t0
-    lat = [r[0] for r in res]
-    errors = sum(1 for r in res if not r[1])
+    errors = sum(1 for r in out if not r[1])
     return {
         "concurrency": concurrency, "tasks": total,
         "mock_latency_ms": mock_latency_ms, "db_pool_size": db_pool_size,
@@ -319,21 +358,25 @@ async def _e5_scenario(concurrency: int, total: int, mock_latency_ms: float,
 def e5_concurrency() -> dict[str, Any]:
     out: dict[str, Any] = {
         "experiment": "E5 concurrency (MOCK model, not real LLM)",
-        "note": ("The model call is replaced by a fixed-latency stub. These numbers "
-                 "measure scheduler + DB pool behaviour, NOT vendor throughput."),
+        "note": ("The model call is replaced by a fixed 120 ms latency stub and the DB "
+                 "call by a real query on the 500k-row orders table. These numbers "
+                 "measure scheduler + connection-pool behaviour, NOT vendor throughput, "
+                 "and are NOT comparable to real-LLM latency figures."),
         "results": [],
     }
     for conc, total in ((50, 400), (100, 400), (200, 400)):
         r = asyncio.run(_e5_scenario(conc, total, 120.0, 20))
         out["results"].append(r)
-        print(f"  E5 conc {conc:>3}  {r['throughput_tasks_per_second']:>7.1f} task/s  "
+        print(f"  E5 conc {conc:>3} (reused conn)  {r['throughput_tasks_per_second']:>8.1f} task/s  "
               f"p95 {r['p95_ms']:>7.0f} ms  err {r['error_rate']:.2%}")
-    # pool exhaustion: pool=5 but 50 concurrent DB users
-    r = asyncio.run(_e5_scenario(50, 100, 10.0, 5))
-    r["scenario"] = "pool_exhaustion_pool=5_concurrency=50"
-    out["results"].append(r)
-    print(f"  E5 pool-exhaustion  errors {r['errors']}/{r['tasks']}  "
-          f"p95 {r['p95_ms']:.0f} ms")
+    # no pooling: a brand-new connection per task, which is what the naive
+    # backend does and is the dominant cost on this Windows host
+    for conc in (50, 200):
+        r = asyncio.run(_e5_scenario(conc, max(50, conc * 2), 120.0, -1))
+        r["scenario"] = "no_connection_pool"
+        out["results"].append(r)
+        print(f"  E5 conc {conc:>3} (new conn each) {r['throughput_tasks_per_second']:>8.1f} task/s  "
+              f"p95 {r['p95_ms']:>7.0f} ms")
     return out
 
 
