@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 960" width="100%" font-family="ui-sans-serif,system-ui,sans-serif">
+<rect width="1120" height="960" fill="var(--c-bg,#fff)"/>
+<path d="M 960 142 C 585.0 142, 585.0 352, 210 352" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 960 142 C 710.0 142, 710.0 352, 460 352" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 960 562 C 585.0 562, 585.0 772, 210 772" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 210 142 C 460.0 142, 460.0 142, 710 142" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 210 142 C 585.0 142, 585.0 562, 960 562" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 210 142 C 210.0 142, 210.0 772, 210 772" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 460 142 C 335.0 142, 335.0 142, 210 142" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 460 142 C 710.0 142, 710.0 142, 960 142" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 460 142 C 460.0 142, 460.0 772, 460 772" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 710 352 C 460.0 352, 460.0 142, 210 142" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 960 352 C 585.0 352, 585.0 142, 210 142" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 960 352 C 585.0 352, 585.0 562, 210 562" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 460 562 C 335.0 562, 335.0 142, 210 142" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 460 562 C 585.0 562, 585.0 562, 710 562" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<path d="M 460 562 C 460.0 562, 460.0 772, 460 772" fill="none" stroke="var(--c-line,#94a3b8)" stroke-width="1.6"/>
+<rect x="120" y="120" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="132" y="139" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">orders</text>
+<text x="132" y="155" font-size="11" fill="var(--c-muted,#64748b)">订单 · 23 字段 · 500,000 行</text>
+<rect x="370" y="120" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="382" y="139" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">order_items</text>
+<text x="382" y="155" font-size="11" fill="var(--c-muted,#64748b)">订单明细 · 15 字段 · 805,290 行</text>
+<rect x="620" y="120" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="632" y="139" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">customers</text>
+<text x="632" y="155" font-size="11" fill="var(--c-muted,#64748b)">客户 · 21 字段 · 200,000 行</text>
+<rect x="870" y="120" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="882" y="139" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">products</text>
+<text x="882" y="155" font-size="11" fill="var(--c-muted,#64748b)">商品 · 20 字段 · 12,000 行</text>
+<rect x="120" y="330" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="132" y="349" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">categories</text>
+<text x="132" y="365" font-size="11" fill="var(--c-muted,#64748b)">商品类目 · 10 字段 · 0 行</text>
+<rect x="370" y="330" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="382" y="349" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">brands</text>
+<text x="382" y="365" font-size="11" fill="var(--c-muted,#64748b)">品牌 · 10 字段 · 400 行</text>
+<rect x="620" y="330" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="632" y="349" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">payments</text>
+<text x="632" y="365" font-size="11" fill="var(--c-muted,#64748b)">支付 · 12 字段 · 455,052 行</text>
+<rect x="870" y="330" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="882" y="349" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">refunds</text>
+<text x="882" y="365" font-size="11" fill="var(--c-muted,#64748b)">退款 · 11 字段 · 45,000 行</text>
+<rect x="120" y="540" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="132" y="559" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">refund_reasons</text>
+<text x="132" y="575" font-size="11" fill="var(--c-muted,#64748b)">退款原因 · 7 字段 · 0 行</text>
+<rect x="370" y="540" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="382" y="559" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">shipments</text>
+<text x="382" y="575" font-size="11" fill="var(--c-muted,#64748b)">发货单 · 12 字段 · 414,942 行</text>
+<rect x="620" y="540" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="632" y="559" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">carriers</text>
+<text x="632" y="575" font-size="11" fill="var(--c-muted,#64748b)">承运商 · 8 字段 · 0 行</text>
+<rect x="870" y="540" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="882" y="559" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">coupons</text>
+<text x="882" y="575" font-size="11" fill="var(--c-muted,#64748b)">优惠券 · 14 字段 · 800 行</text>
+<rect x="120" y="750" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="132" y="769" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">campaigns</text>
+<text x="132" y="785" font-size="11" fill="var(--c-muted,#64748b)">营销活动 · 13 字段 · 200 行</text>
+<rect x="370" y="750" width="180" height="44" rx="8" fill="var(--c-card,#f8fafc)" stroke="var(--c-accent,#2563eb)" stroke-width="1.6"/>
+<text x="382" y="769" font-size="13" font-weight="600" fill="var(--c-fg,#0f172a)">warehouses</text>
+<text x="382" y="785" font-size="11" fill="var(--c-muted,#64748b)">仓库 · 14 字段 · 0 行</text>
+</svg>

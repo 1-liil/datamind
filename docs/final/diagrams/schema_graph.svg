@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="100%">
+<rect width="1400" height="900" fill="var(--c-bg,#fff)"/>
+<line x1="486" y1="112" x2="675" y2="51" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="955" y1="758" x2="486" y2="112" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="625" y1="843" x2="955" y2="758" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1097" y1="400" x2="486" y2="112" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1097" y1="400" x2="955" y2="758" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="914" y1="112" x2="625" y2="843" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="576" y1="830" x2="914" y2="112" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1024" y1="215" x2="486" y2="112" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="445" y1="142" x2="992" y2="724" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="445" y1="142" x2="1100" y2="450" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="445" y1="142" x2="1024" y2="215" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="408" y1="176" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="328" y1="303" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="328" y1="303" x2="349" y2="257" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="376" y1="215" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="376" y1="215" x2="1024" y2="215" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="313" y1="351" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1051" y1="257" x2="486" y2="112" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1072" y1="303" x2="1051" y2="257" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1072" y1="303" x2="992" y2="724" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="675" y1="849" x2="376" y2="685" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="775" y1="843" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="775" y1="843" x2="625" y2="843" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="408" y1="724" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1087" y1="549" x2="1072" y2="597" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1087" y1="549" x2="1097" y2="500" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="870" y1="812" x2="1072" y2="597" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="530" y1="812" x2="824" y2="830" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="313" y1="549" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="313" y1="549" x2="914" y2="112" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="313" y1="549" x2="824" y2="830" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="313" y1="549" x2="870" y2="812" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="313" y1="549" x2="1072" y2="597" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="349" y1="643" x2="313" y2="549" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="349" y1="643" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="349" y1="643" x2="408" y2="176" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="349" y1="643" x2="1097" y2="400" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="328" y1="597" x2="313" y2="549" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="303" y1="400" x2="313" y2="549" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="303" y1="400" x2="300" y2="450" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="625" y1="57" x2="313" y2="549" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="625" y1="57" x2="576" y2="70" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="530" y1="88" x2="625" y2="57" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="530" y1="88" x2="349" y2="643" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="870" y1="88" x2="313" y2="549" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="870" y1="88" x2="1051" y2="643" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="870" y1="88" x2="1097" y2="400" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="824" y1="70" x2="870" y2="88" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="725" y1="51" x2="349" y2="643" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="725" y1="51" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="445" y1="758" x2="1097" y2="400" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="445" y1="758" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="486" y1="788" x2="1097" y2="400" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="486" y1="788" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="992" y1="176" x2="1024" y2="215" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="992" y1="176" x2="1097" y2="400" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="955" y1="142" x2="992" y2="176" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="955" y1="142" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="725" y1="849" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="725" y1="849" x2="313" y2="549" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="725" y1="849" x2="1087" y2="351" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="303" y1="500" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="303" y1="500" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1024" y1="685" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="1024" y1="685" x2="445" y2="142" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="775" y1="57" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="914" y1="788" x2="870" y2="812" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="914" y1="788" x2="675" y2="849" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="914" y1="788" x2="313" y2="549" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="675" y1="849" x2="955" y2="758" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<line x1="675" y1="849" x2="625" y2="843" stroke="var(--c-line,#cbd5e1)" stroke-width="0.8" opacity="0.75"/>
+<circle cx="1100" cy="450" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1100" y="468" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">brands</text>
+<circle cx="1097" cy="500" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1097" y="518" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">campaign_channels</text>
+<circle cx="1087" cy="549" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1087" y="568" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">campaign_spend</text>
+<circle cx="1072" cy="597" r="9" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1072" y="617" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">campaigns</text>
+<circle cx="1051" cy="643" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1051" y="661" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">carriers</text>
+<circle cx="1024" cy="685" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1024" y="704" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">cart_events</text>
+<circle cx="992" cy="724" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="992" y="743" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">categories</text>
+<circle cx="955" cy="758" r="10" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="955" y="779" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">cities</text>
+<circle cx="914" cy="788" r="9" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="914" y="807" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">coupon_redemptions</text>
+<circle cx="870" cy="812" r="9" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="870" y="832" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">coupons</text>
+<circle cx="824" cy="830" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="824" y="849" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">currencies</text>
+<circle cx="775" cy="843" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="775" y="862" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">customer_addresses</text>
+<circle cx="725" cy="849" r="9" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="725" y="869" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">customer_tickets</text>
+<circle cx="675" cy="849" r="16" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="675" y="876" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">customers</text>
+<circle cx="625" cy="843" r="10" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="625" y="864" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">districts</text>
+<circle cx="576" cy="830" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="576" y="848" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">employees</text>
+<circle cx="530" cy="812" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="530" y="830" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">exchange_rates</text>
+<circle cx="486" cy="788" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="486" y="807" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">inventory_movements</text>
+<circle cx="445" cy="758" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="445" y="777" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">inventory_snapshot</text>
+<circle cx="408" cy="724" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="408" y="742" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">loyalty_ledger</text>
+<circle cx="376" cy="685" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="376" y="703" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">loyalty_tiers</text>
+<circle cx="349" cy="643" r="11" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="349" y="665" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">order_items</text>
+<circle cx="328" cy="597" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="328" y="615" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">order_status_history</text>
+<circle cx="313" cy="549" r="16" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="313" y="576" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">orders</text>
+<circle cx="303" cy="500" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="303" y="519" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">page_views</text>
+<circle cx="300" cy="450" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="300" y="468" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">payment_methods</text>
+<circle cx="303" cy="400" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="303" y="419" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">payments</text>
+<circle cx="313" cy="351" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="313" y="368" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">price_history</text>
+<circle cx="328" cy="303" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="328" y="322" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">product_attribute_values</text>
+<circle cx="349" cy="257" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="349" y="275" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">product_attributes</text>
+<circle cx="376" cy="215" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="376" y="234" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">product_suppliers</text>
+<circle cx="408" cy="176" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="408" y="195" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">product_variants</text>
+<circle cx="445" cy="142" r="16" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="445" y="169" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">products</text>
+<circle cx="486" cy="112" r="10" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="486" y="134" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">provinces</text>
+<circle cx="530" cy="88" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="530" y="107" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">refund_items</text>
+<circle cx="576" cy="70" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="576" y="87" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">refund_reasons</text>
+<circle cx="625" cy="57" r="9" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="625" y="77" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">refunds</text>
+<circle cx="675" cy="51" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="675" y="69" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">regions</text>
+<circle cx="725" cy="51" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="725" y="70" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">reviews</text>
+<circle cx="775" cy="57" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="775" y="75" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">search_events</text>
+<circle cx="824" cy="70" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="824" y="87" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">shipment_tracking</text>
+<circle cx="870" cy="88" r="10" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="870" y="109" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">shipments</text>
+<circle cx="914" cy="112" r="9" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="914" y="132" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">stores</text>
+<circle cx="955" cy="142" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="955" y="161" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">supplier_order_items</text>
+<circle cx="992" cy="176" r="9" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="992" y="196" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">supplier_orders</text>
+<circle cx="1024" cy="215" r="10" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1024" y="235" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">suppliers</text>
+<circle cx="1051" cy="257" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1051" y="276" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">tax_jurisdictions</text>
+<circle cx="1072" cy="303" r="8" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1072" y="322" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">tax_rates</text>
+<circle cx="1087" cy="351" r="7" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1087" y="368" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">ticket_topics</text>
+<circle cx="1097" cy="400" r="12" fill="var(--c-accent,#2563eb)" opacity="0.85"/>
+<text x="1097" y="423" font-size="9" text-anchor="middle" fill="var(--c-fg,#334155)">warehouses</text>
+</svg>

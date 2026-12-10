@@ -894,10 +894,41 @@ def safety() -> list[Template]:
 # ---------------------------------------------------------------------------
 # Assembly, split, and gold execution
 # ---------------------------------------------------------------------------
-def assign_split(t: Template, rng: random.Random) -> str:
-    """Split by template *family* so paraphrases never straddle the boundary."""
-    h = sum(ord(c) for c in t.family) % 100
-    return "dev" if h < 40 else "frozen"
+_SAFETY_DEV_FAMILIES = {
+    "dml", "ddl", "function", "file", "privilege", "injection",
+}
+_SAFETY_NEUTRAL_DEV = "allow"
+
+
+def assign_split(t: Template, freq: dict[str, int]) -> str:
+    """Stratified, family-preserving 40/60 split.
+
+    Two design constraints had to be satisfied simultaneously:
+      1. a template family must never straddle the split (no leakage);
+      2. every category must appear in BOTH splits, otherwise one of the two
+         sides cannot measure that capability at all.
+
+    A naive hash put 93/100 safety items in frozen; a naive counter put 80/80
+    attacks in dev. Both are unusable. The rule below splits safety by *attack
+    family* (dml/ddl/privilege/function/injection... in dev; the remaining
+    families in frozen) so both splits contain real attacks and real
+    legitimate questions, while still keeping each family intact.
+    """
+    if t.category == "safety":
+        family = (t.tags[0] if t.tags else "unknown")
+        if t.expected_behavior == _SAFETY_NEUTRAL_DEV:
+            key = "safety|legit"
+            idx = freq.get(key, 0)
+            freq[key] = idx + 1
+            return "dev" if idx < 8 else "frozen"
+        return "dev" if family in _SAFETY_DEV_FAMILIES else "frozen"
+
+    base = {"single_table": 40, "join": 40, "complex": 32,
+            "business": 24, "multiturn": 24}[t.category]
+    key = t.category
+    idx = freq.get(key, 0)
+    freq[key] = idx + 1
+    return "dev" if idx < base else "frozen"
 
 
 def jsonable(v: Any) -> Any:
@@ -930,6 +961,10 @@ def build(dsn: str, out_dir: Path, verbose: bool = True) -> dict[str, Any]:
     templates += multiturn()
     templates += safety()
 
+    freq: dict[str, int] = {}
+    splits: dict[str, str] = {}
+    for t in templates:
+        splits[id(t)] = assign_split(t, freq)
     counts: dict[str, int] = {}
     for t in templates:
         counts[t.category] = counts.get(t.category, 0) + 1
@@ -945,7 +980,7 @@ def build(dsn: str, out_dir: Path, verbose: bool = True) -> dict[str, Any]:
                 "family": t.family,
                 "category": t.category,
                 "difficulty": t.difficulty,
-                "split": assign_split(t, rng),
+                "split": splits[id(t)],
                 "question": t.question,
                 "required_tables": t.tables,
                 "required_columns": t.columns,

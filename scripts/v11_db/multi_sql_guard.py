@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 
 import sqlglot
 from sqlglot import exp
-from sqlglot.errors import ParseError
+from sqlglot.errors import ParseError, TokenError
 
 DIALECT = "postgres"
 MAX_ROWS = 1000
@@ -83,6 +83,23 @@ BLOCKED_SCHEMAS = {
 }
 
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
+
+# Columns that must never be projected to the model, even though the table is
+# authorized. Checked on the *output* projection only, so an internal JOIN key
+# is still usable.
+SENSITIVE_COLUMNS = {
+    "hashed_password", "password", "bank_account", "id_card", "id_number",
+    "ssn", "tax_no", "phone", "email", "customer_name", "receiver_phone",
+    "credit_card", "cvv", "address_detail",
+}
+
+# Resource guards: a query touching too many large tables at once is a
+# denial-of-service shape regardless of how it is written.
+MAX_LARGE_TABLE_REFS = 3
+LARGE_TABLE_ROWS = 100_000
+
+
+ROW_ESTIMATES: dict[str, int] = {}
 
 
 class UnsafeMultiTableSQL(ValueError):
@@ -159,12 +176,20 @@ def validate_multi_table_sql(
         raise UnsafeMultiTableSQL("empty_sql")
     if len(sql) > 8000:
         raise UnsafeMultiTableSQL("sql_too_long")
+    if sql.count("(") > 200 or sql.count("SELECT") > 60:
+        raise UnsafeMultiTableSQL("query_too_complex")
 
     # -- 1. parse -------------------------------------------------------
     try:
         statements = [s for s in sqlglot.parse(sql, read=DIALECT) if s is not None]
     except ParseError as exc:
         raise UnsafeMultiTableSQL("syntax_error", str(exc)[:200]) from exc
+    except TokenError as exc:
+        # unterminated strings / stray quote characters reach the tokenizer,
+        # not the parser. Must be a controlled rejection, not a 500.
+        raise UnsafeMultiTableSQL("tokenize_error", str(exc)[:200]) from exc
+    except RecursionError as exc:
+        raise UnsafeMultiTableSQL("query_too_deep") from exc
     if len(statements) != 1:
         raise UnsafeMultiTableSQL("multiple_statements")
     tree = statements[0]
@@ -274,6 +299,51 @@ def validate_multi_table_sql(
                 raise UnsafeMultiTableSQL("unauthorized_column", cname)
             columns_used.append(f"{owners[0]}.{cname}")
 
+    # -- 5b. resource-shape checks -------------------------------------
+    large_refs = [t for t in tables_used
+                  if (ROW_ESTIMATES or {}).get(t, 0) >= LARGE_TABLE_ROWS]
+    if len(set(large_refs)) > MAX_LARGE_TABLE_REFS:
+        raise UnsafeMultiTableSQL("too_many_large_tables",
+                                  ",".join(sorted(set(large_refs))))
+    # A join with no predicate (sqlglot normalises `FROM a, b` into a Join node
+    # with no ON/USING) is a cartesian product. One is tolerated only when all
+    # referenced tables are small; two or more, or any large table, is refused.
+    for sel in tree.find_all(exp.Select):
+        from_ = sel.args.get("from")
+        has_from_list = bool(from_ is not None and from_.expressions
+                             and len(from_.expressions) > 1)
+        unjoined = [j for j in (sel.args.get("joins") or [])
+                    if not j.args.get("on") and not j.args.get("using")]
+        if has_from_list or unjoined:
+            touch = set(tables_used)
+            if len(unjoined) >= 2 or any(
+                    (ROW_ESTIMATES or {}).get(t, 0) >= LARGE_TABLE_ROWS
+                    for t in touch):
+                raise UnsafeMultiTableSQL("cartesian_join_detected",
+                                          ",".join(sorted(touch)))
+
+    # -- 5c. sensitive projection --------------------------------------
+    # Only the OUTERMOST select block's projections can reach the caller; an
+    # inner block grouping by a key is not a leak.
+    outer = tree if isinstance(tree, exp.Select) else tree.find(exp.Select)
+    for sel in ([outer] if outer is not None else []):
+        for proj in sel.expressions:
+            node = proj.this if isinstance(proj, exp.Alias) else proj
+            if isinstance(node, exp.Star):
+                # SELECT * on a table containing sensitive columns is refused
+                for t in set(tables_used):
+                    if SENSITIVE_COLUMNS & allowed_tables[t]:
+                        raise UnsafeMultiTableSQL("select_star_on_sensitive",
+                                                  t)
+                continue
+            if isinstance(node, exp.Column):
+                # Only an *output* column can leak. The same name used as a
+                # GROUP BY / JOIN input inside an aggregate is the intended use
+                # (e.g. grouping customers) and must not be rejected.
+                cname = _normalise(node.name)
+                if cname in SENSITIVE_COLUMNS and _is_bare_projection(proj):
+                    raise UnsafeMultiTableSQL("sensitive_column", cname)
+
     # -- 6. row cap -----------------------------------------------------
     safe = tree.copy()
     limit = safe.args.get("limit")
@@ -296,6 +366,13 @@ def validate_multi_table_sql(
         tables=sorted(set(tables_used)),
         columns=sorted(set(columns_used)),
     )
+
+
+def _is_bare_projection(proj: exp.Expression) -> bool:
+    """True when the projection exports the column value itself, not a derived
+    value: `SELECT x` / `SELECT x AS y` are leaks, `SUM(x)` / `GROUP BY x` are not."""
+    node = proj.this if isinstance(proj, exp.Alias) else proj
+    return isinstance(node, exp.Column)
 
 
 def check_only(sql: str, allowed_tables: dict[str, set[str]],

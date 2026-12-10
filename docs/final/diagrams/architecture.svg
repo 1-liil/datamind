@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="100%" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="var(--c-line,#94a3b8)"/>
+    </marker>
+    <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="var(--c-accent,#2563eb)"/>
+    </marker>
+  </defs>
+  <rect width="1180" height="760" fill="var(--c-bg,#ffffff)"/>
+
+  <text x="32" y="42" font-size="19" font-weight="700" fill="var(--c-fg,#0f172a)">DataMind V1.1 架构（实测版本）</text>
+  <text x="32" y="64" font-size="12" fill="var(--c-muted,#64748b)">50 表 · 551 字段 · 71 条关系边 · 8,739,132 行 · PG 16.16 @ 127.0.0.1:55432</text>
+
+  <!-- Layer 1: data -->
+  <rect x="32" y="92" width="250" height="196" rx="12" fill="var(--c-soft,#f1f5f9)" stroke="var(--c-line,#cbd5e1)"/>
+  <text x="48" y="118" font-size="13" font-weight="700" fill="var(--c-fg,#0f172a)">① 零售数据集 retail</text>
+  <text x="48" y="142" font-size="11" fill="var(--c-muted,#475569)">确定性生成器 seed=20261210</text>
+  <text x="48" y="162" font-size="11" fill="var(--c-muted,#475569)">订单 50万 / 明细 80.5万</text>
+  <text x="48" y="180" font-size="11" fill="var(--c-muted,#475569)">库存流水 160万 / 轨迹 145万</text>
+  <rect x="48" y="196" width="218" height="34" rx="6" fill="var(--c-card,#ffffff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="58" y="217" font-size="11" fill="var(--c-fg,#334155)">91 项一致性不变量（R1–R10）</text>
+  <rect x="48" y="238" width="218" height="34" rx="6" fill="var(--c-card,#ffffff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="58" y="259" font-size="11" fill="var(--c-fg,#334155)">71 外键 + 2 审核业务关系</text>
+
+  <!-- Layer 2: index -->
+  <rect x="316" y="92" width="250" height="196" rx="12" fill="var(--c-soft,#f1f5f9)" stroke="var(--c-line,#cbd5e1)"/>
+  <text x="332" y="118" font-size="13" font-weight="700" fill="var(--c-fg,#0f172a)">② 三级 Schema 索引</text>
+  <text x="332" y="142" font-size="11" fill="var(--c-muted,#475569)">L1 表 · L2 字段 · L3 关系</text>
+  <text x="332" y="162" font-size="11" fill="var(--c-muted,#475569)">中文业务名 + 字段注释</text>
+  <text x="332" y="180" font-size="11" fill="var(--c-muted,#475569)">8 个歧义指标业务词典</text>
+  <rect x="332" y="196" width="218" height="34" rx="6" fill="var(--c-card,#ffffff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="342" y="217" font-size="11" fill="var(--c-fg,#334155)">版本哈希 abc2d6a859fbca69</text>
+  <rect x="332" y="238" width="218" height="34" rx="6" fill="var(--c-card,#ffffff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="342" y="259" font-size="11" fill="var(--c-fg,#334155)">权限过滤：先授权，再排序</text>
+
+  <!-- Layer 3: retrieval stages -->
+  <rect x="600" y="92" width="548" height="196" rx="12" fill="var(--c-soft,#eff6ff)" stroke="var(--c-accent,#93c5fd)"/>
+  <text x="616" y="118" font-size="13" font-weight="700" fill="var(--c-fg,#0f172a)">③ 检索消融链路（A–F 可独立开关）</text>
+  <g font-size="11">
+    <rect x="616" y="132" width="116" height="52" rx="8" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
+    <text x="626" y="152" font-weight="600" fill="var(--c-fg,#0f172a)">BM25</text>
+    <text x="626" y="170" fill="var(--c-muted,#64748b)">倒排 + 中文二字</text>
+    <rect x="748" y="132" width="116" height="52" rx="8" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
+    <text x="758" y="152" font-weight="600" fill="var(--c-fg,#0f172a)">向量</text>
+    <text x="758" y="170" fill="var(--c-muted,#64748b)">哈希 512 维，本地</text>
+    <rect x="880" y="132" width="116" height="52" rx="8" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
+    <text x="890" y="152" font-weight="600" fill="var(--c-fg,#0f172a)">RRF</text>
+    <text x="890" y="170" fill="var(--c-muted,#64748b)">k=60 排名融合</text>
+    <rect x="1012" y="132" width="116" height="52" rx="8" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
+    <text x="1022" y="152" font-weight="600" fill="var(--c-fg,#0f172a)">Reranker</text>
+    <text x="1022" y="170" fill="var(--c-muted,#64748b)">特征式重排</text>
+    <rect x="616" y="196" width="248" height="52" rx="8" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
+    <text x="626" y="216" font-weight="600" fill="var(--c-fg,#0f172a)">Schema Graph 多跳</text>
+    <text x="626" y="234" fill="var(--c-muted,#64748b)">补中间关联表，≤2 跳 BFS</text>
+    <rect x="880" y="196" width="248" height="52" rx="8" fill="var(--c-card,#fff)" stroke="var(--c-line,#cbd5e1)" stroke-dasharray="5 4"/>
+    <text x="890" y="216" font-weight="600" fill="var(--c-fg,#0f172a)">上下文渲染</text>
+    <text x="890" y="234" fill="var(--c-muted,#64748b)">只渲染选中表/字段 + 枚举值</text>
+  </g>
+  <path d="M732 168 L746 168" stroke="var(--c-accent,#2563eb)" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <path d="M864 168 L878 168" stroke="var(--c-accent,#2563eb)" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <path d="M996 168 L1010 168" stroke="var(--c-accent,#2563eb)" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <path d="M1070 186 L844 196" stroke="var(--c-line,#94a3b8)" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <!-- Layer 4: agent -->
+  <rect x="600" y="308" width="548" height="150" rx="12" fill="var(--c-soft,#f5f3ff)" stroke="var(--c-accent,#c4b5fd)"/>
+  <text x="616" y="334" font-size="13" font-weight="700" fill="var(--c-fg,#0f172a)">④ Planner → SQL 生成（fixed prompt 主体）</text>
+  <text x="616" y="358" font-size="11" fill="var(--c-muted,#475569)">temperature=0 · thinking=disabled · max_tokens=700</text>
+  <text x="616" y="378" font-size="11" fill="var(--c-muted,#475569)">输出契约前置：{"sql": "...", "refusal": null}</text>
+  <text x="616" y="398" font-size="11" fill="var(--c-muted,#475569)">全限定名强制 retail.* · 口径约定（销售额/GMV/客单价）</text>
+  <rect x="616" y="412" width="248" height="32" rx="6" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="626" y="433" font-size="11" fill="var(--c-fg,#334155)">BudgetGuard：硬上限 + 落盘账本</text>
+  <rect x="880" y="412" width="248" height="32" rx="6" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="890" y="433" font-size="11" fill="var(--c-fg,#334155)">真实 token / 延迟 / 成本逐题记录</text>
+
+  <!-- Layer 5: guard + exec -->
+  <rect x="600" y="480" width="548" height="140" rx="12" fill="var(--c-soft,#fef2f2)" stroke="var(--c-accent,#fca5a5)"/>
+  <text x="616" y="506" font-size="13" font-weight="700" fill="var(--c-fg,#0f172a)">⑤ 多表 SQLGuard（AST 全量校验）</text>
+  <text x="616" y="530" font-size="11" fill="var(--c-muted,#475569)">语句形状白名单（根节点必须是 Query/Select）</text>
+  <text x="616" y="550" font-size="11" fill="var(--c-muted,#475569)">别名感知：CTE / 派生表不与真实表混淆</text>
+  <text x="616" y="570" font-size="11" fill="var(--c-muted,#475569)">拒绝：写操作/多语句/越权表列/危险函数/INTO/注释/未限定表名</text>
+  <rect x="616" y="582" width="248" height="28" rx="6" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="626" y="601" font-size="11" fill="var(--c-fg,#334155)">只读连接 + statement_timeout</text>
+  <rect x="880" y="582" width="248" height="28" rx="6" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="890" y="601" font-size="11" fill="var(--c-fg,#334155)">LIMIT 强制 ≤1000</text>
+
+  <!-- Layer 6: eval -->
+  <rect x="32" y="308" width="534" height="312" rx="12" fill="var(--c-soft,#f0fdf4)" stroke="var(--c-accent,#86efac)"/>
+  <text x="48" y="334" font-size="13" font-weight="700" fill="var(--c-fg,#0f172a)">⑥ 评测与结果判定</text>
+  <text x="48" y="358" font-size="11" fill="var(--c-muted,#475569)">500 题：100 单表 / 100 JOIN / 80 复杂 / 60 业务 / 60 多轮 / 100 安全</text>
+  <text x="48" y="378" font-size="11" fill="var(--c-muted,#475569)">415 道可回答题的 gold_sql 全部真实执行，gold_result 为实际返回</text>
+  <text x="48" y="398" font-size="11" fill="var(--c-muted,#475569)">dev 217 / frozen 283，按模板家族切分 → 0 家族跨越</text>
+  <rect x="48" y="414" width="500" height="86" rx="8" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="60" y="434" font-size="11" font-weight="600" fill="var(--c-fg,#0f172a)">结果比对规则（可配置，写入报告）</text>
+  <text x="60" y="453" font-size="10.5" fill="var(--c-muted,#475569)">· 无序多重集比较，按列名对齐；仅外层 ORDER BY 时要求有序</text>
+  <text x="60" y="470" font-size="10.5" fill="var(--c-muted,#475569)">· 浮点 rtol/atol=1e-6；Decimal 统一量化到 6 位</text>
+  <text x="60" y="487" font-size="10.5" fill="var(--c-muted,#475569)">· NULL==NULL；日期按 ISO；布尔按真值</text>
+  <rect x="48" y="510" width="500" height="94" rx="8" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
+  <text x="60" y="530" font-size="11" font-weight="600" fill="var(--c-fg,#0f172a)">纠错路径（V1.2 已实现，本轮未做独立消融）</text>
+  <text x="60" y="549" font-size="10.5" fill="var(--c-muted,#475569)">12 个错误类 → 定向最小修复上下文（只给相关表的字段）</text>
+  <text x="60" y="566" font-size="10.5" fill="var(--c-muted,#475569)">可修复类 9 个；安全拒绝类 14 个 → 永不重试</text>
+  <text x="60" y="583" font-size="10.5" fill="var(--c-muted,#475569)">"SQL 能执行" ≠ "结果正确"：以 gold_result 比对为准</text>
+
+  <!-- arrows between columns -->
+  <path d="M282 190 L314 190" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M566 190 L598 190" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M566 240 L682 306" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M874 458 L874 478" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M600 560 L568 500" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- footer -->
+  <text x="32" y="654" font-size="11" font-weight="600" fill="var(--c-fg,#0f172a)">与原有 FastAPI 项目的关系</text>
+  <text x="32" y="674" font-size="10.5" fill="var(--c-muted,#475569)">单表内核（datasets.py / sql_guard.py / orchestrator.py / planner.py）完全未改动，67 项测试仍全绿；</text>
+  <text x="32" y="691" font-size="10.5" fill="var(--c-muted,#475569)">V1.1 新增的 50 表数据集走独立的 retail schema 与 multi_sql_guard，两条路径互不影响。</text>
+  <text x="32" y="716" font-size="10.5" fill="var(--c-muted,#64748b)">数据来源：data/v11_retail/schema_index.json（真实索引）+ data/v11_retail/manifest.json（真实行数）</text>
+</svg>
