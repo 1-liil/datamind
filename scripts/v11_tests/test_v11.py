@@ -477,6 +477,55 @@ class TestBudget:
         assert hit < miss
 
 
+class TestNetworkFailureIsNotAResult:
+    """A connection failure must never become a graded row.
+
+    A transient DNS/connection drop mid-run wrote 78 fake
+    `runner_error:APIConnectionError` rows into the A config, which would have
+    silently understated accuracy by ~36 percentage points.
+    """
+
+    def test_transport_retry_exists_and_is_bounded(self):
+        from run_ablation import NET_BACKOFF_S, NET_RETRIES
+        assert NET_RETRIES >= 2, "no transport retry would make runs fragile"
+        assert NET_RETRIES <= 10, "unbounded retry would hang the run"
+        assert NET_BACKOFF_S > 0
+
+    def test_runner_aborts_instead_of_writing_error_rows(self, tmp_path):
+        """When the LLM is unreachable the run must abort, not emit rows."""
+        from run_ablation import ItemResult, run_config
+        from retrieval import ABLATIONS, SchemaIndex, SchemaRetriever
+        import json as _json
+        import os
+
+        path = PROJ / "data" / "v11_retail" / "schema_index.json"
+        dsn = os.environ.get("RETAIL_DSN")
+        if not path.exists() or not dsn:
+            pytest.skip("schema index or RETAIL_DSN unavailable")
+        idx = SchemaIndex.load(path)
+        rt = SchemaRetriever(idx)
+
+        class DeadLLM:
+            class budget:
+                usage = type("U", (), {"cost_usd": 0.0})()
+
+            def complete(self, *_a, **_k):
+                raise RuntimeError("LLM unreachable after 6 attempts")
+
+        out = tmp_path / "dead_dev.jsonl"
+        items = [{"id": "Q0001", "question": "x", "category": "single_table",
+                  "split": "dev", "answerable": True,
+                  "expected_behavior": "allow", "required_tables": ["orders"],
+                  "required_columns": [], "gold_sql": "SELECT 1",
+                  "gold_result": [{"a": 1}]}]
+        allowed = {t: {c.name for c in idx.tables[t].columns} for t in idx.tables}
+        with pytest.raises(SystemExit):
+            run_config(items, ABLATIONS[0], idx, rt, DeadLLM(), dsn,
+                       allowed, out, verbose_every=0)
+        text = out.read_text(encoding="utf-8") if out.exists() else ""
+        assert text.strip() == "", f"error rows were written: {text[:200]}"
+
+
 class TestRunnerWriteDiscipline:
     """A re-run must not append onto a previous run's records."""
 

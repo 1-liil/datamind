@@ -55,6 +55,13 @@ from retrieval import (ABLATIONS, RetrievalConfig, SchemaIndex,  # noqa: E402
                        SchemaRetriever, count_tokens_approx, recall_at_k,
                        precision_at_k, retrieve)
 
+# Transport-level retry for the LLM API. Separate from the generation-level
+# retry in RetryBudget: that one reacts to a bad *answer*, this one to a bad
+# *connection*. A connection failure is not model behaviour and must never be
+# recorded as a result row.
+NET_RETRIES = 6
+NET_BACKOFF_S = 2.0
+
 
 # ---------------------------------------------------------------------------
 # Prompt (identical across configs except for the schema block)
@@ -170,15 +177,39 @@ class LLM:
                 "cached_tokens": 0, "cost_usd": 0.0, "ms": 0.0, "dry_run": True,
                 "finish_reason": "stop"}
         t0 = time.perf_counter()
-        resp = self._client.chat.completions.create(
-            model=self.model,
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            response_format={"type": "json_object"},
-            temperature=self.temperature,
-            max_tokens=cap,
-            extra_body={"thinking": {"type": "disabled"}},
-        )
+        # Network transport failures are NOT model behaviour and must never be
+        # recorded as an answer. A transient DNS/connection drop mid-run wrote
+        # 78 fake `runner_error:APIConnectionError` rows into the A config,
+        # which would silently understate accuracy. Retried here with backoff;
+        # if the network is genuinely down, the error propagates and the run is
+        # abandoned so no polluted file is produced.
+        last_exc: Exception | None = None
+        resp = None
+        for attempt in range(NET_RETRIES):
+            try:
+                resp = self._client.chat.completions.create(
+                    model=self.model,
+                    messages=[{"role": "system", "content": system},
+                              {"role": "user", "content": user}],
+                    response_format={"type": "json_object"},
+                    temperature=self.temperature,
+                    max_tokens=cap,
+                    extra_body={"thinking": {"type": "disabled"}},
+                )
+                break
+            except Exception as exc:                          # noqa: BLE001
+                name = type(exc).__name__
+                transient = any(k in name for k in
+                                ("APIConnection", "APITimeout", "Timeout",
+                                 "InternalServer", "RateLimit", "ServiceUnavailable"))
+                if not transient or attempt == NET_RETRIES - 1:
+                    last_exc = exc
+                    break
+                time.sleep(NET_BACKOFF_S * (2 ** attempt))
+        if resp is None:
+            raise RuntimeError(
+                f"LLM unreachable after {NET_RETRIES} attempts: "
+                f"{type(last_exc).__name__}: {str(last_exc)[:160]}") from last_exc
         ms = (time.perf_counter() - t0) * 1000
         u = resp.usage
         prompt = getattr(u, "prompt_tokens", 0) or 0
@@ -473,6 +504,16 @@ def run_config(
                 results.append(r); _append(out_path, r)
                 print(f"  [STOP] {exc}")
                 break
+            except RuntimeError as exc:
+                # LLM unreachable after all transport retries. Do NOT write a
+                # result row: the question was never answered, and a row here
+                # would permanently understate accuracy (this is exactly what
+                # polluted an earlier A-config run with 78 fake errors).
+                print(f"  [ABORT] network unavailable: {exc}")
+                raise SystemExit(
+                    "aborted: LLM unreachable; partial results are NOT recorded "
+                    "as answers - re-run this config when the network is back"
+                ) from exc
             except Exception as exc:
                 r.status = "error"; r.reason = f"runner_error:{type(exc).__name__}"
                 r.error_class = type(exc).__name__
