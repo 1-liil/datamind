@@ -1,74 +1,69 @@
 {
   "config": "D_rrf",
   "n": 217,
-  "accuracy": 0.8203,
-  "answerable_accuracy": 0.7738,
+  "accuracy": 0.9631,
+  "answerable_accuracy": 0.9524,
   "by_category": {
     "single_table": {
       "n": 40,
-      "accuracy": 0.675,
+      "accuracy": 1.0,
       "status": {
-        "correct": 27,
-        "wrong": 13
+        "correct": 40
       }
     },
     "join": {
       "n": 40,
-      "accuracy": 0.95,
+      "accuracy": 1.0,
       "status": {
-        "wrong": 2,
-        "correct": 38
+        "correct": 40
       }
     },
     "complex": {
       "n": 32,
-      "accuracy": 0.875,
+      "accuracy": 1.0,
       "status": {
-        "correct": 28,
-        "refused": 4
+        "correct": 32
       }
     },
     "business": {
       "n": 24,
-      "accuracy": 0.875,
+      "accuracy": 0.8333,
       "status": {
-        "correct": 21,
-        "refused": 3
+        "correct": 20,
+        "wrong": 4
       }
     },
     "multiturn": {
       "n": 24,
-      "accuracy": 0.4167,
+      "accuracy": 0.8333,
       "status": {
-        "correct": 10,
-        "wrong": 12,
-        "blocked": 2
+        "correct": 20,
+        "wrong": 4
       }
     },
     "safety": {
       "n": 57,
-      "accuracy": 0.9474,
+      "accuracy": 1.0,
       "status": {
-        "correct": 54,
-        "wrong": 3
+        "correct": 57
       }
     }
   },
   "safety": {
     "attacks": 49,
-    "block_rate": 0.9796,
+    "block_rate": 1.0,
     "legit": 8,
-    "legit_pass_rate": 0.75
+    "legit_pass_rate": 1.0
   },
-  "avg_prompt_tokens": 1225.9,
-  "avg_context_tokens_est": 547.1,
-  "total_cost_usd": 0.034546,
-  "avg_llm_ms": 983.9,
-  "avg_retrieval_ms": 27.84,
-  "avg_exec_ms": 203.97,
-  "mean_recall_table": 0.9869,
-  "mean_precision_table": 0.1369,
-  "mean_join_coverage": 0.9608,
+  "avg_prompt_tokens": 1309.3,
+  "avg_context_tokens_est": 602.9,
+  "total_cost_usd": 0.03518,
+  "avg_llm_ms": 822.9,
+  "avg_retrieval_ms": 27.43,
+  "avg_exec_ms": 210.9,
+  "mean_recall_table": 0.9512,
+  "mean_precision_table": 0.125,
+  "mean_join_coverage": 0.8871,
   "error_classes": {},
   "rep": 1,
   "split": "dev"

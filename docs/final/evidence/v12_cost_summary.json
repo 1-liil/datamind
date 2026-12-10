@@ -1,0 +1,9 @@
+{
+  "calls": 1302,
+  "prompt_tokens": 2809321,
+  "completion_tokens": 92347,
+  "total_cost_usd": 0.211626,
+  "total_cost_cny": 1.5025,
+  "note": "actual cost reflects vendor peak/off-peak pricing at run time",
+  "usd_cny": 7.1
+}

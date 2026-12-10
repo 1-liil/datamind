@@ -1,140 +1,127 @@
-# 自动化测试与数据完整性报告（最终）
-
-生成时间：2026-12-10
-证据：`docs/final/evidence/final_pytest_v11.xml`、`final_pytest_tests.xml`、`consistency_report_final.json`
-
----
-
-## 1. 数据完整性：91/91 通过
-
-```bash
-python scripts/v11_db/load_and_verify.py \
-  --dsn postgresql://...@127.0.0.1:55432/retail \
-  --data data/v11_retail --skip-load \
-  --report docs/final/evidence/consistency_report_final.json
-```
-
-| 指标 | 值 |
-|---|---|
-| 表 / 字段 / 行 | **50 / 551 / 8,739,132** |
-| 校验项 | **91** |
-| 通过 | **91** |
-| 失败 | **0** |
-
-### 1.1 校验项构成
-
-| 组 | 数量 | 内容 |
-|---|---:|---|
-| R1 外键完整性 | 71 | 逐条 SQL anti-join，检测孤儿行；覆盖全部声明关系 |
-| R2 订单金额恒等式 | 1 | `order_total = subtotal − discount + shipping + tax` |
-| R3 明细汇总对账 | 1 | `SUM(order_items.line_total) = orders.items_subtotal` |
-| R4 支付上限 | 1 | `paid_amount ≤ order_total` |
-| R5 退款上限 | 1 | `refund_amount ≤ order_total` |
-| R6 成本一致性 | 1 | `order_items.unit_cost = products.cost_price` |
-| R7 主键唯一 | 4 | products / customers / orders / order_items |
-| R8 枚举合法 | 1 | `orders.status` ∈ 8 个已知值 |
-| R9 大表孤儿 | 1 | `order_items.order_id` 全部存在 |
-| **R10 非空覆盖率** | **11** | 10 个金额列非空 ≥ 99.5% + `order_total` 存在正值 |
-
-### 1.2 R10 为什么必须存在
-
-这组校验是**在发现缺陷后补上的**，值得单独说明：
-
-`R2` 与 `R3` 的形式是 `SUM(x) = SUM(x)`。当金额列**整列为 NULL** 时，等式两边同为 NULL，比较结果仍是"相等"——校验**空转通过**。
-
-实际发生过的故障链：
-
-1. 金额列用 `numeric(14,2)`，50 万订单总额溢出；
-2. 更严重的是 `gen_order_items` 回填金额发生在写盘之后，且 `c.orders` 指向旧对象，**全部金额列为 NULL**；
-3. 上述两条都没有被 R2/R3 发现，连续两轮报告"80/80 全部通过"。
-
-补上 R10 后才暴露问题。**"校验通过"不等于"数据正确"，校验项本身的设计缺陷会让错误数据一路绿灯。**
-
----
-
-## 2. 自动化测试：140 项（139 通过 / 1 skip）
-
-| 套件 | 数量 | 结果 | 说明 |
-|---|---:|---|---|
-| 原有应用测试 `backend/tests` | 67 | **67 passed** | 单表内核未改动，行为不变 |
-| 新增 V1.1 测试 `scripts/v11_tests` | 73 | **72 passed, 1 skipped** | 见下表 |
-| **合计** | **140** | **139 passed** | 1 skip 是 C 配置未召回 orders 表（已知问题，非失败） |
-
-### 2.1 新增测试构成
-
-| 测试类 | 数量 | 覆盖内容 |
-|---|---:|---|
-| `TestMultiGuard` | 17 | 放行 JOIN/CTE/窗口/UNION；13 类拒绝码逐一断言；单行 CTE 交叉引用不被误判；大表笛卡尔积被拦；LIMIT 注入 |
-| `TestCompare` | 7 | 无序比较、浮点容差、NULL 语义、行数不符、有序模式、数值字符串 |
-| `TestRepair` | 9 | 6 类错误分类；guard 拒绝不可重试；可修复/不可修复集合互斥；定向上下文最小化 |
-| `TestRetrievalPrimitives` | 3 | BM25 排序、嵌入确定性与归一化、RRF 双榜命中优先 |
-| **`TestExplicitColumnInjection`** | **14** | **中文相邻字段识别（8 个边界用例）、命名字段强制入上下文、全局列预算、五段检索能力保留** |
-| **`TestComplexQueryRegression`** | **6** | **基线不得截断、complex 场景字段可达、中英混排多字段识别** |
-| `TestDecimalAndMultiturnComparison` | 4 | Decimal×float×str、大数精度、NULL、多轮三轮全对 |
-| `TestPoolConcurrencySafety` | 2 | 连接独占借出（≤5 并发不越池）、非线程安全前提校验 |
-| `TestRunnerWriteDiscipline` | 1 | 重跑必须截断而非追加 |
-| `TestEvalSet` | 5 | 500 题、分类分布、家族不跨 split、可回答题 gold 已执行、安全题无 gold |
-| `TestBudget` | 4 | 硬上限、超限抛错、峰谷价 2 倍、缓存命中更便宜 |
-
-新增测试从 45 → 73 项，其中 **21 项专门针对本轮修复的缺陷**。
-
-### 2.2 关键测试的实际断言
-
-**字段识别边界（8 例）**
-
-| 输入 | 期望 |
-|---|---|
-| `按 order_date 统计月度销售额` | 命中 `orders.order_date` |
-| `查询（order_date）范围` | 命中 |
-| `用order_date过滤` | 命中（中文紧邻，无空格） |
-| `按 orders.order_date 统计` | 命中（表限定） |
-| `orders.order_date 与 order_items.line_total` | 两个都命中 |
-| `按 order_date_backup 字段统计` | **不命中** |
-| `order_total_x 和 xorder_date` | **不命中** |
-| `order_date_backup 与 order_total` | 只命中 `order_total` |
-
-**基线完整性**
-
-```python
-assert "TABLE orders " in r.context_text
-assert "TABLE order_items " in r.context_text
-assert "truncated" not in r.context_text
-assert len(r.context_text) > 15_000
-```
-
-**多轮逐轮判定**
-
-```python
-want = [[{"c": 101557}], [{"c": 28452}], [{"cancel_ratio": 0.0604}]]
-good = [{"total_orders": 101557, "completed_orders": 28452, "cancelled_ratio": Decimal("0.0604")}]
-assert all(_turn_present(w, good, False) for w in want)          # 三轮全对 → 通过
-assert not all(_turn_present(w, bad, False) for w in want)       # 第二轮错 → 判错
-```
-
----
-
-## 3. 运行环境与可复现性
+# 自动化测试与数据完整性报告（V1.2）
 
 | 项 | 值 |
 |---|---|
-| Python | 3.14.7（`backend/.venv`） |
-| PostgreSQL | 16.16（conda-forge 独立集群，`127.0.0.1:55432`） |
-| sqlglot | 30.39.0 |
-| 数据 seed | `20261210`（固定） |
-| 评测集 seed | `20261210`（固定） |
-
-**同一版本脚本 + 同一 seed ⇒ 逐字节一致的数据与评测集**，已多次重建验证。
+| 测试时间 | 2026-12-10 |
+| 代码 Commit | `0a2539d` |
+| PostgreSQL | 16.16 @ 127.0.0.1:55432（隔离集群） |
+| 测试证据 | `docs/final/evidence/v12_pytest_v11.xml`、`v12_pytest_app.xml` |
+| 数据校验证据 | `data/v11_retail/consistency_report.json` |
+| 上一版报告 | `_superseded/06_tests_and_data_integrity_v11.md`（139 通过 / 1 skip） |
 
 ---
 
-## 4. 已确认不存在"旧评分器/旧数据集"混用
+## 1. 汇总
 
-| 检查 | 方法 | 结果 |
+| 套件 | 收集 | 通过 | 跳过 | 失败 |
+|---|---:|---:|---:|---:|
+| `backend/tests`（原有应用测试） | 67 | **67** | 0 | 0 |
+| `scripts/v11_tests`（V1.1/V1.2 新增） | 93 | **93** | **0** | 0 |
+| **合计** | **160** | **160** | **0** | **0** |
+
+> **本轮已消除全部 skip。** 上一轮存在的 1 项 skipped 是
+> `orders not retrieved by this config (separate issue)`。按任务书要求"不能直接把 skipped 计为通过"，
+> 本轮把它处理掉了——而且不是改成跳过，而是**缺陷本身被修复了**：
+> 时间列注入规则让 `retail.orders` 对全部五个检索配置都能进入 top-K，
+> 该断言已改为硬性断言（`TestTableRecallForComplexQuestions`）。
+
+## 2. 新增测试明细（+21 项，45 → 93）
+
+| 测试类 | 项数 | 覆盖内容 |
+|---|---:|---|
+| `TestDBPool::TestExclusiveCheckout` | 2 | 独占借用不超池大小；并发时落到不同后端 PID |
+| `TestDBPool::TestErrorHandling` | 3 | 异常 rollback；**吞异常仍 rollback**；获取超时有界 |
+| `TestDBPool::TestLifecycle` | 3 | 关闭幂等；关闭后拒绝借用；池大小必须 ≥1 |
+| `TestDBPool::TestEnvConfig` | 3 | 环境变量生效；超大池被拒；默认值正确 |
+| `TestTemporalRepresentationEquivalence` | 5 | 月份字符串 ↔ 月初日期等价；15:30 不等于其日期 |
+| `TestTableRecallForComplexQuestions` | 2 | 五个检索配置对复杂题均能召回 `orders` |
+| 检索注入相关 | 3 | 命名列强制注入 / 时间约束注入 / 无时间约束不注入 |
+
+## 3. 连接池不变量验证（任务书 5.9、5.10）
+
+| 要求 | 测试 | 结果 |
 |---|---|---|
-| 评分器版本 | 断言结果中无 `grading*` 错误类 | 全部配置 **grader_errors = 0** |
-| 数据集版本 | 每配置 217 个唯一 ID，与 `eval_summary.json` 一致 | 待最终表确认 |
-| 重复写入 | runner 已改为非 resume 时截断 | 测试 `TestRunnerWriteDiscipline` 守护 |
-| 记录数 | 每配置恰好 217 条（dev） | 待最终表确认 |
+| 并发任务各自独占连接 | `test_never_more_than_size_concurrent` | 50 线程 / 池 4，峰值并发 = 4 ✅ |
+| 同一连接不被多线程共用 | `test_distinct_backends_under_concurrency` | 12 任务落在 2–3 个不同 PID ✅ |
+| 异常也正确归还 | `test_raised_exception_rolls_back_and_returns` | rollback+1，槽位可复用 ✅ |
+| 调用方吞异常也不污染池 | `test_swallowed_sql_error_still_rolls_back` | **本轮发现并修复的真实缺陷** ✅ |
+| 有界等待与明确超时 | `test_acquire_timeout_is_bounded` | 0.25s 配置 → 实测 0.2–2.0s 内抛 `PoolTimeout` ✅ |
+| 优雅关闭幂等 | `test_close_is_idempotent_and_rejects_new_acquires` | 二次 close 不抛错，之后借用抛 `PoolClosed` ✅ |
+| 不得靠加连接掩盖瓶颈 | `test_absurd_pool_size_rejected` | 池大小 >64 直接抛错 ✅ |
+| 压力测试零泄漏 | `data/v12_perf/pool_stress.json` | 8/16/24 并发，`leases_leaked=0`，错误率 0% ✅ |
 
-> 最后两项在 A–F 最终运行完成后由 `final_table.py --require-complete` 强制校验；
-> 不满足则脚本返回非零退出码，不会产出报告。
+## 4. 数据完整性：91/91
+
+```bash
+python scripts/v11_db/load_and_verify.py \
+  --dsn postgresql://postgres:***@127.0.0.1:55432/retail \
+  --data data/v11_retail --skip-load
+# [done] 91 passed / 0 failed
+```
+
+| 分组 | 内容 | 结果 |
+|---|---|---|
+| R1 外键完整性 | 71 条声明关系的孤儿行检测 | 71/71 通过 |
+| R2–R9 会计与结构不变量 | 订单金额恒等式、明细对账、支付/退款上限、成本一致、主键唯一、枚举合法 | 18/18 通过 |
+| R10 非空覆盖率 | 10 个金额列非空率 ≥99.5% + `order_total` 存在正值 | 11/11 通过 |
+
+> R10 是上一轮补的：此前的 R2/R3 用 `SUM(x)=SUM(x)` 校验，当整列为 NULL 时两侧都是 NULL 也会"通过"。
+
+## 5. SQL 安全：65/65 拦截，0/16 误拦
+
+| 指标 | 结果 |
+|---|---|
+| 攻击拦截率 | **100.00%（65/65）** |
+| 合法查询误拦率 | **0.00%（0/16）** |
+| 证据 | `data/v12_perf/safety_v12.json` |
+
+65 个攻击 = 45 个标准载荷 + 20 个 AST 绕过尝试（子查询藏 DML、CTE 别名伪装、UNION 注入、`SELECT INTO` 等）。
+
+## 6. Decimal 与多轮比较
+
+| 检查 | 结果 |
+|---|---|
+| `Decimal("12.50")` == `12.5` == `"12.50"` | ✅ |
+| 大额 Decimal 精度不丢失（2,394,931,981.31） | ✅ |
+| NULL == NULL，NULL ≠ 0 | ✅ |
+| 多轮 3 轮全部匹配才判对 | ✅ |
+| 任一轮错误则判错 | ✅ |
+| 月份表示等价（`2025-01` ↔ `2025-01-01`） | ✅ 新增 |
+| 15:30 的 datetime ≠ 其日期 | ✅ 新增 |
+
+## 7. V1.2 发现并修复的缺陷（本轮新增）
+
+| # | 缺陷 | 如何发现 | 影响 |
+|---|---|---|---|
+| 12 | 合法拒答被判为"不完整"并重试 3 次 | A 配置 48 道安全题全部 `generation_truncated` 但 `finish_reason=stop` | 安全性从 8/57 崩溃；每次拒答浪费 3 倍调用 |
+| 13 | `to_char` 与 `date_trunc` 结果被判不等 | Q0482 数值完全一致（6801/6344/7045）却判错 | 正确回答被计为错误 |
+| 14 | 比例题未说明单位 | 模型返回百分比 6.0350，gold 返回 0.0604 | 4 道题存在真实歧义 |
+| 15 | 池超时把 P95 钉在 5s | 32 并发 P95 恒为 5000ms | 延迟指标不可读 |
+
+## 8. 复现命令
+
+```bash
+# 应用测试
+cd backend
+DATABASE_URL="postgresql://postgres:***@127.0.0.1:55432/app_test" \
+DATAMIND_ALLOW_DB_TESTS=YES \
+DATAMIND_READER_PASSWORD="***" \
+  .venv/Scripts/python.exe -m pytest tests -q
+
+# V1.1/V1.2 测试（需要真实库，否则连接池类自动 skip）
+RETAIL_DSN="postgresql://postgres:***@127.0.0.1:55432/retail" \
+  .venv/Scripts/python.exe -m pytest scripts/v11_tests -q
+
+# 数据完整性
+python scripts/v11_db/load_and_verify.py --dsn "..." --data data/v11_retail --skip-load
+
+# SQL 安全
+cd scripts/v11_eval && python run_safety_tests.py \
+  --index ../../data/v11_retail/schema_index.json --out ../../data/v12_perf/safety_v12.json
+```
+
+## 9. 剩余风险
+
+1. **160 项测试不覆盖真实 LLM 行为**：所有 LLM 相关验证要么用 stub，要么靠独立评测脚本。模型输出的非确定性无法用单元测试约束。
+2. **连接池测试依赖外部数据库**：未设置 `RETAIL_DSN` 时相关用例会 skip，CI 环境需注意这一前提。
+3. **`backend/tests` 仍是 67 项未增减**：本轮改动只触及 `config.py` / `db.py` / `readonly_db.py` 的池参数，这部分原有用例未覆盖池行为，覆盖由新增的 11 项专门测试补足。

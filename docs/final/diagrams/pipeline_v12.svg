@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="100%" font-family="ui-sans-serif,system-ui,sans-serif">
+<rect width="900" height="320" fill="var(--c-bg,#ffffff)"/>
+<text x="20" y="30" font-size="15" font-weight="700" fill="var(--c-fg,#0f172a)">V1.2 generation pipeline — where a truncated SQL is stopped</text>
+
+<!-- stage boxes -->
+<g font-size="11">
+  <rect x="20" y="60" width="150" height="64" rx="8" fill="var(--c-card,#f1f5f9)" stroke="var(--c-accent,#2563eb)"/>
+  <text x="32" y="82" font-weight="600" fill="var(--c-fg,#0f172a)">1. 检索</text>
+  <text x="32" y="99" fill="var(--c-muted,#475569)">BM25+向量+RRF</text>
+  <text x="32" y="114" fill="var(--c-muted,#475569)">+时间列强制注入</text>
+
+  <rect x="196" y="60" width="140" height="64" rx="8" fill="var(--c-card,#f1f5f9)" stroke="var(--c-accent,#2563eb)"/>
+  <text x="208" y="82" font-weight="600" fill="var(--c-fg,#0f172a)">2. 分级预算</text>
+  <text x="208" y="99" fill="var(--c-muted,#475569)">400 / 700 / 1200</text>
+  <text x="208" y="114" fill="var(--c-muted,#475569)">按类别选档</text>
+
+  <rect x="362" y="60" width="150" height="64" rx="8" fill="var(--c-card,#f1f5f9)" stroke="var(--c-accent,#2563eb)"/>
+  <text x="374" y="82" font-weight="600" fill="var(--c-fg,#0f172a)">3. 模型生成</text>
+  <text x="374" y="99" fill="var(--c-muted,#475569)">记录 finish_reason</text>
+  <text x="374" y="114" fill="var(--c-muted,#475569)">stop / length</text>
+
+  <rect x="538" y="60" width="160" height="64" rx="8" fill="var(--c-warn-bg,#fef3c7)" stroke="var(--c-warn,#d97706)" stroke-width="2"/>
+  <text x="550" y="82" font-weight="700" fill="var(--c-fg,#0f172a)">4. 完整性门禁</text>
+  <text x="550" y="99" fill="var(--c-muted,#475569)">括号/字符串/重复谓词</text>
+  <text x="550" y="114" fill="var(--c-muted,#475569)">别名计数</text>
+
+  <rect x="724" y="60" width="156" height="64" rx="8" fill="var(--c-card,#f1f5f9)" stroke="var(--c-accent,#2563eb)"/>
+  <text x="736" y="82" font-weight="600" fill="var(--c-fg,#0f172a)">5. 安全 Guard</text>
+  <text x="736" y="99" fill="var(--c-muted,#475569)">SQLGlot AST</text>
+  <text x="736" y="114" fill="var(--c-muted,#475569)">权限/危险函数</text>
+</g>
+
+<!-- arrows -->
+<g stroke="var(--c-line,#94a3b8)" stroke-width="1.8" fill="none" marker-end="url(#a)">
+  <path d="M170 92 H192"/><path d="M336 92 H358"/><path d="M512 92 H534"/><path d="M698 92 H720"/>
+</g>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--c-line,#94a3b8)"/></marker></defs>
+
+<!-- retry loop -->
+<path d="M618 124 C618 170, 430 170, 430 128" stroke="var(--c-warn,#d97706)" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#aw)"/>
+<defs><marker id="aw" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--c-warn,#d97706)"/></marker></defs>
+<text x="440" y="188" font-size="11" fill="var(--c-warn,#d97706)" font-weight="600">不完整 → 有限重试（≤3 次 / ≤6000 tok / ≤$0.02）</text>
+
+<!-- terminal -->
+<rect x="538" y="228" width="200" height="58" rx="8" fill="var(--c-danger-bg,#fee2e2)" stroke="var(--c-danger,#dc2626)"/>
+<text x="550" y="250" font-size="11" font-weight="700" fill="var(--c-fg,#0f172a)">重试耗尽 → 不执行、不评分</text>
+<text x="550" y="268" font-size="11" fill="var(--c-muted,#475569)">status = generation_truncated</text>
+<path d="M618 196 V224" stroke="var(--c-danger,#dc2626)" stroke-width="2" fill="none" marker-end="url(#ad)"/>
+<defs><marker id="ad" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--c-danger,#dc2626)"/></marker></defs>
+
+<text x="20" y="250" font-size="11" fill="var(--c-muted,#475569)">关键改变：修复前不读 finish_reason、不检查输出是否完整，</text>
+<text x="20" y="268" font-size="11" fill="var(--c-muted,#475569)">截断的 SQL 会被当作有效结果执行并评分。</text>
+<text x="20" y="292" font-size="11" fill="var(--c-fg,#0f172a)" font-weight="600">实测：26 道历史截断题 → 0 截断，A 26/26，C 22/26</text>
+</svg>

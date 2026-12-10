@@ -1,0 +1,71 @@
+[
+  {
+    "conc": 8,
+    "size": 8,
+    "qps": 19.68,
+    "p50_ms": 414.4,
+    "p95_ms": 506.6,
+    "p99_ms": 547.5,
+    "error_rate": 0.0,
+    "error_kinds": [],
+    "pool": {
+      "size": 8,
+      "acquire_timeout_s": 10.0,
+      "idle": 8,
+      "acquisitions": 80,
+      "waits": 0,
+      "timeouts": 0,
+      "wait_ms_mean": 0.005,
+      "wait_ms_max": 0.01,
+      "rollbacks": 0,
+      "leases_returned": 80,
+      "leases_leaked": 0
+    }
+  },
+  {
+    "conc": 16,
+    "size": 16,
+    "qps": 27.3,
+    "p50_ms": 499.6,
+    "p95_ms": 930.1,
+    "p99_ms": 1279.4,
+    "error_rate": 0.0,
+    "error_kinds": [],
+    "pool": {
+      "size": 16,
+      "acquire_timeout_s": 10.0,
+      "idle": 16,
+      "acquisitions": 160,
+      "waits": 1,
+      "timeouts": 0,
+      "wait_ms_mean": 0.005,
+      "wait_ms_max": 0.125,
+      "rollbacks": 0,
+      "leases_returned": 160,
+      "leases_leaked": 0
+    }
+  },
+  {
+    "conc": 24,
+    "size": 24,
+    "qps": 32.68,
+    "p50_ms": 599.9,
+    "p95_ms": 1673.3,
+    "p99_ms": 3222.5,
+    "error_rate": 0.0,
+    "error_kinds": [],
+    "pool": {
+      "size": 24,
+      "acquire_timeout_s": 10.0,
+      "idle": 24,
+      "acquisitions": 240,
+      "waits": 0,
+      "timeouts": 0,
+      "wait_ms_mean": 0.005,
+      "wait_ms_max": 0.011,
+      "rollbacks": 0,
+      "leases_returned": 240,
+      "leases_leaked": 0
+    }
+  }
+]

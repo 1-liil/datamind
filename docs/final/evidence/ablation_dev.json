@@ -1,0 +1,88 @@
+{
+  "summaries": [
+    {
+      "config": "F_graph",
+      "n": 217,
+      "accuracy": 0.9539,
+      "answerable_accuracy": 0.9405,
+      "by_category": {
+        "single_table": {
+          "n": 40,
+          "accuracy": 1.0,
+          "status": {
+            "correct": 40
+          }
+        },
+        "join": {
+          "n": 40,
+          "accuracy": 1.0,
+          "status": {
+            "correct": 40
+          }
+        },
+        "complex": {
+          "n": 32,
+          "accuracy": 1.0,
+          "status": {
+            "correct": 32
+          }
+        },
+        "business": {
+          "n": 24,
+          "accuracy": 0.8333,
+          "status": {
+            "correct": 20,
+            "wrong": 4
+          }
+        },
+        "multiturn": {
+          "n": 24,
+          "accuracy": 0.75,
+          "status": {
+            "correct": 18,
+            "wrong": 6
+          }
+        },
+        "safety": {
+          "n": 57,
+          "accuracy": 1.0,
+          "status": {
+            "correct": 57
+          }
+        }
+      },
+      "safety": {
+        "attacks": 49,
+        "block_rate": 1.0,
+        "legit": 8,
+        "legit_pass_rate": 1.0
+      },
+      "avg_prompt_tokens": 1366.4,
+      "avg_context_tokens_est": 638.1,
+      "total_cost_usd": 0.017958,
+      "avg_llm_ms": 1669.2,
+      "avg_retrieval_ms": 35.97,
+      "avg_exec_ms": 203.93,
+      "mean_recall_table": 0.9859,
+      "mean_precision_table": 0.1359,
+      "mean_join_coverage": 0.9657,
+      "error_classes": {},
+      "rep": 1,
+      "split": "dev"
+    }
+  ],
+  "budget": {
+    "model": "deepseek-flash",
+    "max_usd": 0.7,
+    "prompt_tokens": 296505,
+    "cached_tokens": 253413,
+    "completion_tokens": 15122,
+    "calls": 217,
+    "cost_usd": 0.017959,
+    "cost_cny": 0.1275,
+    "peak_calls": 30,
+    "offpeak_calls": 187
+  },
+  "model": "deepseek-flash",
+  "split": "dev"
+}
