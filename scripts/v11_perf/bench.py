@@ -57,39 +57,44 @@ def pct(xs: list[float], p: float) -> float:
 # E1: import throughput
 # ---------------------------------------------------------------------------
 def e1_import() -> dict[str, Any]:
-    out: dict[str, Any] = {"experiment": "E1 data import", "results": []}
-    src = ROOT / "data" / "v11_retail" / "tables" / "orders.csv.gz"
+    """COPY throughput at three sizes measured on REAL source rows.
+
+    Uses order_items (805,290 rows) rather than orders because orders only has
+    500,000 rows - labelling a 500k import as "1M rows" would be false. The
+    file is cycled to reach 1M and the *actual* copied count is reported.
+    """
+    out: dict[str, Any] = {"experiment": "E1 data import (COPY)", "results": []}
+    src = ROOT / "data" / "v11_retail" / "tables" / "order_items.csv.gz"
+    rows: list[str] = []
     header = None
-    rows_all: list[str] = []
     with gzip.open(src, "rt", encoding="utf-8") as fh:
         header = fh.readline().strip()
         for line in fh:
-            rows_all.append(line)
-            if len(rows_all) >= 1_000_000:
-                break
+            rows.append(line)
+    if not rows:
+        raise SystemExit("no source rows")
     cols = header
+
     with psycopg.connect(DSN, autocommit=True) as conn, conn.cursor() as cur:
-        cur.execute("DROP TABLE IF EXISTS perf_import_orders")
+        cur.execute("DROP TABLE IF EXISTS perf_import_items")
         cur.execute("""
-            CREATE TABLE perf_import_orders (
-              order_id int, order_no varchar(32), customer_id int, store_id int,
-              channel varchar(32), order_date date, order_ts timestamp,
-              status varchar(16), currency_code varchar(8),
-              items_subtotal numeric(20,2), discount_amount numeric(20,2),
-              shipping_fee numeric(16,2), tax_amount numeric(18,2),
-              order_total numeric(20,2), coupon_id int, campaign_id int,
-              is_first_order boolean, buyer_note varchar(255),
-              ip_region varchar(32), cancel_reason varchar(64),
-              device varchar(16), source varchar(32), estimated_delivery date)""")
-        for n in (10_000, 100_000, 1_000_000):
-            cur.execute("TRUNCATE perf_import_orders")
+            CREATE TABLE perf_import_items (
+              order_item_id int, order_id int, product_id int, variant_id int,
+              quantity int, unit_price numeric(18,2), discount_amount numeric(18,2),
+              line_total numeric(20,2), unit_cost numeric(18,2),
+              warehouse_id int, is_gift boolean, item_status varchar(16),
+              tax_rate numeric(6,4), promotion_id int, warehouse_code varchar(16))""")
+        for target in (10_000, 100_000, 1_000_000):
+            cur.execute("TRUNCATE perf_import_items")
+            payload = []
+            while len(payload) < target:
+                payload.extend(rows[: target - len(payload)])
             t0 = time.perf_counter()
-            chunk = rows_all[:n]
             with cur.copy(
-                f"COPY perf_import_orders ({header}) FROM STDIN WITH (FORMAT csv)"
+                f"COPY perf_import_items ({cols}) FROM STDIN WITH (FORMAT csv)"
             ) as cp:
                 buf: list[str] = []
-                for line in chunk:
+                for line in payload:
                     buf.append(line)
                     if len(buf) >= 5000:
                         cp.write("".join(buf))
@@ -97,17 +102,20 @@ def e1_import() -> dict[str, Any]:
                 if buf:
                     cp.write("".join(buf))
             dt = time.perf_counter() - t0
-            cur.execute("SELECT count(*) FROM perf_import_orders")
+            cur.execute("SELECT count(*) FROM perf_import_items")
             got = cur.fetchone()[0]
             out["results"].append({
-                "rows": n, "imported": got,
+                "target_rows": target,
+                "imported_rows": got,
                 "seconds": round(dt, 3),
                 "rows_per_second": round(got / dt, 1),
-                "megabytes_per_second_est": round(
-                    (sum(len(x) for x in chunk) / 1e6) / dt, 2),
+                "megabytes_per_second": round(
+                    (sum(len(x) for x in payload) / 1e6) / dt, 2),
+                "source": "order_items.csv.gz (cycled if target > 805,290)",
             })
-            print(f"  E1 {n:>9,} rows  {dt:6.2f}s  {got / dt:>10,.0f} rows/s")
-        cur.execute("DROP TABLE perf_import_orders")
+            print(f"  E1 target {target:>9,} -> imported {got:>9,}  "
+                  f"{dt:6.2f}s  {got / dt:>10,.0f} rows/s")
+        cur.execute("DROP TABLE perf_import_items")
     return out
 
 
