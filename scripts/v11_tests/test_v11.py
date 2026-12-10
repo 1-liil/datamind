@@ -29,7 +29,7 @@ from retrieval import BM25Okapi, HashingEmbedder  # noqa: E402
 
 ALLOW = {
     "orders": {"order_id", "customer_id", "order_total", "status", "order_date"},
-    "customers": {"customer_id", "customer_name", "hashed_password"},
+    "customers": {"customer_id", "customer_name", "hashed_password", "phone"},
     "order_items": {"order_id", "line_total", "product_id"},
 }
 
@@ -48,11 +48,20 @@ class TestMultiGuard:
         assert d.ok and set(d.tables) == {"orders", "customers"}
 
     def test_pii_column_in_output_is_blocked(self):
+        # credentials / direct identifiers are blocked ...
         with pytest.raises(UnsafeMultiTableSQL) as exc:
             validate_multi_table_sql(
-                "SELECT c.customer_name FROM retail.orders o "
+                "SELECT c.phone FROM retail.orders o "
                 "JOIN retail.customers c ON c.customer_id = o.customer_id", ALLOW)
         assert exc.value.code == "sensitive_column"
+
+    def test_display_name_is_not_blocked(self):
+        # ... but a normal display column must remain usable, otherwise ordinary
+        # "top customers by spend" analytics would be impossible.
+        d = validate_multi_table_sql(
+            "SELECT c.customer_name, SUM(o.order_total) t FROM retail.orders o "
+            "JOIN retail.customers c ON c.customer_id = o.customer_id GROUP BY 1", ALLOW)
+        assert d.ok
 
     def test_allows_cte_and_window(self):
         sql = ("WITH x AS (SELECT customer_id, SUM(order_total) s FROM retail.orders "

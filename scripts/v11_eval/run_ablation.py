@@ -338,7 +338,15 @@ def run_config(
                     else:
                         try:
                             rows, ms = execute_readonly(conn, check_sql)
-                            r.exec_ms = ms
+                        except Exception as exc:
+                            r.error_class = classify_db_error(exc)
+                            r.status = "error"
+                            r.reason = r.error_class
+                            results.append(r)
+                            _append(out_path, r)
+                            continue
+                        r.exec_ms = ms
+                        try:
                             ordered = canon_for_execution_order(item["gold_sql"] or "")
                             all_turns = item.get("gold_result_all_turns")
                             if all_turns:
@@ -361,10 +369,10 @@ def run_config(
                                                       CompareConfig(ordered=ordered))
                                 r.status = "correct" if cmp.equal else "wrong"
                                 r.reason = cmp.reason
-                        except Exception as exc:      # DB error
-                            r.error_class = classify_db_error(exc)
+                        except Exception as exc:      # grading bug, NOT a DB error
+                            r.error_class = "grading_error:" + type(exc).__name__
                             r.status = "error"
-                            r.reason = r.error_class
+                            r.reason = f"grading:{type(exc).__name__}:{str(exc)[:120]}"
             except BudgetExceeded as exc:
                 r.status = "error"; r.reason = f"budget_exceeded:{exc}"
                 results.append(r); _append(out_path, r)
@@ -415,10 +423,19 @@ def _turn_present(want: list[dict], got: list[dict], ordered: bool) -> bool:
 def _numset(vals) -> set[str]:
     out = set()
     for v in vals:
-        try:
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
             out.add(f"{float(v):.6f}")
-        except (TypeError, ValueError):
-            out.add(str(v).strip().lower())
+            continue
+        try:
+            from decimal import Decimal
+            if isinstance(v, Decimal):
+                out.add(f"{float(v):.6f}")
+                continue
+        except Exception:
+            pass
+        out.add(str(v).strip().lower())
     return out
 
 

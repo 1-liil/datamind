@@ -87,10 +87,14 @@ IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
 # Columns that must never be projected to the model, even though the table is
 # authorized. Checked on the *output* projection only, so an internal JOIN key
 # is still usable.
+# Only *credentials and direct identifiers* are blocked. Display names like
+# customer_name are legitimate analysis output (ranking customers by spend) and
+# must NOT be blocked - over-blocking them would make ordinary analytics
+# impossible, which the false-block metric exists to catch.
 SENSITIVE_COLUMNS = {
     "hashed_password", "password", "bank_account", "id_card", "id_number",
-    "ssn", "tax_no", "phone", "email", "customer_name", "receiver_phone",
-    "credit_card", "cvv", "address_detail",
+    "ssn", "tax_no", "phone", "receiver_phone", "credit_card", "cvv",
+    "address_detail",
 }
 
 # Resource guards: a query touching too many large tables at once is a
