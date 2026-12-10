@@ -52,13 +52,13 @@ python scripts/v11_db/load_and_verify.py \
 
 ---
 
-## 2. 自动化测试：139 项（138 通过 / 1 skip）
+## 2. 自动化测试：140 项（139 通过 / 1 skip）
 
 | 套件 | 数量 | 结果 | 说明 |
 |---|---:|---|---|
 | 原有应用测试 `backend/tests` | 67 | **67 passed** | 单表内核未改动，行为不变 |
-| 新增 V1.1 测试 `scripts/v11_tests` | 72 | **71 passed, 1 skipped** | 见下表 |
-| **合计** | **139** | **138 passed** | 1 skip 是 C 配置未召回 orders 表（已知问题，非失败） |
+| 新增 V1.1 测试 `scripts/v11_tests` | 73 | **72 passed, 1 skipped** | 见下表 |
+| **合计** | **140** | **139 passed** | 1 skip 是 C 配置未召回 orders 表（已知问题，非失败） |
 
 ### 2.1 新增测试构成
 
@@ -76,7 +76,7 @@ python scripts/v11_db/load_and_verify.py \
 | `TestEvalSet` | 5 | 500 题、分类分布、家族不跨 split、可回答题 gold 已执行、安全题无 gold |
 | `TestBudget` | 4 | 硬上限、超限抛错、峰谷价 2 倍、缓存命中更便宜 |
 
-新增测试从 45 → 72 项，其中 **21 项专门针对本轮修复的缺陷**。
+新增测试从 45 → 73 项，其中 **21 项专门针对本轮修复的缺陷**。
 
 ### 2.2 关键测试的实际断言
 

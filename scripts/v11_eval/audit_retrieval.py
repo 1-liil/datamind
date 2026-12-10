@@ -220,7 +220,7 @@ def main() -> int:
                 bits.append(f"缺JOIN{f['missing_joins']}")
             if f["leaked"]:
                 bits.append(f"误命中{f['leaked']}")
-            if f["dump"] == "full":
+            if f.get("dump") == "full":
                 bits.append("(全量dump，必然包含所有列，非检索能力)")
             print(f"    × {f['scenario']}: " + "; ".join(bits))
     print(f"\n[done] -> {out}")

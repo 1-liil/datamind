@@ -1,0 +1,16 @@
+{
+  "calls": 1302,
+  "prompt_tokens": 2740538,
+  "completion_tokens": 113255,
+  "cost_by_config": {
+    "A_full_schema": 0.037426,
+    "B_bm25": 0.043165,
+    "C_vector": 0.058978,
+    "D_rrf": 0.046504,
+    "E_rerank": 0.035707,
+    "F_graph": 0.036347
+  },
+  "total_cost_usd": 0.258127,
+  "total_cost_cny": 1.8327,
+  "usd_cny": 7.1
+}
