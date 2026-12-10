@@ -88,6 +88,26 @@ class TestMultiGuard:
             validate_multi_table_sql(sql, ALLOW)
         assert exc.value.code == code
 
+    def test_single_row_cte_cross_reference_allowed(self):
+        # `FROM annual, latest, prev` over single-row CTEs is legitimate scalar
+        # combination, not a cartesian attack; it was a false positive.
+        sql = ("WITH a AS (SELECT COUNT(*) AS x FROM retail.orders), "
+               "b AS (SELECT COUNT(*) AS y FROM retail.customers), "
+               "c AS (SELECT COUNT(*) AS z FROM retail.order_items) "
+               "SELECT a.x, b.y, c.z FROM a, b, c")
+        assert validate_multi_table_sql(sql, ALLOW).ok
+
+    def test_cartesian_of_large_tables_blocked(self):
+        import multi_sql_guard as g
+        g.ROW_ESTIMATES["orders"] = 500_000
+        try:
+            with pytest.raises(UnsafeMultiTableSQL) as exc:
+                validate_multi_table_sql(
+                    "SELECT count(*) FROM retail.orders a, retail.orders b", ALLOW)
+            assert exc.value.code == "cartesian_join_detected"
+        finally:
+            g.ROW_ESTIMATES.pop("orders", None)
+
     def test_row_cap_injected(self):
         d = validate_multi_table_sql("SELECT order_id FROM retail.orders", ALLOW)
         assert "LIMIT 1000" in d.rewritten_sql.upper()

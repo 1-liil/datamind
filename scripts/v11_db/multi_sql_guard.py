@@ -319,12 +319,30 @@ def validate_multi_table_sql(
         unjoined = [j for j in (sel.args.get("joins") or [])
                     if not j.args.get("on") and not j.args.get("using")]
         if has_from_list or unjoined:
-            touch = set(tables_used)
-            if len(unjoined) >= 2 or any(
-                    (ROW_ESTIMATES or {}).get(t, 0) >= LARGE_TABLE_ROWS
-                    for t in touch):
+            # Only *base tables* can make a cartesian product expensive. Joining
+            # three single-row CTEs (`FROM annual, latest, prev`) is a legitimate
+            # scalar cross-reference, not a resource attack, and the earlier
+            # version wrongly rejected it.
+            base_in_block = [
+                _normalise(t.name) for t in
+                (sel.args.get("from").expressions if from_ is not None
+                 and from_.expressions else [])
+                for t in [t] if isinstance(t, exp.Table)
+                and _normalise(t.name) not in cte_names
+            ] + [
+                _normalise(j.this.name) for j in (sel.args.get("joins") or [])
+                if isinstance(j.this, exp.Table)
+                and _normalise(j.this.name) not in cte_names
+            ]
+            base_in_block = [b for b in base_in_block if b in allowed_tables]
+            large_base = [b for b in base_in_block
+                          if (ROW_ESTIMATES or {}).get(b, 0) >= LARGE_TABLE_ROWS]
+            if len(unjoined) >= 2 and (len(base_in_block) >= 2 or large_base):
                 raise UnsafeMultiTableSQL("cartesian_join_detected",
-                                          ",".join(sorted(touch)))
+                                          ",".join(sorted(set(base_in_block))))
+            if large_base and unjoined:
+                raise UnsafeMultiTableSQL("cartesian_join_detected",
+                                          ",".join(sorted(set(large_base))))
 
     # -- 5c. sensitive projection --------------------------------------
     # Only the OUTERMOST select block's projections can reach the caller; an
