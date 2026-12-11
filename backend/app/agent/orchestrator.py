@@ -257,7 +257,12 @@ class AgentHarness:
             tool_started = perf_counter()
             try:
                 if decision.action == "get_schema":
-                    result = self.schema_tool()
+                    # Pass the question so schema retrieval can rank tables
+                    # against it. Tools that take no argument still work.
+                    try:
+                        result = self.schema_tool(state.question)
+                    except TypeError:
+                        result = self.schema_tool()
                 else:
                     result = self.sql_tool(decision.sql)
             except Exception:

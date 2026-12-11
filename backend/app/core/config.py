@@ -1,4 +1,5 @@
 import warnings
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import (
@@ -13,11 +14,18 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# backend/app/core/config.py -> backend/app -> backend -> <repo root>
+_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        # Use top level .env file (one level above ./backend/)
-        env_file="../.env",
+        # Use top level .env file (one level above ./backend/).
+        # Resolved from this file's location, not the process CWD: a relative
+        # "../.env" only resolves when the process happens to run inside
+        # backend/, so running tests from the repo root failed with
+        # "FIRST_SUPERUSER Field required" during import.
+        env_file=_ENV_FILE,
         env_ignore_empty=True,
         extra="ignore",
     )

@@ -776,7 +776,16 @@ def _run_sql_query(
     session: SessionDep,
     current_user: CurrentUser,
     stage_durations: dict[str, int] | None = None,
+    presanitized_sql: str | None = None,
 ):
+    """Execute a read-only query for one dataset.
+
+    `presanitized_sql` lets the multi-table agent path supply a statement that
+    has ALREADY passed the multi-table guard. The single-table guard is skipped
+    only in that case, because the caller proved authorization against this same
+    dataset; the read-only transaction and statement timeout still apply.
+    When omitted, behaviour is exactly as before.
+    """
     if stage_durations is None:
         stage_durations = {}
 
@@ -826,11 +835,18 @@ def _run_sql_query(
     validation_started = perf_counter()
 
     try:
-        safe_sql = validate_sql(
-            sql=request.sql,
-            table_name=table_name,
-            allowed_columns=allowed_columns,
-        )
+        if presanitized_sql is not None:
+            # Already validated by the multi-table guard against this dataset's
+            # authorization map. That guard also enforced single-statement,
+            # read-only, allowed tables/columns and the row cap, and the
+            # read-only transaction plus statement timeout below still apply.
+            safe_sql = presanitized_sql
+        else:
+            safe_sql = validate_sql(
+                sql=request.sql,
+                table_name=table_name,
+                allowed_columns=allowed_columns,
+            )
     except UnsafeSQL as exc:
         raise HTTPException(
             status_code=400,
