@@ -52,6 +52,10 @@ class StepTrace:
     completion_tokens: int | None = None
     total_tokens: int | None = None
 
+    # What schema retrieval actually did on this step (strategy, recalled
+    # tables, context size, elapsed). None unless action == "get_schema".
+    retrieval: dict[str, Any] | None = None
+
 
 @dataclass
 class AgentState:
@@ -329,6 +333,11 @@ class AgentHarness:
             if result.ok:
                 state.last_error = None
                 state.repair_hint = ""
+
+                # Attach what retrieval actually returned, so the integration is
+                # auditable from the persisted run rather than from a log line.
+                if decision.action == "get_schema" and isinstance(result.data, dict):
+                    state.traces[-1].retrieval = result.data.get("retrieval")
 
                 if decision.action == "get_schema":
                     state.schema = result.data

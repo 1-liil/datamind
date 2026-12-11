@@ -29,7 +29,11 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, Iterable
 
 # amounts may be written with thousands separators, signs, or a 万/亿 suffix
-_AMOUNT = re.compile(r"(?<![\d.])(-?\d[\d,]*(?:\.\d+)?)(?![0-9%])")
+_AMOUNT = re.compile(
+    r"(?<![\d.A-Za-z_])"          # not glued to a word/identifier
+    r"(-?\d[\d,]*(?:\.\d+)?)"
+    r"(?![0-9%A-Za-z_])"           # not followed by more identifier text
+)
 _PERCENT = re.compile(r"(-?\d+(?:\.\d+)?)\s*%")
 _UNIT = re.compile(r"^\s*(万元|亿元|元)?")
 

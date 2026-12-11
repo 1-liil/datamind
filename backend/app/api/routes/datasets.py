@@ -1885,9 +1885,17 @@ def ask_dataset_with_agent(
                 ),
                 "total_tokens": trace.total_tokens,
                 "error_code": trace.error_code,
+                "retrieval": trace.retrieval,
             }
             for trace in result.state.traces
         ]
+
+        # Evidence + repair diagnostics from the final state. Kept separate
+        # from per-step traces because they describe the whole run.
+        run_diagnostics = {
+            "evidence": (result.state.repair_trace or {}).get("evidence"),
+            "verification": (result.state.repair_trace or {}).get("verification"),
+        }
 
         # =================================
         # 6. 汇总模型调用指标
@@ -1969,6 +1977,17 @@ def ask_dataset_with_agent(
         if result.error
         else None
     )
+
+    # A rejected report used to leave no trace: the answer was dropped and the
+    # error was a bare code, so "unverified_numbers" could not be investigated
+    # after the run. Keep the reason the gate gave, on the error message.
+    if result.error and result.state.last_error:
+        error_message = (error_message or "") + " | " + result.state.last_error
+    diagnostics = {
+        "evidence": (result.state.repair_trace or {}).get("evidence"),
+        "verification": (result.state.repair_trace or {}).get("verification"),
+        "repair": (result.state.repair_trace or {}),
+    }
 
     try:
         update_agent_run_record(
