@@ -123,16 +123,72 @@ def build(session: Session, force: bool) -> Dataset:
     return dataset
 
 
+RETAIL_CSV = DATA_DIR / "external" / "online_retail_2011_09_10_sample.csv"
+
+
+def build_from(session: Session, csv_path: Path, name: str, force: bool) -> Dataset:
+    """Same import rules as app/api/routes/datasets.py, for any CSV."""
+    df = pd.read_csv(csv_path)
+    for column in df.columns:
+        if not isinstance(column, str) or not re.fullmatch(
+            r"[A-Za-z_][A-Za-z0-9_]{0,62}", column
+        ):
+            raise SystemExit(f"invalid column name: {column!r}")
+    if df.empty:
+        raise SystemExit(f"{csv_path} has no rows")
+    if len(df) > 30000 or len(df.columns) > 50:
+        raise SystemExit(f"{csv_path} exceeds import limits")
+
+    existing = session.exec(select(Dataset).where(Dataset.name == name)).first()
+    if existing is not None:
+        table = f"ds_{existing.id.hex}"
+        try:
+            count = session.exec(text(f'SELECT count(*) FROM analytics."{table}"')).one()[0]
+        except Exception:
+            count = -1
+        if existing.status == "ready" and count == len(df) and not force:
+            print(f"{name}: already ready {existing.id} rows={count}")
+            return existing
+        session.exec(text(f'DROP TABLE IF EXISTS analytics."{table}"'))
+        session.delete(existing)
+        session.commit()
+
+    owner = find_or_create_user(session)
+    session.exec(text("CREATE SCHEMA IF NOT EXISTS analytics"))
+    dataset = Dataset(name=name, description=f"agent eval dataset ({name})",
+                      file_name=csv_path.name, status="pending", owner_id=owner.id)
+    session.add(dataset)
+    session.commit()
+    session.refresh(dataset)
+
+    table = f"ds_{dataset.id.hex}"
+    df.to_sql(name=table, con=session.connection(), schema="analytics",
+              if_exists="fail", index=False, chunksize=500)
+    dataset.status = "ready"
+    session.add(dataset)
+    session.commit()
+    session.refresh(dataset)
+    count = session.exec(text(f'SELECT count(*) FROM analytics."{table}"')).one()[0]
+    print(f"{name}: built {dataset.id} -> analytics.{table} rows={count}")
+    return dataset
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="drop and rebuild")
+    ap.add_argument("--with-retail", action="store_true",
+                    help="also import the online-retail sample (R01 questions)")
     args = ap.parse_args()
 
     ensure_csv()
     with Session(engine) as session:
         dataset = build(session, args.force)
-        print("DATASET_ID=" + str(dataset.id))
-        print("TABLE=analytics.ds_" + dataset.id.hex)
+        print("DATAMIND_SALES_DATASET_ID=" + str(dataset.id))
+        print("  TABLE=analytics.ds_" + dataset.id.hex)
+        if args.with_retail and RETAIL_CSV.exists():
+            retail = build_from(session, RETAIL_CSV, "online_retail_2011_09_10", args.force)
+            print("DATAMIND_RETAIL_DATASET_ID=" + str(retail.id))
+            print("  TABLE=analytics.ds_" + retail.id.hex)
     return 0
 
 
