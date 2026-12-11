@@ -1,0 +1,70 @@
+{
+  "groups": {
+    "exp_a_run1": {
+      "label": "exp_a_run1",
+      "n": 20,
+      "tokens": {
+        "mean": 5356.8,
+        "p50": 4942,
+        "p95": 6477,
+        "max": 16743,
+        "direction_split": "unavailable (trace stores total only)"
+      },
+      "calls": {
+        "mean_llm": 3.2,
+        "mean_tool": 2.2,
+        "mean_sql": 1.4,
+        "mean_repair_rounds": 0.5,
+        "max_repair_rounds": 4
+      },
+      "latency_ms": {
+        "mean": 2424.2,
+        "p50": 2443.4,
+        "p95": 3021.1,
+        "p99": 6835.5,
+        "max": 6835.5
+      },
+      "cost_usd_est": 0.029998,
+      "cost_note": "estimated from total tokens at list price; not a billed amount",
+      "success_breakdown": {
+        "correct": 15,
+        "incorrect_or_failed": 5
+      }
+    },
+    "exp_a_injected": {
+      "label": "exp_a_injected",
+      "n": 10,
+      "tokens": {
+        "mean": 3138.8,
+        "p50": 3283,
+        "p95": 5443,
+        "max": 5443,
+        "direction_split": "unavailable (trace stores total only)"
+      },
+      "calls": {
+        "mean_llm": 2.4,
+        "mean_tool": 2.8,
+        "mean_sql": 2.1,
+        "mean_repair_rounds": 1.1,
+        "max_repair_rounds": 2
+      },
+      "latency_ms": {
+        "mean": 1504.4,
+        "p50": 1299.1,
+        "p95": 3032.7,
+        "p99": 3032.7,
+        "max": 3032.7
+      },
+      "cost_usd_est": 0.008789,
+      "cost_note": "estimated from total tokens at list price; not a billed amount",
+      "success_breakdown": {
+        "correct": 9,
+        "incorrect_or_failed": 1
+      }
+    }
+  },
+  "price_used": {
+    "input": 0.28,
+    "output": 0.42
+  }
+}
