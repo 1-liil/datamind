@@ -45,6 +45,7 @@
 | — | 代码审查与功能矩阵 | `01_code_review_and_feature_matrix.md` | ✅ |
 | — | 复现手册 | `08_reproduction_manual.md` | ✅ |
 | — | 阶段状态、风险与能力边界 | `09_status_risks_boundaries.md` | ✅ |
+| — | **Agent 核心能力专项评测（2026-12-11）** | `agent_eval/PHASE1_AUDIT.md`、`agent_eval/AGENT_EVAL_REPORT.md` | ✅ |
 | — | Frozen 验收方案与冻结快照 | `reports/07b_frozen_acceptance_plan.md`、`frozen/frozen_snapshot.json` | ✅ |
 | — | **Frozen 独立验收报告** | `frozen/FROZEN_REPORT.md` + `frozen/final_ablation_table.md` + 原始 JSONL | ✅ |
 | — | 旧版中间报告（**已废弃，勿混用**） | `reports/_superseded/README.md` | ⚠️ 仅存档 |
@@ -171,6 +172,21 @@ backend/.venv/Scripts/python.exe scripts/v11_db/load_and_verify.py \
 backend/.venv/Scripts/python.exe scripts/v11_eval/final_table.py \
   --results data/v12_results --split dev --require-complete --out docs/final/reports
 ```
+
+---
+
+## 六点四、Agent 核心能力专项评测（线上 Agent，2026-12-11）
+
+> 与上文 A–F 消融**属于不同系统**，指标不可混用。
+
+| 实验 | 结论 |
+|---|---|
+| A SQL 自动纠错 | 自然题 **70.0% → 70.0%**（无提升）；注入错误修复率 **87.5%（7/8）**；**1 例真实回归**（S10） |
+| B 报告证据门控 | **75.0% vs 75.0%（无收益）**——触发条件过窄 |
+| C 检索质量 | MRR 与最终正确率 **r = −0.147**；最优 MRR 配置准确率最低 |
+| D 执行效率 | 5,357 token / 3.2 次 LLM / 1.4 次 SQL，P50 2,443 ms |
+
+规模：38 次 Agent 运行，201,807 token，**≈$0.057**。完整报告 `agent_eval/AGENT_EVAL_REPORT.md`。
 
 ---
 
