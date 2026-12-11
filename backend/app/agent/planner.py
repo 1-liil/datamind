@@ -245,6 +245,10 @@ class DeepSeekPlanner:
                 else None
             ),
 
+            # 定向修复提示：由程序按错误类型生成（候选字段/真实关联键/类型表）。
+            # 为空表示上一次失败不可修复（例如安全拒绝），不得再试。
+            "repair_hint": state.repair_hint or None,
+
             # 最近的执行步骤
             "previous_steps": [
                 {

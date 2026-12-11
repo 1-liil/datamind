@@ -41,6 +41,8 @@ class DatasetAgentTools:
         # for experiments and must be opted into.
         self.retrieval_strategy = retrieval_strategy
         self.last_retrieval: dict | None = None
+        # Request-scoped schema, reused by the repair hints.
+        self._dataset_schema = None
 
     def _load_dataset(self) -> Dataset | None:
         """只允许访问当前用户自己的数据集。"""
@@ -93,6 +95,7 @@ class DatasetAgentTools:
                     safe_message="分析数据表不存在",
                 )
 
+            self._dataset_schema = schema
             result = retrieve(schema, question, strategy=self.retrieval_strategy)
             self.last_retrieval = result.as_trace()
 
@@ -166,7 +169,9 @@ class DatasetAgentTools:
                 )
                 presanitized = decision.rewritten_sql
             except UnsafeMultiTableSQL as exc:
-                return self._guard_rejection(exc.code, exc.detail, guard_schema)
+                rejection = self._guard_rejection(exc.code, exc.detail, guard_schema)
+                rejection.data = {"_schema": guard_schema}
+                return rejection
             except Exception:
                 logger.exception("Agent multi-table validation failed")
                 return ToolResult(

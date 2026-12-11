@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from time import perf_counter
 from typing import Any, Literal
 
+from app.agent import repair
+from app.agent.evidence import EvidenceStore
 from app.agent.report_validator import validate_and_render_sales_report
 from app.agent.country_report import render_if_verified
 
@@ -60,6 +62,11 @@ class AgentState:
     last_sql: str | None = None
     last_error: str | None = None
     traces: list[StepTrace] = field(default_factory=list)
+    # Targeted repair block for the next planner turn (see agent/repair.py).
+    # Empty when the last failure is not repairable, so a security rejection
+    # never comes with "here is how to fix it" guidance.
+    repair_hint: str = ""
+    repair_trace: dict[str, Any] | None = None
 
 
 @dataclass
@@ -93,6 +100,7 @@ class AgentHarness:
         state = AgentState(question=question)
         sql_calls = 0
         last_report_rejection_sql_calls: int | None = None
+        last_evidence_sql_calls: int | None = None
 
         def fail(reason: str) -> AgentRun:
             return AgentRun(
@@ -227,6 +235,35 @@ class AgentHarness:
                     if report_check.applicable and report_check.answer is not None
                     else decision.answer
                 )
+
+                # Structured numeric evidence check. A SQL statement succeeding
+                # is NOT proof that the question was answered: the numbers in
+                # the prose must trace back to a specific query result with the
+                # matching dimension and period. Right value in the wrong month
+                # counts as unsupported.
+                store = EvidenceStore()
+                store.register(state.query_history)
+                check = store.verify(final_answer)
+                state.repair_trace = {
+                    **(state.repair_trace or {}),
+                    "evidence": store.as_trace(),
+                    "verification": check.as_trace(),
+                }
+                if check.numbers_found and check.unsupported:
+                    record("finish", False, error_code="unverified_numbers")
+                    if last_evidence_sql_calls == sql_calls or step >= self.max_steps:
+                        # Do not emit numbers we cannot trace. The answer is
+                        # withheld rather than silently shipped.
+                        return fail("unverified_numbers")
+                    last_evidence_sql_calls = sql_calls
+                    state.last_error = (
+                        "报告中出现无法由 SQL 结果支撑的数值："
+                        + ", ".join(check.unsupported[:6])
+                        + "。请重新查询确认后再给出结论。"
+                    )[:200]
+                    state.repair_hint = ""
+                    continue
+
                 record("finish", True)
                 return AgentRun(
                     status="success",
@@ -291,6 +328,7 @@ class AgentHarness:
 
             if result.ok:
                 state.last_error = None
+                state.repair_hint = ""
 
                 if decision.action == "get_schema":
                     state.schema = result.data
@@ -321,6 +359,22 @@ class AgentHarness:
 
             # 不向模型暴露数据库原始异常、调用栈等内部信息
             state.last_error = result.safe_message[:200] or "工具执行失败"
+
+            # Classify the failure and, if it is repairable, build a targeted
+            # hint (candidate columns, real join keys, type list...). Security
+            # rejections get no hint and fall through to the terminal branch.
+            ctx = repair.build(
+                result.error_code,
+                result.safe_message or "",
+                decision.sql,
+                # The tool attaches the schema object when it can; otherwise the
+                # hint degrades to the class + message, never to a wrong guess.
+                (result.data or {}).get("_schema") if isinstance(result.data, dict) else None,
+            )
+            state.repair_trace = ctx.as_trace()
+            state.repair_hint = ctx.render() if ctx.retryable else ""
+            if not ctx.retryable:
+                return fail(result.error_code or "tool_failed")
 
             if decision.action == "get_schema":
                 return fail(result.error_code or "schema_failed")
