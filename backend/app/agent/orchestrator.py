@@ -90,6 +90,8 @@ class AgentHarness:
         sql_tool: Callable[[str], ToolResult],
         max_steps: int = 10,
         max_sql_calls: int = 6,
+        enable_repair: bool = True,
+        enable_evidence: bool = True,
     ):
         if max_steps < 1 or max_sql_calls < 1:
             raise ValueError("Execution limits must be positive")
@@ -99,6 +101,9 @@ class AgentHarness:
         self.sql_tool = sql_tool
         self.max_steps = max_steps
         self.max_sql_calls = max_sql_calls
+        # Both default on; off is only for ablation runs.
+        self.enable_repair = enable_repair
+        self.enable_evidence = enable_evidence
 
     def run(self, question: str) -> AgentRun:
         state = AgentState(question=question)
@@ -245,6 +250,11 @@ class AgentHarness:
                 # the prose must trace back to a specific query result with the
                 # matching dimension and period. Right value in the wrong month
                 # counts as unsupported.
+                if not self.enable_evidence:
+                    record("finish", True)
+                    return AgentRun(status="success", answer=final_answer,
+                                    error=None, state=state)
+
                 store = EvidenceStore()
                 store.register(state.query_history)
                 check = store.verify(final_answer)
@@ -372,6 +382,12 @@ class AgentHarness:
             # Classify the failure and, if it is repairable, build a targeted
             # hint (candidate columns, real join keys, type list...). Security
             # rejections get no hint and fall through to the terminal branch.
+            if not self.enable_repair:
+                # Repair off: keep the raw error, no classification, no retry
+                # guidance. Fail exactly as the pre-P1 agent did.
+                state.repair_hint = ""
+                return fail(result.error_code or "tool_failed")
+
             ctx = repair.build(
                 result.error_code,
                 result.safe_message or "",

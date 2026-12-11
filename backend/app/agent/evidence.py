@@ -305,6 +305,12 @@ class EvidenceStore:
                     if _close(cand, v):
                         ctx = item.context(label if item.dimension else None)
                         return item.evidence_id, ctx
+                # The group LABEL can itself be a number a report legitimately
+                # quotes - "客户 70 有 13 笔订单". Without this the gate rejected
+                # correct answers that mention an entity id.
+                if item.dimension and _label_number(label) is not None:
+                    if _close(candidates[0], _label_number(label)):
+                        return item.evidence_id, item.context(label)
         for cand in candidates:
             for value, ctx in self._derived():
                 # Derived deltas and rates are stored as magnitudes; a report
@@ -364,3 +370,13 @@ def amounts_in(text: str) -> list[Decimal]:
         except InvalidOperation:
             continue
     return out
+
+def _label_number(label: str) -> Decimal | None:
+    """Return the numeric value of a group label, if the label is a number."""
+    text = str(label).strip()
+    if not text:
+        return None
+    try:
+        return Decimal(text)
+    except InvalidOperation:
+        return None

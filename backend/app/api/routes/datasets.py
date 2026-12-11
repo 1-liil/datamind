@@ -7,6 +7,7 @@ import json
 import logging
 import re
 import uuid
+from typing import Literal
 
 from pathlib import Path
 from time import perf_counter
@@ -1688,6 +1689,11 @@ class AgentAskRequest(BaseModel):
         min_length=1,
         max_length=500,
     )
+    # Ablation switches. Defaults reproduce the production behaviour, so a
+    # caller that sends only a question gets the same result as before.
+    retrieval_strategy: Literal["full", "bm25", "vector", "rrf"] = "full"
+    enable_repair: bool = True
+    enable_evidence: bool = True
 
 
 def update_agent_run_record(
@@ -1850,12 +1856,15 @@ def ask_dataset_with_agent(
             dataset_id=dataset.id,
             session=session,
             current_user=current_user,
+            retrieval_strategy=request.retrieval_strategy,
         )
 
         harness = AgentHarness(
             planner=planner,
             schema_tool=tools.get_schema,
             sql_tool=tools.execute_sql,
+            enable_repair=request.enable_repair,
+            enable_evidence=request.enable_evidence,
             max_steps=10,
             max_sql_calls=6,
         )
