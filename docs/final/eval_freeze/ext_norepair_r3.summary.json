@@ -1,0 +1,48 @@
+{
+  "n": 50,
+  "accuracy": 0.5,
+  "by_capability": {
+    "join3": {
+      "n": 7,
+      "accuracy": 1.0
+    },
+    "window": {
+      "n": 7,
+      "accuracy": 0.0
+    },
+    "having": {
+      "n": 6,
+      "accuracy": 0.5
+    },
+    "multistep": {
+      "n": 11,
+      "accuracy": 0.273
+    },
+    "join2": {
+      "n": 7,
+      "accuracy": 1.0
+    },
+    "subquery": {
+      "n": 6,
+      "accuracy": 0.5
+    },
+    "cte": {
+      "n": 6,
+      "accuracy": 0.333
+    }
+  },
+  "sql_success_rate": 0.96,
+  "status_counts": {
+    "success": 37,
+    "failed": 13
+  },
+  "mean_tokens": 7381.0,
+  "mean_prompt_tokens": 7091.0,
+  "mean_completion_tokens": 290.0,
+  "mean_steps": 3.3,
+  "mean_llm_calls": 3.3,
+  "mean_sql_attempts": 1.02,
+  "p50_ms": 2438.9,
+  "p95_ms": 3826.1,
+  "cost_usd_est": 0.1033
+}

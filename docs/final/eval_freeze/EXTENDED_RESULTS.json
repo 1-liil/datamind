@@ -1,0 +1,396 @@
+{
+  "configs": {
+    "full": {
+      "rounds": [
+        {
+          "round": 1,
+          "n": 50,
+          "accuracy": 0.46,
+          "sql_success_rate": 0.98,
+          "mean_tokens": 8604.0,
+          "p50_ms": 2397.3,
+          "p95_ms": 4626.1,
+          "mean_sql_attempts": 1.32,
+          "mean_llm_calls": 3.7,
+          "cost_usd_est": 0.1205,
+          "by_capability": {
+            "join2": 1.0,
+            "join3": 0.714,
+            "having": 0.5,
+            "cte": 0.333,
+            "subquery": 0.5,
+            "window": 0.0,
+            "multistep": 0.273
+          },
+          "status_counts": {
+            "failed": 15,
+            "success": 35
+          }
+        },
+        {
+          "round": 2,
+          "n": 50,
+          "accuracy": 0.54,
+          "sql_success_rate": 0.98,
+          "mean_tokens": 8460.0,
+          "p50_ms": 2364.2,
+          "p95_ms": 4673.7,
+          "mean_sql_attempts": 1.32,
+          "mean_llm_calls": 3.66,
+          "cost_usd_est": 0.1184,
+          "by_capability": {
+            "join2": 1.0,
+            "join3": 0.857,
+            "having": 0.5,
+            "cte": 0.333,
+            "subquery": 0.667,
+            "window": 0.0,
+            "multistep": 0.455
+          },
+          "status_counts": {
+            "failed": 15,
+            "success": 35
+          }
+        },
+        {
+          "round": 3,
+          "n": 50,
+          "accuracy": 0.52,
+          "sql_success_rate": 0.98,
+          "mean_tokens": 8688.0,
+          "p50_ms": 2351.8,
+          "p95_ms": 5187.5,
+          "mean_sql_attempts": 1.36,
+          "mean_llm_calls": 3.72,
+          "cost_usd_est": 0.1216,
+          "by_capability": {
+            "join2": 1.0,
+            "join3": 0.714,
+            "having": 0.5,
+            "cte": 0.5,
+            "subquery": 0.667,
+            "window": 0.143,
+            "multistep": 0.273
+          },
+          "status_counts": {
+            "failed": 14,
+            "success": 36
+          }
+        }
+      ],
+      "accuracy_mean": 0.5067,
+      "accuracy_range": [
+        0.46,
+        0.54
+      ],
+      "accuracy_spread_pp": 8.0,
+      "mean_tokens": 8584.0,
+      "p50_ms": 2371.1,
+      "p95_ms": 4829.1,
+      "total_cost_usd_est": 0.3605
+    },
+    "bm25": {
+      "rounds": [
+        {
+          "round": 1,
+          "n": 50,
+          "accuracy": 0.28,
+          "sql_success_rate": 1.0,
+          "mean_tokens": 6285.0,
+          "p50_ms": 2024.0,
+          "p95_ms": 4123.7,
+          "mean_sql_attempts": 1.22,
+          "mean_llm_calls": 3.6,
+          "cost_usd_est": 0.088,
+          "by_capability": {
+            "join2": 0.429,
+            "join3": 0.0,
+            "having": 0.167,
+            "cte": 0.333,
+            "subquery": 0.667,
+            "window": 0.143,
+            "multistep": 0.273
+          },
+          "status_counts": {
+            "failed": 14,
+            "success": 36
+          }
+        },
+        {
+          "round": 2,
+          "n": 50,
+          "accuracy": 0.28,
+          "sql_success_rate": 0.98,
+          "mean_tokens": 6438.0,
+          "p50_ms": 2418.2,
+          "p95_ms": 5550.8,
+          "mean_sql_attempts": 1.34,
+          "mean_llm_calls": 3.68,
+          "cost_usd_est": 0.0901,
+          "by_capability": {
+            "join2": 0.571,
+            "join3": 0.0,
+            "having": 0.167,
+            "cte": 0.333,
+            "subquery": 0.667,
+            "window": 0.0,
+            "multistep": 0.273
+          },
+          "status_counts": {
+            "failed": 14,
+            "success": 36
+          }
+        },
+        {
+          "round": 3,
+          "n": 50,
+          "accuracy": 0.26,
+          "sql_success_rate": 0.98,
+          "mean_tokens": 6385.0,
+          "p50_ms": 2393.8,
+          "p95_ms": 6041.5,
+          "mean_sql_attempts": 1.32,
+          "mean_llm_calls": 3.66,
+          "cost_usd_est": 0.0894,
+          "by_capability": {
+            "join2": 0.571,
+            "join3": 0.0,
+            "having": 0.167,
+            "cte": 0.333,
+            "subquery": 0.667,
+            "window": 0.0,
+            "multistep": 0.182
+          },
+          "status_counts": {
+            "failed": 15,
+            "success": 35
+          }
+        }
+      ],
+      "accuracy_mean": 0.2733,
+      "accuracy_range": [
+        0.26,
+        0.28
+      ],
+      "accuracy_spread_pp": 2.0,
+      "mean_tokens": 6369.0,
+      "p50_ms": 2278.7,
+      "p95_ms": 5238.7,
+      "total_cost_usd_est": 0.2675
+    },
+    "norepair": {
+      "rounds": [
+        {
+          "round": 1,
+          "n": 50,
+          "accuracy": 0.46,
+          "sql_success_rate": 0.96,
+          "mean_tokens": 7961.0,
+          "p50_ms": 2306.6,
+          "p95_ms": 4371.3,
+          "mean_sql_attempts": 1.12,
+          "mean_llm_calls": 3.46,
+          "cost_usd_est": 0.1115,
+          "by_capability": {
+            "join2": 0.857,
+            "join3": 0.714,
+            "having": 0.5,
+            "cte": 0.5,
+            "subquery": 0.5,
+            "window": 0.0,
+            "multistep": 0.273
+          },
+          "status_counts": {
+            "failed": 16,
+            "success": 34
+          }
+        },
+        {
+          "round": 2,
+          "n": 50,
+          "accuracy": 0.5,
+          "sql_success_rate": 0.96,
+          "mean_tokens": 7407.0,
+          "p50_ms": 2324.8,
+          "p95_ms": 3650.4,
+          "mean_sql_attempts": 1,
+          "mean_llm_calls": 3.32,
+          "cost_usd_est": 0.1037,
+          "by_capability": {
+            "join2": 1.0,
+            "join3": 1.0,
+            "having": 0.5,
+            "cte": 0.333,
+            "subquery": 0.5,
+            "window": 0.0,
+            "multistep": 0.273
+          },
+          "status_counts": {
+            "failed": 14,
+            "success": 36
+          }
+        },
+        {
+          "round": 3,
+          "n": 50,
+          "accuracy": 0.5,
+          "sql_success_rate": 0.96,
+          "mean_tokens": 7381.0,
+          "p50_ms": 2471.7,
+          "p95_ms": 3826.1,
+          "mean_sql_attempts": 1.02,
+          "mean_llm_calls": 3.3,
+          "cost_usd_est": 0.1033,
+          "by_capability": {
+            "join2": 1.0,
+            "join3": 1.0,
+            "having": 0.5,
+            "cte": 0.333,
+            "subquery": 0.5,
+            "window": 0.0,
+            "multistep": 0.273
+          },
+          "status_counts": {
+            "failed": 13,
+            "success": 37
+          }
+        }
+      ],
+      "accuracy_mean": 0.4867,
+      "accuracy_range": [
+        0.46,
+        0.5
+      ],
+      "accuracy_spread_pp": 4.0,
+      "mean_tokens": 7583.0,
+      "p50_ms": 2367.7,
+      "p95_ms": 3949.3,
+      "total_cost_usd_est": 0.3185
+    },
+    "noeviden": {
+      "rounds": [
+        {
+          "round": 1,
+          "n": 50,
+          "accuracy": 0.64,
+          "sql_success_rate": 0.98,
+          "mean_tokens": 6997.0,
+          "p50_ms": 2126.4,
+          "p95_ms": 3012.2,
+          "mean_sql_attempts": 1.22,
+          "mean_llm_calls": 3.2,
+          "cost_usd_est": 0.098,
+          "by_capability": {
+            "join2": 1.0,
+            "join3": 0.857,
+            "having": 0.833,
+            "cte": 0.5,
+            "subquery": 0.5,
+            "window": 0.143,
+            "multistep": 0.636
+          },
+          "status_counts": {
+            "failed": 2,
+            "success": 48
+          }
+        },
+        {
+          "round": 2,
+          "n": 50,
+          "accuracy": 0.72,
+          "sql_success_rate": 0.98,
+          "mean_tokens": 6962.0,
+          "p50_ms": 2236.4,
+          "p95_ms": 3274.6,
+          "mean_sql_attempts": 1.2,
+          "mean_llm_calls": 3.18,
+          "cost_usd_est": 0.0975,
+          "by_capability": {
+            "join2": 1.0,
+            "join3": 1.0,
+            "having": 0.833,
+            "cte": 0.667,
+            "subquery": 0.5,
+            "window": 0.286,
+            "multistep": 0.727
+          },
+          "status_counts": {
+            "failed": 1,
+            "success": 49
+          }
+        },
+        {
+          "round": 3,
+          "n": 50,
+          "accuracy": 0.72,
+          "sql_success_rate": 0.98,
+          "mean_tokens": 6978.0,
+          "p50_ms": 2256.5,
+          "p95_ms": 4713.3,
+          "mean_sql_attempts": 1.2,
+          "mean_llm_calls": 3.18,
+          "cost_usd_est": 0.0977,
+          "by_capability": {
+            "join2": 1.0,
+            "join3": 1.0,
+            "having": 0.833,
+            "cte": 0.667,
+            "subquery": 0.5,
+            "window": 0.429,
+            "multistep": 0.636
+          },
+          "status_counts": {
+            "failed": 1,
+            "success": 49
+          }
+        }
+      ],
+      "accuracy_mean": 0.6933,
+      "accuracy_range": [
+        0.64,
+        0.72
+      ],
+      "accuracy_spread_pp": 8.0,
+      "mean_tokens": 6979.0,
+      "p50_ms": 2206.4,
+      "p95_ms": 3666.7,
+      "total_cost_usd_est": 0.2932
+    }
+  },
+  "paired_vs_full": {
+    "full_vs_bm25": {
+      "n": 150,
+      "mean": 0.2333,
+      "sd": 0.5362,
+      "ci_low": 0.1475,
+      "ci_high": 0.3191,
+      "significant": true
+    },
+    "full_vs_norepair": {
+      "n": 150,
+      "mean": 0.02,
+      "sd": 0.3167,
+      "ci_low": -0.0307,
+      "ci_high": 0.0707,
+      "significant": false
+    },
+    "full_vs_noeviden": {
+      "n": 150,
+      "mean": -0.1867,
+      "sd": 0.469,
+      "ci_low": -0.2617,
+      "ci_high": -0.1116,
+      "significant": true
+    }
+  },
+  "full_failure_taxonomy": {
+    "unverified_numbers": 41,
+    "sql_call_limit": 3,
+    "other": 0
+  },
+  "notes": [
+    "Accuracy is judged by evals/grader.py against gold rows executed on the live schema.",
+    "Paired CI pairs on (case_id, round); repeated rounds are NOT independent questions.",
+    "Cost is estimated from token counts at list price, not billed."
+  ]
+}

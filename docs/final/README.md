@@ -47,6 +47,7 @@
 | — | 阶段状态、风险与能力边界 | `09_status_risks_boundaries.md` | ✅ |
 | — | **Agent 核心能力专项评测（2026-12-11）** | `agent_eval/PHASE1_AUDIT.md`、`agent_eval/AGENT_EVAL_REPORT.md` | ✅ |
 | — | **主链路整合（阶段零 → P0 → P1 → P2）** | `integration/PHASE0_CALLCHAIN_AND_PLAN.md`、`integration/FINAL_INTEGRATION_REPORT.md` | ✅ |
+| — | **最终扩展评测与冻结（2026-12-12）** | `eval_freeze/FINAL_EVAL_REPORT.md`、`eval_freeze/FREEZE.json`、`eval_freeze/EXTENDED_RESULTS.json` | ✅ |
 | — | Frozen 验收方案与冻结快照 | `reports/07b_frozen_acceptance_plan.md`、`frozen/frozen_snapshot.json` | ✅ |
 | — | **Frozen 独立验收报告** | `frozen/FROZEN_REPORT.md` + `frozen/final_ablation_table.md` + 原始 JSONL | ✅ |
 | — | 旧版中间报告（**已废弃，勿混用**） | `reports/_superseded/README.md` | ⚠️ 仅存档 |

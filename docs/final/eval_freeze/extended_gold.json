@@ -1,0 +1,1390 @@
+{
+ "X01": {
+  "rows": [
+   {
+    "city_name": "东北市1",
+    "orders": 542
+   },
+   {
+    "city_name": "东北市2",
+    "orders": 541
+   },
+   {
+    "city_name": "东北市3",
+    "orders": 541
+   },
+   {
+    "city_name": "华东市1",
+    "orders": 554
+   },
+   {
+    "city_name": "华东市2",
+    "orders": 554
+   },
+   {
+    "city_name": "华东市3",
+    "orders": 554
+   },
+   {
+    "city_name": "华中市1",
+    "orders": 542
+   },
+   {
+    "city_name": "华中市2",
+    "orders": 542
+   },
+   {
+    "city_name": "华中市3",
+    "orders": 542
+   },
+   {
+    "city_name": "华北市1",
+    "orders": 554
+   },
+   {
+    "city_name": "华北市2",
+    "orders": 554
+   },
+   {
+    "city_name": "华北市3",
+    "orders": 554
+   },
+   {
+    "city_name": "华南市1",
+    "orders": 554
+   },
+   {
+    "city_name": "华南市2",
+    "orders": 554
+   },
+   {
+    "city_name": "华南市3",
+    "orders": 542
+   },
+   {
+    "city_name": "西南市1",
+    "orders": 542
+   },
+   {
+    "city_name": "西南市2",
+    "orders": 542
+   },
+   {
+    "city_name": "西南市3",
+    "orders": 542
+   }
+  ],
+  "row_count": 18
+ },
+ "X02": {
+  "rows": [
+   {
+    "customer_id": 184,
+    "total": 141530.53
+   },
+   {
+    "customer_id": 87,
+    "total": 137549.53
+   },
+   {
+    "customer_id": 429,
+    "total": 132857.01
+   },
+   {
+    "customer_id": 17,
+    "total": 120131.45
+   },
+   {
+    "customer_id": 40,
+    "total": 118165.89000000001
+   },
+   {
+    "customer_id": 699,
+    "total": 118140.17999999998
+   },
+   {
+    "customer_id": 193,
+    "total": 116024.59000000001
+   },
+   {
+    "customer_id": 7,
+    "total": 113342.82000000002
+   },
+   {
+    "customer_id": 519,
+    "total": 113011.56000000001
+   },
+   {
+    "customer_id": 650,
+    "total": 111133.57999999999
+   }
+  ],
+  "row_count": 10
+ },
+ "X03": {
+  "rows": [
+   {
+    "product_name": "电脑-B",
+    "total": 9381895.24
+   },
+   {
+    "product_name": "电脑-A",
+    "total": 9184363.42
+   },
+   {
+    "product_name": "手机-A",
+    "total": 8659698.01
+   },
+   {
+    "product_name": "手机-B",
+    "total": 7932830.09
+   },
+   {
+    "product_name": "电脑-C",
+    "total": 6888253.36
+   },
+   {
+    "product_name": "手机-C",
+    "total": 6232922.83
+   },
+   {
+    "product_name": "平板-A",
+    "total": 3124583.3
+   },
+   {
+    "product_name": "平板-B",
+    "total": 2802331.63
+   },
+   {
+    "product_name": "配件-C",
+    "total": 706131.19
+   },
+   {
+    "product_name": "配件-B",
+    "total": 360466.95
+   }
+  ],
+  "row_count": 10
+ },
+ "X04": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "customers": 132
+   },
+   {
+    "province_name": "华东",
+    "customers": 135
+   },
+   {
+    "province_name": "华中",
+    "customers": 132
+   },
+   {
+    "province_name": "华北",
+    "customers": 135
+   },
+   {
+    "province_name": "华南",
+    "customers": 134
+   },
+   {
+    "province_name": "西南",
+    "customers": 132
+   }
+  ],
+  "row_count": 6
+ },
+ "X05": {
+  "rows": [
+   {
+    "region": "华东",
+    "total": 1834425.04
+   },
+   {
+    "region": "华北",
+    "total": 1399100.91
+   },
+   {
+    "region": "华南",
+    "total": 1401547.27
+   },
+   {
+    "region": "西南",
+    "total": 1040182.88
+   }
+  ],
+  "row_count": 4
+ },
+ "X06": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "avg_amount": 5671.51
+   },
+   {
+    "province_name": "华东",
+    "avg_amount": 5750.6
+   },
+   {
+    "province_name": "华中",
+    "avg_amount": 5418.42
+   },
+   {
+    "province_name": "华北",
+    "avg_amount": 5766.77
+   },
+   {
+    "province_name": "华南",
+    "avg_amount": 5598.42
+   },
+   {
+    "province_name": "西南",
+    "avg_amount": 5613.25
+   }
+  ],
+  "row_count": 6
+ },
+ "X07": {
+  "rows": [
+   {
+    "province_name": "华东",
+    "orders": 144
+   },
+   {
+    "province_name": "华南",
+    "orders": 143
+   },
+   {
+    "province_name": "华北",
+    "orders": 142
+   },
+   {
+    "province_name": "西南",
+    "orders": 141
+   },
+   {
+    "province_name": "华中",
+    "orders": 141
+   },
+   {
+    "province_name": "东北",
+    "orders": 139
+   }
+  ],
+  "row_count": 6
+ },
+ "X08": {
+  "rows": [
+   {
+    "province_name": "华北",
+    "total": 9584372.38
+   },
+   {
+    "province_name": "华东",
+    "total": 9557489.99
+   },
+   {
+    "province_name": "华南",
+    "total": 9237395.5
+   },
+   {
+    "province_name": "东北",
+    "total": 9210533.34
+   },
+   {
+    "province_name": "西南",
+    "total": 9127141.79
+   },
+   {
+    "province_name": "华中",
+    "total": 8810351.95
+   }
+  ],
+  "row_count": 6
+ },
+ "X09": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "categories": 4
+   },
+   {
+    "province_name": "华东",
+    "categories": 4
+   },
+   {
+    "province_name": "华中",
+    "categories": 4
+   },
+   {
+    "province_name": "华北",
+    "categories": 4
+   },
+   {
+    "province_name": "华南",
+    "categories": 4
+   },
+   {
+    "province_name": "西南",
+    "categories": 4
+   }
+  ],
+  "row_count": 6
+ },
+ "X10": {
+  "rows": [
+   {
+    "province_name": "华东",
+    "customers": 135
+   }
+  ],
+  "row_count": 1
+ },
+ "X11": {
+  "rows": [
+   {
+    "product_name": "平板-A",
+    "lines": 1002
+   },
+   {
+    "product_name": "平板-B",
+    "lines": 661
+   },
+   {
+    "product_name": "手机-A",
+    "lines": 1800
+   },
+   {
+    "product_name": "手机-B",
+    "lines": 1204
+   },
+   {
+    "product_name": "手机-C",
+    "lines": 778
+   },
+   {
+    "product_name": "电脑-A",
+    "lines": 1153
+   },
+   {
+    "product_name": "电脑-B",
+    "lines": 803
+   },
+   {
+    "product_name": "电脑-C",
+    "lines": 469
+   },
+   {
+    "product_name": "配件-A",
+    "lines": 786
+   },
+   {
+    "product_name": "配件-B",
+    "lines": 578
+   },
+   {
+    "product_name": "配件-C",
+    "lines": 616
+   }
+  ],
+  "row_count": 11
+ },
+ "X12": {
+  "rows": [
+   {
+    "region": "华东",
+    "total": 16732580.49
+   },
+   {
+    "region": "华北",
+    "total": 13561464.16
+   },
+   {
+    "region": "华南",
+    "total": 14522758.07
+   },
+   {
+    "region": "西南",
+    "total": 10710482.23
+   }
+  ],
+  "row_count": 4
+ },
+ "X13": {
+  "rows": [
+   {
+    "channel": "线上",
+    "orders": 4451
+   },
+   {
+    "channel": "线下门店",
+    "orders": 3424
+   },
+   {
+    "channel": "经销商",
+    "orders": 1975
+   }
+  ],
+  "row_count": 3
+ },
+ "X14": {
+  "rows": [
+   {
+    "category": "平板",
+    "avg_amount": 3563.99
+   },
+   {
+    "category": "手机",
+    "avg_amount": 6035.29
+   },
+   {
+    "category": "电脑",
+    "avg_amount": 10496.71
+   },
+   {
+    "category": "配件",
+    "avg_amount": 666.87
+   }
+  ],
+  "row_count": 4
+ },
+ "X15": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "orders": 1624
+   },
+   {
+    "province_name": "华东",
+    "orders": 1662
+   },
+   {
+    "province_name": "华中",
+    "orders": 1626
+   },
+   {
+    "province_name": "华北",
+    "orders": 1662
+   },
+   {
+    "province_name": "华南",
+    "orders": 1650
+   },
+   {
+    "province_name": "西南",
+    "orders": 1626
+   }
+  ],
+  "row_count": 6
+ },
+ "X16": {
+  "rows": [
+   {
+    "month": "2026-09",
+    "total": 5675256.1
+   },
+   {
+    "month": "2026-10",
+    "total": 4749716.03
+   }
+  ],
+  "row_count": 2
+ },
+ "X17": {
+  "rows": [
+   {
+    "province_name": "华东",
+    "orders": 1662
+   }
+  ],
+  "row_count": 1
+ },
+ "X18": {
+  "rows": [
+   {
+    "rich_customers": 800
+   }
+  ],
+  "row_count": 1
+ },
+ "X19": {
+  "rows": [
+   {
+    "month": "2026-10",
+    "orders": 850
+   },
+   {
+    "month": "2026-05",
+    "orders": 1000
+   },
+   {
+    "month": "2026-06",
+    "orders": 1000
+   }
+  ],
+  "row_count": 3
+ },
+ "X20": {
+  "rows": [
+   {
+    "city_name": "华东市3",
+    "customers": 45
+   }
+  ],
+  "row_count": 1
+ },
+ "X21": {
+  "rows": [
+   {
+    "cnt": 3607
+   }
+  ],
+  "row_count": 1
+ },
+ "X22": {
+  "rows": [
+   {
+    "region": "华东",
+    "total": 16732580.49
+   },
+   {
+    "region": "华北",
+    "total": 13561464.16
+   },
+   {
+    "region": "华南",
+    "total": 14522758.07
+   },
+   {
+    "region": "西南",
+    "total": 10710482.23
+   }
+  ],
+  "row_count": 4
+ },
+ "X23": {
+  "rows": [
+   {
+    "customer_id": 184,
+    "total": 141530.53
+   }
+  ],
+  "row_count": 1
+ },
+ "X24": {
+  "rows": [
+   {
+    "cnt": 3607
+   }
+  ],
+  "row_count": 1
+ },
+ "X25": {
+  "rows": [
+   {
+    "month": "2026-01",
+    "orders": 1000
+   },
+   {
+    "month": "2026-02",
+    "orders": 1000
+   },
+   {
+    "month": "2026-03",
+    "orders": 1000
+   },
+   {
+    "month": "2026-04",
+    "orders": 1000
+   },
+   {
+    "month": "2026-05",
+    "orders": 1000
+   },
+   {
+    "month": "2026-06",
+    "orders": 1000
+   },
+   {
+    "month": "2026-07",
+    "orders": 1000
+   },
+   {
+    "month": "2026-08",
+    "orders": 1000
+   },
+   {
+    "month": "2026-09",
+    "orders": 1000
+   }
+  ],
+  "row_count": 9
+ },
+ "X26": {
+  "rows": [
+   {
+    "month": "2026-01",
+    "total": 5358176.42,
+    "rnk": 9
+   },
+   {
+    "month": "2026-02",
+    "total": 5798135.48,
+    "rnk": 3
+   },
+   {
+    "month": "2026-03",
+    "total": 5563917.39,
+    "rnk": 6
+   },
+   {
+    "month": "2026-04",
+    "total": 5493102.05,
+    "rnk": 7
+   },
+   {
+    "month": "2026-05",
+    "total": 5828068.92,
+    "rnk": 1
+   },
+   {
+    "month": "2026-06",
+    "total": 5776615.14,
+    "rnk": 4
+   },
+   {
+    "month": "2026-07",
+    "total": 5814822.36,
+    "rnk": 2
+   },
+   {
+    "month": "2026-08",
+    "total": 5469475.06,
+    "rnk": 8
+   },
+   {
+    "month": "2026-09",
+    "total": 5675256.1,
+    "rnk": 5
+   },
+   {
+    "month": "2026-10",
+    "total": 4749716.03,
+    "rnk": 10
+   }
+  ],
+  "row_count": 10
+ },
+ "X27": {
+  "rows": [
+   {
+    "province_name": "华东",
+    "orders": 1662,
+    "rnk": 1
+   },
+   {
+    "province_name": "华北",
+    "orders": 1662,
+    "rnk": 1
+   },
+   {
+    "province_name": "华南",
+    "orders": 1650,
+    "rnk": 3
+   }
+  ],
+  "row_count": 3
+ },
+ "X28": {
+  "rows": [
+   {
+    "region": "华东",
+    "total": 16732580.49,
+    "pct": 30.13
+   },
+   {
+    "region": "华北",
+    "total": 13561464.16,
+    "pct": 24.42
+   },
+   {
+    "region": "华南",
+    "total": 14522758.07,
+    "pct": 26.15
+   },
+   {
+    "region": "西南",
+    "total": 10710482.23,
+    "pct": 19.29
+   }
+  ],
+  "row_count": 4
+ },
+ "X29": {
+  "rows": [
+   {
+    "customer_id": 7,
+    "province_name": "华东",
+    "total": 113342.82000000002,
+    "rnk": 1
+   },
+   {
+    "customer_id": 17,
+    "province_name": "东北",
+    "total": 120131.45,
+    "rnk": 1
+   },
+   {
+    "customer_id": 87,
+    "province_name": "华中",
+    "total": 137549.53,
+    "rnk": 1
+   },
+   {
+    "customer_id": 184,
+    "province_name": "华北",
+    "total": 141530.53,
+    "rnk": 1
+   },
+   {
+    "customer_id": 193,
+    "province_name": "西南",
+    "total": 116024.59000000001,
+    "rnk": 1
+   }
+  ],
+  "row_count": 5
+ },
+ "X30": {
+  "rows": [
+   {
+    "province_name": "华东",
+    "total": 9557489.99,
+    "rnk": 2
+   },
+   {
+    "province_name": "华南",
+    "total": 9237395.5,
+    "rnk": 3
+   },
+   {
+    "province_name": "东北",
+    "total": 9210533.34,
+    "rnk": 4
+   }
+  ],
+  "row_count": 3
+ },
+ "X31": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "change_amount": -193790.61
+   },
+   {
+    "province_name": "华东",
+    "change_amount": -248237.42
+   },
+   {
+    "province_name": "华中",
+    "change_amount": 38979.9
+   },
+   {
+    "province_name": "华北",
+    "change_amount": -319449.77
+   },
+   {
+    "province_name": "华南",
+    "change_amount": -124076.69
+   },
+   {
+    "province_name": "西南",
+    "change_amount": -78965.48
+   }
+  ],
+  "row_count": 6
+ },
+ "X32": {
+  "rows": [
+   {
+    "province_name": "华北",
+    "decline": 319449.7699999999
+   },
+   {
+    "province_name": "华东",
+    "decline": 248237.419999999
+   },
+   {
+    "province_name": "东北",
+    "decline": 193790.60999999952
+   }
+  ],
+  "row_count": 3
+ },
+ "X33": {
+  "rows": [
+   {
+    "category": "平板",
+    "orders": 1663,
+    "pct": 16.88
+   },
+   {
+    "category": "手机",
+    "orders": 3782,
+    "pct": 38.4
+   },
+   {
+    "category": "电脑",
+    "orders": 2425,
+    "pct": 24.62
+   },
+   {
+    "category": "配件",
+    "orders": 1980,
+    "pct": 20.1
+   }
+  ],
+  "row_count": 4
+ },
+ "X34": {
+  "rows": [
+   {
+    "channel": "线上",
+    "total": 24839779.6,
+    "orders": 4451
+   },
+   {
+    "channel": "线下门店",
+    "total": 19466256.29,
+    "orders": 3424
+   },
+   {
+    "channel": "经销商",
+    "total": 11221249.06,
+    "orders": 1975
+   }
+  ],
+  "row_count": 3
+ },
+ "X35": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "customers": 132,
+    "pct": 16.5
+   },
+   {
+    "province_name": "华东",
+    "customers": 135,
+    "pct": 16.88
+   },
+   {
+    "province_name": "华中",
+    "customers": 132,
+    "pct": 16.5
+   },
+   {
+    "province_name": "华北",
+    "customers": 135,
+    "pct": 16.88
+   },
+   {
+    "province_name": "华南",
+    "customers": 134,
+    "pct": 16.75
+   },
+   {
+    "province_name": "西南",
+    "customers": 132,
+    "pct": 16.5
+   }
+  ],
+  "row_count": 6
+ },
+ "X36": {
+  "rows": [
+   {
+    "month": "2026-01",
+    "total": 5358176.42
+   },
+   {
+    "month": "2026-02",
+    "total": 5798135.48
+   },
+   {
+    "month": "2026-03",
+    "total": 5563917.39
+   },
+   {
+    "month": "2026-04",
+    "total": 5493102.05
+   },
+   {
+    "month": "2026-05",
+    "total": 5828068.92
+   },
+   {
+    "month": "2026-06",
+    "total": 5776615.14
+   },
+   {
+    "month": "2026-07",
+    "total": 5814822.36
+   },
+   {
+    "month": "2026-08",
+    "total": 5469475.06
+   },
+   {
+    "month": "2026-09",
+    "total": 5675256.1
+   },
+   {
+    "month": "2026-10",
+    "total": 4749716.03
+   }
+  ],
+  "row_count": 10
+ },
+ "X37": {
+  "rows": [
+   {
+    "region": "华东",
+    "orders": 3000,
+    "pct": 30.46
+   },
+   {
+    "region": "华北",
+    "orders": 2350,
+    "pct": 23.86
+   },
+   {
+    "region": "华南",
+    "orders": 2500,
+    "pct": 25.38
+   },
+   {
+    "region": "西南",
+    "orders": 2000,
+    "pct": 20.3
+   }
+  ],
+  "row_count": 4
+ },
+ "X38": {
+  "rows": [
+   {
+    "category": "平板",
+    "total": 5926914.93,
+    "pct": 10.67
+   },
+   {
+    "category": "手机",
+    "total": 22825450.93,
+    "pct": 41.11
+   },
+   {
+    "category": "电脑",
+    "total": 25454512.02,
+    "pct": 45.84
+   },
+   {
+    "category": "配件",
+    "total": 1320407.07,
+    "pct": 2.38
+   }
+  ],
+  "row_count": 4
+ },
+ "X39": {
+  "rows": [
+   {
+    "province_name": "华东",
+    "total": 9557489.990000011
+   },
+   {
+    "province_name": "华北",
+    "total": 9584372.379999986
+   }
+  ],
+  "row_count": 2
+ },
+ "X40": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "orders": 1624,
+    "customers": 132,
+    "avg_amount": 5671.51
+   },
+   {
+    "province_name": "华东",
+    "orders": 1662,
+    "customers": 135,
+    "avg_amount": 5750.6
+   },
+   {
+    "province_name": "华中",
+    "orders": 1626,
+    "customers": 132,
+    "avg_amount": 5418.42
+   },
+   {
+    "province_name": "华北",
+    "orders": 1662,
+    "customers": 135,
+    "avg_amount": 5766.77
+   },
+   {
+    "province_name": "华南",
+    "orders": 1650,
+    "customers": 134,
+    "avg_amount": 5598.42
+   },
+   {
+    "province_name": "西南",
+    "orders": 1626,
+    "customers": 132,
+    "avg_amount": 5613.25
+   }
+  ],
+  "row_count": 6
+ },
+ "X41": {
+  "rows": [
+   {
+    "channel": "线上",
+    "orders": 4451
+   },
+   {
+    "channel": "线下门店",
+    "orders": 3424
+   },
+   {
+    "channel": "经销商",
+    "orders": 1975
+   }
+  ],
+  "row_count": 3
+ },
+ "X42": {
+  "rows": [
+   {
+    "city_name": "华北市2",
+    "total": 3282473.12
+   },
+   {
+    "city_name": "华北市3",
+    "total": 3269580.57
+   },
+   {
+    "city_name": "华南市2",
+    "total": 3265116.86
+   },
+   {
+    "city_name": "东北市1",
+    "total": 3222547.96
+   },
+   {
+    "city_name": "华东市2",
+    "total": 3210576.68
+   },
+   {
+    "city_name": "西南市2",
+    "total": 3198564.6
+   },
+   {
+    "city_name": "华东市3",
+    "total": 3178542.73
+   },
+   {
+    "city_name": "华东市1",
+    "total": 3168370.58
+   },
+   {
+    "city_name": "华中市2",
+    "total": 3130728.54
+   },
+   {
+    "city_name": "东北市2",
+    "total": 3111844.85
+   },
+   {
+    "city_name": "华南市1",
+    "total": 3093955.74
+   },
+   {
+    "city_name": "华北市1",
+    "total": 3032318.69
+   },
+   {
+    "city_name": "西南市1",
+    "total": 2993771.77
+   },
+   {
+    "city_name": "西南市3",
+    "total": 2934805.42
+   },
+   {
+    "city_name": "华南市3",
+    "total": 2878322.9
+   },
+   {
+    "city_name": "东北市3",
+    "total": 2876140.53
+   },
+   {
+    "city_name": "华中市1",
+    "total": 2869932.12
+   },
+   {
+    "city_name": "华中市3",
+    "total": 2809691.29
+   }
+  ],
+  "row_count": 18
+ },
+ "X43": {
+  "rows": [
+   {
+    "city_name": "东北市1",
+    "orders": 542
+   },
+   {
+    "city_name": "东北市2",
+    "orders": 541
+   },
+   {
+    "city_name": "东北市3",
+    "orders": 541
+   },
+   {
+    "city_name": "华东市1",
+    "orders": 554
+   },
+   {
+    "city_name": "华东市2",
+    "orders": 554
+   },
+   {
+    "city_name": "华东市3",
+    "orders": 554
+   },
+   {
+    "city_name": "华中市1",
+    "orders": 542
+   },
+   {
+    "city_name": "华中市2",
+    "orders": 542
+   },
+   {
+    "city_name": "华中市3",
+    "orders": 542
+   },
+   {
+    "city_name": "华北市1",
+    "orders": 554
+   },
+   {
+    "city_name": "华北市2",
+    "orders": 554
+   },
+   {
+    "city_name": "华北市3",
+    "orders": 554
+   },
+   {
+    "city_name": "华南市1",
+    "orders": 554
+   },
+   {
+    "city_name": "华南市2",
+    "orders": 554
+   },
+   {
+    "city_name": "华南市3",
+    "orders": 542
+   },
+   {
+    "city_name": "西南市1",
+    "orders": 542
+   },
+   {
+    "city_name": "西南市2",
+    "orders": 542
+   },
+   {
+    "city_name": "西南市3",
+    "orders": 542
+   }
+  ],
+  "row_count": 18
+ },
+ "X44": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "orders": 1624
+   }
+  ],
+  "row_count": 1
+ },
+ "X45": {
+  "rows": [
+   {
+    "products": 8
+   }
+  ],
+  "row_count": 1
+ },
+ "X46": {
+  "rows": [
+   {
+    "month": "2026-09",
+    "orders": 1000,
+    "rnk": 1
+   },
+   {
+    "month": "2026-06",
+    "orders": 1000,
+    "rnk": 1
+   },
+   {
+    "month": "2026-05",
+    "orders": 1000,
+    "rnk": 1
+   },
+   {
+    "month": "2026-01",
+    "orders": 1000,
+    "rnk": 1
+   },
+   {
+    "month": "2026-04",
+    "orders": 1000,
+    "rnk": 1
+   },
+   {
+    "month": "2026-02",
+    "orders": 1000,
+    "rnk": 1
+   },
+   {
+    "month": "2026-08",
+    "orders": 1000,
+    "rnk": 1
+   },
+   {
+    "month": "2026-07",
+    "orders": 1000,
+    "rnk": 1
+   },
+   {
+    "month": "2026-03",
+    "orders": 1000,
+    "rnk": 1
+   }
+  ],
+  "row_count": 9
+ },
+ "X47": {
+  "rows": [
+   {
+    "category": "平板",
+    "total": 5926914.93,
+    "avg_line": 3563.99
+   },
+   {
+    "category": "手机",
+    "total": 22825450.93,
+    "avg_line": 6035.29
+   },
+   {
+    "category": "电脑",
+    "total": 25454512.02,
+    "avg_line": 10496.71
+   },
+   {
+    "category": "配件",
+    "total": 1320407.07,
+    "avg_line": 666.87
+   }
+  ],
+  "row_count": 4
+ },
+ "X48": {
+  "rows": [
+   {
+    "region": "华东",
+    "orders": 300
+   }
+  ],
+  "row_count": 1
+ },
+ "X49": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "lines": 1624
+   },
+   {
+    "province_name": "华东",
+    "lines": 1662
+   },
+   {
+    "province_name": "华中",
+    "lines": 1626
+   },
+   {
+    "province_name": "华北",
+    "lines": 1662
+   },
+   {
+    "province_name": "华南",
+    "lines": 1650
+   },
+   {
+    "province_name": "西南",
+    "lines": 1626
+   }
+  ],
+  "row_count": 6
+ },
+ "X50": {
+  "rows": [
+   {
+    "province_name": "东北",
+    "orders": 1624,
+    "pct": 16.49
+   },
+   {
+    "province_name": "华东",
+    "orders": 1662,
+    "pct": 16.87
+   },
+   {
+    "province_name": "华中",
+    "orders": 1626,
+    "pct": 16.51
+   },
+   {
+    "province_name": "华北",
+    "orders": 1662,
+    "pct": 16.87
+   },
+   {
+    "province_name": "华南",
+    "orders": 1650,
+    "pct": 16.75
+   },
+   {
+    "province_name": "西南",
+    "orders": 1626,
+    "pct": 16.51
+   }
+  ],
+  "row_count": 6
+ }
+}
