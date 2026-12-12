@@ -257,7 +257,9 @@ class AgentHarness:
 
                 store = EvidenceStore()
                 store.register(state.query_history)
-                check = store.verify(final_answer)
+                # The question is passed so user-stated filter thresholds
+                # ("超过 1500 笔") are not mistaken for facts the answer owes.
+                check = store.verify(final_answer, question=state.question)
                 state.repair_trace = {
                     **(state.repair_trace or {}),
                     "evidence": store.as_trace(),

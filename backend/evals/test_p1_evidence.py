@@ -46,7 +46,11 @@ CASES = [
     ("fabricated total", "9月总额 1,600.00 元。", False),
     ("off-by-10000 (S06 shape)", "9月总额 1,510,000.00 元。", False),
     ("wrong month for right value", "9月华东总额 800.00 元。", True),   # 800 exists (Oct)
-    ("invented region", "华中 9月 1,000.00 元。", True),                 # 1000 exists
+    # 1000 belongs to 华东. The value is real, but the subject is wrong. The
+    # gate records this as a subject mismatch rather than rejecting it: prose
+    # subject attribution proved too unreliable to gate on (see
+    # test_evidence_defects.py, STAGE-1 BOUNDARY).
+    ("invented region (borrowed value, recorded)", "华中 9月 1,000.00 元。", True),
     ("no numbers at all", "整体呈下降趋势，可能受季节因素影响。", True),
 ]
 
@@ -71,14 +75,13 @@ def main() -> int:
     # if it belonged to the claimed one -- this is the whole point of binding.
     print("\n[context sensitivity]")
     r = store.verify("华北 9月 1,000.00 元。")   # 1000 is 华东, not 华北
-    matched_contexts = [m.context for m in r.matched]
-    print(f"  matched contexts: {matched_contexts[:3]}")
-    # value 1000 exists, so it is matched -- but the context shows 华东, which is
-    # what a reviewer needs to see. We assert the context is recorded.
-    ok = any("华东" in c for c in matched_contexts)
+    print(f"  unsupported={r.unsupported} subject_mismatch={r.subject_mismatch}")
+    # 1000 belongs to 华东; the claim says 华北. Stage-1 records the disagreement
+    # (with the real owner) instead of rejecting, so a reviewer can see it.
+    ok = any("华东" in str(m.get("stored_under", "")) for m in r.subject_mismatch)
     if not ok:
         failures += 1
-    print(f"  {'PASS' if ok else 'FAIL'}  mismatched dimension is visible in the trace")
+    print(f"  {'PASS' if ok else 'FAIL'}  wrong subject recorded with its real owner")
 
     print(f"\n{'ALL PASS' if failures == 0 else f'{failures} FAILURE(S)'}")
     return 0 if failures == 0 else 1
