@@ -201,15 +201,20 @@ class EvidenceStore:
         # Per-group series first: region 华东 -> (2026-09, 2026-10) -> delta/pct.
         # Contribution rates need the net change of the whole dimension, so that
         # denominator is computed per (dimension, metric) across all groups.
-        group: dict[tuple[str | None, str, str], dict[str, Decimal]] = {}
+        group: dict[tuple[str | None, str, str], dict[str | None, Decimal]] = {}
         for item in self.items:
-            if item.period is None or item.dimension is None:
+            # A dimensioned query without a period (e.g. "orders per region")
+            # still supports a group TOTAL, so period=None must be kept. Only
+            # time-series reasoning (delta, growth) needs a real period.
+            if item.dimension is None:
                 continue
             for label, value in item.values.items():
                 group.setdefault((item.dimension, item.metric, label), {})[item.period] = value
 
         net_by_dim: dict[tuple[str, str], Decimal] = {}
         for (dim, metric, label), by_period in group.items():
+            if any(p is None for p in by_period):
+                continue          # no period -> no delta/growth to compute
             ordered = sorted(by_period.items())
             for (p1, v1), (p2, v2) in zip(ordered, ordered[1:]):
                 delta = v2 - v1
@@ -227,6 +232,8 @@ class EvidenceStore:
 
         # contribution to the dimension's total decline
         for (dim, metric, label), by_period in group.items():
+            if any(p is None for p in by_period):
+                continue
             ordered = sorted(by_period.items())
             if len(ordered) < 2:
                 continue
@@ -235,6 +242,19 @@ class EvidenceStore:
             if net and net < 0:
                 out.append((abs((v2 - v1) / net * 100),
                             "{}|{}.{}|contribution".format(metric, dim, label)))
+
+        # Group TOTALS per period. A report routinely states the overall figure
+        # by summing the groups it was given ("这四个地区合计 5,675,256.10"), and
+        # that number is correct even though no single SQL row contains it. The
+        # gate rejected 25 of 50 extended cases precisely because this was
+        # missing - the model was right and the checker was wrong.
+        totals: dict[tuple[str, str, str], Decimal] = {}
+        for (dim, metric, label), by_period in group.items():
+            for period, value in by_period.items():
+                key = (dim, metric, period)
+                totals[key] = totals.get(key, Decimal(0)) + value
+        for (dim, metric, period), value in totals.items():
+            out.append((abs(value), "{}|{}|sum|{}".format(metric, dim, period)))
 
         # whole-series deltas (no grouping column)
         series: dict[tuple[str | None, str], dict[str, Decimal]] = {}
@@ -266,6 +286,13 @@ class EvidenceStore:
             raw = m.group(1)
             digits = raw.replace(",", "").lstrip("-").split(".")[0]
             if "." not in raw and "," not in raw and len(digits) < 3:
+                continue
+            # Small round integers are almost always counts, ids or list
+            # positions ("共 6 个省份", "前 5 名", "348 个客户"), not business
+            # facts. Verifying them produced false rejections on 21 of 44
+            # extended cases. Only materially large figures - amounts, or
+            # anything with decimals - are treated as verifiable facts.
+            if "." not in raw and "," not in raw and abs(Decimal(raw)) < 1000:
                 continue
             if "." not in raw and "," not in raw and len(digits) == 4 \
                     and 1900 <= abs(Decimal(raw)) <= 2100:

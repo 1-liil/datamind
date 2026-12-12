@@ -44,76 +44,7 @@ CONFIGS: dict[str, dict[str, Any]] = {
 }
 
 
-def _cell(v):
-    if v is None:
-        return None
-    if isinstance(v, (int, float, Decimal)) and not isinstance(v, bool):
-        return Decimal(str(v)).quantize(Decimal("0.01"))
-    return str(v).strip().lower()
-
-
-def _row_multiset(rows: list[dict], cols: list[str]) -> list[tuple]:
-    out = []
-    for r in rows:
-        vals = [_cell(r.get(c)) for c in cols]
-        out.append(tuple((v is None, "" if v is None else str(v)) for v in vals))
-    return sorted(out)
-
-
-def rows_equal(actual: list[dict], gold: list[dict]) -> bool:
-    """Compare results by VALUE and shape, not by the model's column aliases.
-
-    Two failure modes had to be avoided here:
-      * comparing tuple(values) in insertion order scored a correct 12-row JOIN
-        wrong, because jsonable_encoder does not preserve gold column order;
-      * comparing by gold column NAME then scored `COUNT(*) AS count` against a
-        gold of `AS cnt` wrong, even though the answer is identical.
-    So: the same number of rows, the same number of columns, and the multiset of
-    rows matching after a positional alignment that is searched over column
-    permutations for small widths. Alias differences pass; a different number
-    or a different grouping still fails.
-    """
-    if not actual or not gold:
-        return not actual and not gold
-    if len(actual) != len(gold):
-        return False
-
-    acols = list(actual[0].keys())
-    gcols = list(gold[0].keys())
-    if len(acols) != len(gcols):
-        return False
-    if any(set(r.keys()) != set(acols) for r in actual):
-        return False
-    if any(set(r.keys()) != set(gcols) for r in gold):
-        return False
-
-    # If the names line up, align by name (most precise).
-    if set(gcols).issubset(set(acols)):
-        return _row_multiset(actual, gcols) == _row_multiset(gold, gcols)
-
-    # Otherwise the model renamed columns. Align positionally: build the actual
-    # value tuple in the actual column order, and try every column permutation
-    # of the gold side. Renaming is not an error; a different number or a
-    # different grouping still is.
-    import itertools
-    if len(gcols) > 4:
-        return False
-
-    def tupled(rows: list[dict], cols: list[str], by_name: bool) -> list[tuple]:
-        out = []
-        for r in rows:
-            vals = [_cell(r.get(c)) for c in cols] if by_name \
-                else [_cell(v) for v in r.values()]
-            out.append(tuple((v is None, "" if v is None else str(v)) for v in vals))
-        return sorted(out)
-
-    gold_set = tupled(gold, gcols, by_name=True)
-    actual_set = tupled(actual, acols, by_name=False)
-    for perm in itertools.permutations(range(len(gcols))):
-        reordered = sorted(tuple(sorted_row[i] for i in perm) for sorted_row in actual_set)
-        if reordered == gold_set:
-            return True
-    return False
+from evals.grader import rows_equal  # single grader definition
 
 
 def login(client: TestClient) -> str:

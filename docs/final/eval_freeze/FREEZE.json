@@ -1,0 +1,50 @@
+{
+  "frozen_at": "2026-12-12",
+  "git_commit": "f36819df5f8554732ed89ddcbe36031c9f558535",
+  "git_commit_short": "f36819d",
+  "grader": {
+    "file": "backend/evals/grader.py",
+    "sha256": "fbe5f6bc1fe8ca35e300e6d178469c30c6d7fab26c4e6ac2fe9fa440def1776f",
+    "tests": "backend/evals/test_grader.py",
+    "rules": [
+      "shape exact",
+      "alias renamed OK (<=4 cols)",
+      "row order ignored (multiset)",
+      "duplicate rows significant",
+      "numeric abs tol 0.01",
+      "text trimmed+lowercased",
+      "NULL==NULL, NULL!=0",
+      "no implicit unit conversion"
+    ]
+  },
+  "cases": {
+    "extended": {
+      "file": "backend/evals/data/extended_cases.jsonl",
+      "sha256": "8a0e5b9cb33fe55171b0476c2c6ffe9f4a37e4139c107cb3e3d98f615a8e2819"
+    },
+    "e2e": {
+      "file": "backend/evals/data/e2e_cases.jsonl",
+      "sha256": "be22b0cbc90a8f191a832b40208781dbbb7b40cd81b28a84171110c008dfb190"
+    },
+    "agent_eval": {
+      "file": "backend/evals/data/agent_eval_cases.jsonl",
+      "sha256": "b1f643abf6bfb25d22657b1a763054314ff186848d096fa894822099e3999126"
+    }
+  },
+  "gold": {
+    "extended": "7750423037718f93c4da28fab24f8b3a2528cdb8e2965799745dda04157b199c",
+    "e2e": "48c4d8e7683f4cdd9d615618cdcc2c1aeb180b8629145a46b3dd772722b4dcd0"
+  },
+  "model": {
+    "name": "deepseek-flash",
+    "temperature": 0,
+    "max_tokens": 2400,
+    "thinking": "disabled"
+  },
+  "counts": {
+    "extended_dev": 20,
+    "extended_frozen": 30,
+    "p2_cases": 12,
+    "single_regression_cases": 10
+  }
+}
