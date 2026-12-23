@@ -1,138 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="100%" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 680" width="100%" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">
   <defs>
-    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L8,3 z" fill="var(--c-accent,#2563eb)"/>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#64748b"/>
     </marker>
-    <marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L8,3 z" fill="var(--c-line,#94a3b8)"/>
+    <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#2563eb"/>
     </marker>
   </defs>
-  <rect width="1240" height="900" fill="var(--c-bg,#ffffff)"/>
 
-  <text x="32" y="40" font-size="20" font-weight="700" fill="var(--c-fg,#0f172a)">DataMind 最终技术架构</text>
-  <text x="32" y="62" font-size="11.5" fill="var(--c-muted,#64748b)">50 表 · 551 字段 · 71 关系边 · 8,739,132 行 · PostgreSQL 16.16 @ 127.0.0.1:55432 · DeepSeek-V4.1-Flash</text>
+  <rect width="1080" height="680" fill="#ffffff"/>
 
-  <!-- Row 1 -->
-  <text x="32" y="96" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">① 数据层</text>
-  <rect x="32" y="104" width="250" height="168" rx="10" fill="var(--c-soft,#f1f5f9)" stroke="var(--c-line,#cbd5e1)"/>
-  <text x="46" y="126" font-size="12" font-weight="600" fill="var(--c-fg,#0f172a)">retail schema（50 表）</text>
-  <text x="46" y="146" font-size="10.5" fill="var(--c-muted,#475569)">orders 50万 / order_items 80.5万</text>
-  <text x="46" y="163" font-size="10.5" fill="var(--c-muted,#475569)">inventory_movements 160万</text>
-  <text x="46" y="180" font-size="10.5" fill="var(--c-muted,#475569)">shipment_tracking 145万</text>
-  <text x="46" y="197" font-size="10.5" fill="var(--c-muted,#475569)">order_status_history 105万</text>
-  <rect x="46" y="208" width="222" height="26" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="55" y="226" font-size="10" fill="var(--c-fg,#334155)">固定 seed=20261210，逐字节可复现</text>
-  <rect x="46" y="240" width="222" height="26" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-accent,#86efac)"/>
-  <text x="55" y="258" font-size="10" fill="var(--c-fg,#166534)">91 项一致性不变量（R1–R10）✓</text>
+  <!-- Header -->
+  <text x="36" y="42" font-size="20" font-weight="700" fill="#0f172a">DataMind System Architecture</text>
+  <text x="36" y="64" font-size="12" fill="#64748b">FastAPI · PostgreSQL 16 · SQLGlot · React / TypeScript</text>
 
-  <text x="306" y="96" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">② 三级 Schema 索引</text>
-  <rect x="306" y="104" width="250" height="168" rx="10" fill="var(--c-soft,#f1f5f9)" stroke="var(--c-line,#cbd5e1)"/>
-  <text x="320" y="126" font-size="12" font-weight="600" fill="var(--c-fg,#0f172a)">L1 表 / L2 字段 / L3 关系</text>
-  <text x="320" y="146" font-size="10.5" fill="var(--c-muted,#475569)">表节点 50 · 字段节点 551</text>
-  <text x="320" y="163" font-size="10.5" fill="var(--c-muted,#475569)">关系边 71（69 外键 + 2 审核）</text>
-  <text x="320" y="180" font-size="10.5" fill="var(--c-muted,#475569)">中文字段名 / 注释 / 枚举值</text>
-  <rect x="320" y="192" width="222" height="30" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="329" y="211" font-size="10" fill="var(--c-fg,#334155)">业务词典：8 个歧义指标口径</text>
-  <rect x="320" y="228" width="222" height="30" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="329" y="247" font-size="10" fill="var(--c-fg,#334155)">版本哈希（内容指纹）</text>
+  <!-- Layer 1: Client & API -->
+  <rect x="36" y="88" width="1008" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="52" y="110" font-size="11" font-weight="700" fill="#475569">CLIENT &amp; API</text>
 
-  <text x="580" y="96" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">③ 检索链路（可独立开关）</text>
-  <rect x="580" y="104" width="628" height="168" rx="10" fill="var(--c-soft,#eff6ff)" stroke="var(--c-accent,#93c5fd)"/>
-  <rect x="594" y="118" width="140" height="54" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
-  <text x="604" y="138" font-size="11" font-weight="600" fill="var(--c-fg,#0f172a)">BM25 Okapi</text>
-  <text x="604" y="154" font-size="9.5" fill="var(--c-muted,#64748b)">k1=1.5 b=0.75</text>
-  <text x="604" y="167" font-size="9.5" fill="var(--c-muted,#64748b)">中文按字 bigram</text>
-  <rect x="746" y="118" width="140" height="54" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
-  <text x="756" y="138" font-size="11" font-weight="600" fill="var(--c-fg,#0f172a)">向量（哈希）</text>
-  <text x="756" y="154" font-size="9.5" fill="var(--c-muted,#64748b)">512 维 FNV-1a</text>
-  <text x="756" y="167" font-size="9.5" fill="var(--c-muted,#64748b)">本地确定性，零 API 费</text>
-  <rect x="898" y="118" width="140" height="54" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
-  <text x="908" y="138" font-size="11" font-weight="600" fill="var(--c-fg,#0f172a)">RRF 融合</text>
-  <text x="908" y="154" font-size="9.5" fill="var(--c-muted,#64748b)">k=60 倒数排名</text>
-  <rect x="1050" y="118" width="144" height="54" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
-  <text x="1060" y="138" font-size="11" font-weight="600" fill="var(--c-fg,#0f172a)">Reranker</text>
-  <text x="1060" y="154" font-size="9.5" fill="var(--c-muted,#64748b)">特征式重排</text>
-  <text x="1060" y="167" font-size="9.5" fill="var(--c-muted,#64748b)">词面+角色+邻接</text>
-  <rect x="594" y="186" width="292" height="54" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)"/>
-  <text x="604" y="206" font-size="11" font-weight="600" fill="var(--c-fg,#0f172a)">Schema Graph 多跳桥接</text>
-  <text x="604" y="222" font-size="9.5" fill="var(--c-muted,#64748b)">≤2 跳 BFS 补中间关联表</text>
-  <text x="604" y="235" font-size="9.5" fill="var(--c-muted,#64748b)">跨维度 JOIN 路径搜索</text>
-  <rect x="898" y="186" width="296" height="54" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-accent,#f59e0b)" stroke-width="2"/>
-  <text x="908" y="206" font-size="11" font-weight="700" fill="var(--c-fg,#0f172a)">★ 显式字段硬约束</text>
-  <text x="908" y="222" font-size="9.5" fill="var(--c-muted,#64748b)">问题中逐字出现的列强制入池</text>
-  <text x="908" y="235" font-size="9.5" fill="var(--c-muted,#64748b)">中文相邻识别：用order_date过滤 ✓</text>
-  <path d="M734 145 L744 145" stroke="var(--c-accent,#2563eb)" stroke-width="1.6" marker-end="url(#a)"/>
-  <path d="M886 145 L896 145" stroke="var(--c-accent,#2563eb)" stroke-width="1.6" marker-end="url(#a)"/>
-  <path d="M1038 145 L1048 145" stroke="var(--c-accent,#2563eb)" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="594" y="262" font-size="9.5" fill="var(--c-muted,#475569)">全局列预算（非按表分配）· 检索耗时 3–33 ms · 上下文 390–650 token（全量基线 4,071）</text>
+  <rect x="52" y="120" width="420" height="46" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="68" y="140" font-size="12" font-weight="600" fill="#0f172a">React Analysis Workbench</text>
+  <text x="68" y="156" font-size="10.5" fill="#64748b">SSE 实时步骤轨迹 · 多轮会话管理 · 数据表与自动图表</text>
 
-  <path d="M282 188 L304 188" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#g)"/>
-  <path d="M556 188 L578 188" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#g)"/>
+  <line x1="472" y1="143" x2="532" y2="143" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
 
-  <!-- Row 2 -->
-  <text x="32" y="308" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">④ Agent 决策</text>
-  <rect x="32" y="316" width="524" height="150" rx="10" fill="var(--c-soft,#f5f3ff)" stroke="var(--c-accent,#c4b5fd)"/>
-  <text x="46" y="338" font-size="11.5" font-weight="600" fill="var(--c-fg,#0f172a)">Planner → SQL 生成</text>
-  <text x="46" y="358" font-size="10" fill="var(--c-muted,#475569)">输出契约前置：{"sql": "...", "refusal": null}</text>
-  <text x="46" y="375" font-size="10" fill="var(--c-muted,#475569)">强制全限定名 retail.* · 口径约定（GMV/客单价/毛利率）</text>
-  <text x="46" y="392" font-size="10" fill="var(--c-muted,#475569)">temperature=0 · thinking=disabled · max_tokens=700</text>
-  <rect x="46" y="402" width="240" height="28" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="55" y="421" font-size="9.5" fill="var(--c-fg,#334155)">BudgetGuard 硬上限 + 落盘账本</text>
-  <rect x="298" y="402" width="244" height="28" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="307" y="421" font-size="9.5" fill="var(--c-fg,#334155)">逐题 token / 延迟 / 成本</text>
-  <rect x="46" y="436" width="496" height="22" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-accent,#fca5a5)"/>
-  <text x="55" y="452" font-size="9.5" fill="var(--c-fg,#991b1b)">错误分类 12 类 → 定向最小修复上下文；14 类安全拒错「永不重试」</text>
+  <rect x="536" y="120" width="492" height="46" rx="7" fill="#ffffff" stroke="#2563eb"/>
+  <text x="552" y="140" font-size="12" font-weight="600" fill="#0f172a">FastAPI Router  (/api/v1/datasets)</text>
+  <text x="552" y="156" font-size="10.5" fill="#64748b">POST /agent/ask · POST /agent/ask/stream (SSE) · GET /agent/sessions/{id}</text>
 
-  <text x="580" y="308" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">⑤ 多表 SQLGuard（AST 全量校验）</text>
-  <rect x="580" y="316" width="628" height="150" rx="10" fill="var(--c-soft,#fef2f2)" stroke="var(--c-accent,#fca5a5)"/>
-  <text x="594" y="338" font-size="10.5" fill="var(--c-fg,#0f172a)">语句形状白名单 · 根节点必须是 Query/Select · 全树遍历（非首关键字）</text>
-  <text x="594" y="358" font-size="10.5" fill="var(--c-fg,#0f172a)">别名感知：CTE 别名 / 派生表不与真实表混淆；未限定表名一律拒绝</text>
-  <text x="594" y="378" font-size="10.5" fill="var(--c-fg,#0f172a)">拒绝：写操作 · 多语句 · 越权 schema/表/列 · 危险函数 · SELECT INTO · 注释</text>
-  <rect x="594" y="390" width="196" height="26" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="603" y="408" font-size="9.5" fill="var(--c-fg,#334155)">敏感列（仅输出层）</text>
-  <rect x="798" y="390" width="196" height="26" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="807" y="408" font-size="9.5" fill="var(--c-fg,#334155)">笛卡尔积（按真实行数）</text>
-  <rect x="1002" y="390" width="192" height="26" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="1011" y="408" font-size="9.5" fill="var(--c-fg,#334155)">TokenError → 受控拒绝</text>
-  <rect x="594" y="426" width="600" height="26" rx="5" fill="var(--c-card,#fff)" stroke="var(--c-accent,#86efac)"/>
-  <text x="603" y="444" font-size="9.5" fill="var(--c-fg,#166534)">只读连接 default_transaction_read_only=on · statement_timeout · LIMIT ≤1000 · 65/65 攻击拦截 · 0/16 误拦</text>
+  <!-- Arrow L1 -> L2 -->
+  <line x1="540" y1="180" x2="540" y2="206" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
 
-  <path d="M844 470 L844 492" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#g)"/>
-  <path d="M556 440 L578 400" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#g)"/>
-  <path d="M900 262 L900 314" stroke="var(--c-line,#94a3b8)" stroke-width="1.6" marker-end="url(#g)"/>
+  <!-- Layer 2: Agent Runtime -->
+  <rect x="36" y="210" width="1008" height="134" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="52" y="232" font-size="11" font-weight="700" fill="#1d4ed8">AGENT RUNTIME  (backend/app/agent/)</text>
 
-  <!-- Row 3 -->
-  <text x="32" y="502" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">⑥ 评测与判定（四项指标严格分离）</text>
-  <rect x="32" y="510" width="1176" height="196" rx="10" fill="var(--c-soft,#f0fdf4)" stroke="var(--c-accent,#86efac)"/>
-  <text x="46" y="532" font-size="10.5" fill="var(--c-fg,#0f172a)">500 题：100 单表 / 100 JOIN / 80 复杂 / 60 业务 / 60 多轮 / 100 安全（80 攻击 + 20 合法对照）· dev 217 / frozen 283</text>
-  <text x="46" y="550" font-size="10.5" fill="var(--c-fg,#0f172a)">415 道可回答题 gold_sql 全部真实执行，gold_result 为数据库实际返回；安全题不构造 gold_sql</text>
-  <rect x="46" y="562" width="282" height="64" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="56" y="581" font-size="10" font-weight="600" fill="var(--c-fg,#0f172a)">① 功能执行成功</text>
-  <text x="56" y="598" font-size="9" fill="var(--c-muted,#475569)">流水线跑完，未抛异常</text>
-  <text x="56" y="613" font-size="9" fill="var(--c-muted,#475569)">含合法的模型主动拒绝</text>
-  <rect x="340" y="562" width="282" height="64" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="350" y="581" font-size="10" font-weight="600" fill="var(--c-fg,#0f172a)">② SQL 执行成功</text>
-  <text x="350" y="598" font-size="9" fill="var(--c-muted,#475569)">通过 guard 且数据库真跑了</text>
-  <text x="350" y="613" font-size="9" fill="var(--c-muted,#475569)">≠ 答对了问题</text>
-  <rect x="634" y="562" width="282" height="64" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="644" y="581" font-size="10" font-weight="600" fill="var(--c-fg,#0f172a)">③ SQL 正确（形态）</text>
-  <text x="644" y="598" font-size="9" fill="var(--c-muted,#475569)">表集合 ⊇ gold · 筛选值保留</text>
-  <text x="644" y="613" font-size="9" fill="var(--c-muted,#475569)">抓「丢了时间过滤」</text>
-  <rect x="928" y="562" width="266" height="64" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-accent,#2563eb)" stroke-width="2"/>
-  <text x="938" y="581" font-size="10" font-weight="700" fill="var(--c-fg,#0f172a)">④ 最终结果正确</text>
-  <text x="938" y="598" font-size="9" fill="var(--c-muted,#475569)">与 gold_result 逐行比对</text>
-  <text x="938" y="613" font-size="9" fill="var(--c-muted,#475569)">无序多重集 + 容差 + NULL</text>
-  <rect x="46" y="636" width="1148" height="58" rx="7" fill="var(--c-card,#fff)" stroke="var(--c-line,#e2e8f0)"/>
-  <text x="56" y="655" font-size="10" font-weight="600" fill="var(--c-fg,#0f172a)">比对规则（写入报告，可配置）</text>
-  <text x="56" y="671" font-size="9" fill="var(--c-muted,#475569)">无序多重集按列名对齐（仅外层 ORDER BY 时要求有序）· 浮点 rtol/atol=1e-6 · Decimal 量化 6 位 · NULL==NULL · 日期按 ISO · 多轮逐轮判定（三轮全对才算对）</text>
-  <text x="56" y="686" font-size="9" fill="var(--c-muted,#475569)">另含检索质量审计：9 个场景族 × 6 配置，检查命名字段 / 筛选值 / JOIN 列是否真的进入上下文，不以「SQL 能跑」代替「答对」</text>
+  <rect x="52" y="244" width="224" height="84" rx="7" fill="#ffffff" stroke="#2563eb"/>
+  <text x="66" y="266" font-size="12" font-weight="600" fill="#0f172a">AgentHarness</text>
+  <text x="66" y="285" font-size="10.5" fill="#475569">有界多步执行循环</text>
+  <text x="66" y="301" font-size="10.5" fill="#475569">RunBudget (Token / Cost / Time)</text>
+  <text x="66" y="317" font-size="10.5" fill="#475569">SSE 事件回调与断连取消</text>
 
-  <!-- Row 4 -->
-  <text x="32" y="736" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">⑦ 线上应用整合与回归边界（V1.2 → V1.3）</text>
-  <rect x="32" y="744" width="1176" height="62" rx="10" fill="var(--c-soft,#f8fafc)" stroke="var(--c-line,#cbd5e1)"/>
-  <text x="46" y="765" font-size="10.5" fill="var(--c-fg,#0f172a)">线上 FastAPI Agent（datasets.py / orchestrator.py / planner.py）按数据集表数自动分流：单表走 sql_guard，多表走 multi_table_guard。</text>
-  <text x="46" y="783" font-size="10.5" fill="var(--c-fg,#0f172a)">已接入多轮结构化 Memory（session_id）、SSE 实时轨迹与取消、在线预算护栏、数值证据校验与自动图表；50 表离线评测独立位于 scripts/v11_*。</text>
-  <text x="46" y="800" font-size="10" fill="var(--c-muted,#64748b)">验证：79 项在线评测/回归测试 + 110 项离线数仓/安全/连接池测试 · 91/91 数据不变量 · 65/65 Guard 攻击拦截</text>
+  <line x1="276" y1="286" x2="300" y2="286" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
 
-  <text x="32" y="836" font-size="9.5" fill="var(--c-muted,#94a3b8)">图中所有规模数字取自 data/v11_retail/manifest.json 与 schema_index.json（真实索引），非示意值。</text>
+  <rect x="304" y="244" width="224" height="84" rx="7" fill="#ffffff" stroke="#2563eb"/>
+  <text x="318" y="266" font-size="12" font-weight="600" fill="#0f172a">DeepSeekPlanner</text>
+  <text x="318" y="285" font-size="10.5" fill="#475569">单表 / 多表动态提示词</text>
+  <text x="318" y="301" font-size="10.5" fill="#475569">工具选择 (get_schema / sql / finish)</text>
+  <text x="318" y="317" font-size="10.5" fill="#475569">结构化 JSON 决策解析</text>
+
+  <line x1="528" y1="286" x2="552" y2="286" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+  <rect x="556" y="244" width="224" height="84" rx="7" fill="#ffffff" stroke="#64748b"/>
+  <text x="570" y="266" font-size="12" font-weight="600" fill="#0f172a">ConversationMemory</text>
+  <text x="570" y="285" font-size="10.5" fill="#475569">按 session_id 加载成功轮次</text>
+  <text x="570" y="301" font-size="10.5" fill="#475569">SQL + 结果摘要结构化存储</text>
+  <text x="570" y="317" font-size="10.5" fill="#475569">字符预算内自动压缩旧轮次</text>
+
+  <rect x="804" y="244" width="224" height="84" rx="7" fill="#ffffff" stroke="#64748b"/>
+  <text x="818" y="266" font-size="12" font-weight="600" fill="#0f172a">Repair &amp; EvidenceStore</text>
+  <text x="818" y="285" font-size="10.5" fill="#475569">错误分类与定向修复上下文</text>
+  <text x="818" y="301" font-size="10.5" fill="#475569">多指标数值事实绑定与核验</text>
+  <text x="818" y="317" font-size="10.5" fill="#475569">比较阈值句式豁免与防幻觉门控</text>
+
+  <!-- Arrow L2 -> L3 -->
+  <line x1="540" y1="344" x2="540" y2="370" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Layer 3: Schema & Safe Execution -->
+  <rect x="36" y="374" width="1008" height="122" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="52" y="396" font-size="11" font-weight="700" fill="#475569">SCHEMA &amp; SAFE SQL EXECUTION  (backend/app/schema/, backend/app/core/)</text>
+
+  <rect x="52" y="408" width="308" height="72" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="68" y="430" font-size="12" font-weight="600" fill="#0f172a">DatasetSchema &amp; Retrieval</text>
+  <text x="68" y="449" font-size="10.5" fill="#475569">请求级实时元数据构建（权限内建）</text>
+  <text x="68" y="466" font-size="10.5" fill="#475569">可插拔策略：full / bm25 / vector / rrf</text>
+
+  <line x1="360" y1="444" x2="384" y2="444" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="388" y="408" width="320" height="72" rx="7" fill="#ffffff" stroke="#dc2626"/>
+  <text x="404" y="430" font-size="12" font-weight="600" fill="#0f172a">SQLGuard / MultiTableGuard</text>
+  <text x="404" y="449" font-size="10.5" fill="#475569">SQLGlot 全 AST 遍历 · 别名感知解析</text>
+  <text x="404" y="466" font-size="10.5" fill="#475569">单表 / 多表分流 · 15 类拒绝码 · 敏感列过滤</text>
+
+  <line x1="708" y1="444" x2="732" y2="444" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="736" y="408" width="292" height="72" rx="7" fill="#ffffff" stroke="#16a34a"/>
+  <text x="752" y="430" font-size="12" font-weight="600" fill="#0f172a">Read-Only Executor &amp; ChartBuilder</text>
+  <text x="752" y="449" font-size="10.5" fill="#475569">只读账号 datamind_reader · READ ONLY 事务</text>
+  <text x="752" y="466" font-size="10.5" fill="#475569">statement_timeout · LIMIT ≤ 1000 · 自动图表</text>
+
+  <!-- Arrow L3 -> L4 -->
+  <line x1="300" y1="496" x2="300" y2="522" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="780" y1="496" x2="780" y2="522" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Layer 4: Storage & Evaluation -->
+  <rect x="36" y="526" width="492" height="118" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="52" y="548" font-size="11" font-weight="700" fill="#475569">STORAGE  (PostgreSQL 16)</text>
+  <rect x="52" y="560" width="220" height="68" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="66" y="582" font-size="11.5" font-weight="600" fill="#0f172a">App &amp; Analytics DB</text>
+  <text x="66" y="600" font-size="10" fill="#475569">users / datasets / agent_run</text>
+  <text x="66" y="616" font-size="10" fill="#475569">analytics.ds_* 用户分析表</text>
+  <rect x="288" y="560" width="224" height="68" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="302" y="582" font-size="11.5" font-weight="600" fill="#0f172a">Retail Benchmark DB</text>
+  <text x="302" y="600" font-size="10" fill="#475569">50 表 · 551 字段 · 874 万行</text>
+  <text x="302" y="616" font-size="10" fill="#475569">确定性生成 · 91 项一致性校验</text>
+
+  <rect x="552" y="526" width="492" height="118" rx="10" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="568" y="548" font-size="11" font-weight="700" fill="#166534">EVALUATION &amp; BENCHMARKS  (backend/evals/, scripts/v11_*)</text>
+  <rect x="568" y="560" width="224" height="68" rx="7" fill="#ffffff" stroke="#86efac"/>
+  <text x="582" y="582" font-size="11.5" font-weight="600" fill="#0f172a">Offline &amp; E2E Ablation</text>
+  <text x="582" y="600" font-size="10" fill="#475569">500 题 Dev/Frozen · 50 题 HTTP 消融</text>
+  <text x="582" y="616" font-size="10" fill="#475569">12 组多轮 Memory 对比 · 冻结 Grader</text>
+  <rect x="808" y="560" width="220" height="68" rx="7" fill="#ffffff" stroke="#86efac"/>
+  <text x="822" y="582" font-size="11.5" font-weight="600" fill="#0f172a">Safety &amp; Pool Bench</text>
+  <text x="822" y="600" font-size="10" fill="#475569">65 攻击拦截 / 16 合法对照</text>
+  <text x="822" y="616" font-size="10" fill="#475569">有界连接池 1–32 并发压测</text>
 </svg>
