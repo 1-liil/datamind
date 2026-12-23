@@ -27,14 +27,12 @@ jobs:
       - name: Run offline unit & eval regression tests
         working-directory: backend
         env:
+          PYTHONPATH: .
           PROJECT_NAME: DataMind
           SECRET_KEY: ci-dummy-secret-key-for-unit-tests-only-32bytes
           FIRST_SUPERUSER: admin@example.com
           FIRST_SUPERUSER_PASSWORD: ci-dummy-password
-          POSTGRES_SERVER: localhost
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci-dummy-password
-          POSTGRES_DB: app
+          DATABASE_URL: postgresql://postgres:ci-dummy-password@localhost:5432/app
           DATAMIND_READER_PASSWORD: ci-dummy-password
         run: |
           uv run pytest \
