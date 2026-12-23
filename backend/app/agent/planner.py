@@ -18,76 +18,45 @@ from app.agent.orchestrator import (
 )
 
 
-class DeepSeekPlanner:
-    def __init__(self, table_name: str):
-        # 只接受由 Dataset UUID 生成的分析表名
-        if not (
-            table_name.startswith("ds_")
-            and len(table_name) == 35
-            and all(
-                c in "0123456789abcdef"
-                for c in table_name[3:]
-            )
-        ):
-            raise ValueError("Invalid analysis table name")
+def build_planner_system_prompt(
+    full_table_name: str,
+    schema: dict | None,
+) -> str:
+    """Build single-table or multi-table system prompt dynamically from schema."""
+    is_multi_table = isinstance(schema, dict) and (
+        bool(schema.get("multi_table"))
+        or len(schema.get("tables") or []) > 1
+    )
 
-        self.full_table_name = f"analytics.{table_name}"
-
-        # 复用项目已有的 DeepSeek 配置
-        self.client = OpenAI(
-            api_key=os.environ["DEEPSEEK_API_KEY"],
-            base_url=os.environ["DEEPSEEK_BASE_URL"],
-            timeout=30,
-            max_retries=0,
+    if is_multi_table:
+        raw_tables = [
+            str(t) for t in (schema.get("tables") or []) if isinstance(t, str) and t
+        ]
+        qualified_tables = [
+            t if "." in t else f"analytics.{t}" for t in raw_tables
+        ] or [full_table_name]
+        table_scope_block = (
+            "当前为多表分析数据集，允许访问的授权表：\n"
+            + "\n".join(f"- {t}" for t in qualified_tables)
         )
+        sql_capability_block = """- 必须先获取 Schema。
+- 只能访问上述已授权的 analytics 表及真实存在的字段。
+- 只能生成单条只读 SELECT 查询（支持 WITH/CTE）。
+- 禁止 INSERT、UPDATE、DELETE、DROP 及跨 schema 访问。
+- 允许使用 JOIN（按 Schema 中关联键连接）、子查询、CTE、窗口函数、UNION。
+- 允许筛选、排序、分组（GROUP BY / HAVING）及 SUM、COUNT、AVG、MIN、MAX 等聚合。"""
+    else:
+        table_scope_block = f"唯一允许访问的数据库表：\n{full_table_name}"
+        sql_capability_block = """- 必须先获取 Schema。
+- 必须使用指定表名。
+- 只能使用真实存在的字段。
+- 只能生成单条 SELECT。
+- 禁止 INSERT、UPDATE、DELETE、DROP。
+- 禁止 JOIN、子查询、CTE、UNION。
+- 允许简单筛选、排序、分组。
+- 允许 SUM、COUNT、AVG、MIN、MAX。"""
 
-        self.model = os.environ["DEEPSEEK_MODEL"]
-        # 记录当前 Agent 任务中每次模型调用的指标
-        self.call_metrics: list[dict] = []
-
-    def __call__(self, state: AgentState) -> AgentDecision:
-        """根据 Agent 当前状态选择下一步动作。"""
-
-        # ======================================
-        # 1. 整理数据库 Schema
-        # ======================================
-
-        schema_text = None
-
-        if state.schema is not None:
-            schema_text = json.dumps(
-                state.schema,
-                ensure_ascii=False,
-                default=str,
-            )[:6000]
-
-        # ======================================
-        # 2. 整理本次任务的历史查询结果
-        # ======================================
-
-        # 最多保留最近 3 次成功查询的上下文
-        # 每次只向模型提供最多 10 行数据
-        query_history = []
-
-        for item in state.query_history[-6:]:
-            rows = item.get("rows", [])
-
-            query_history.append(
-                {
-                    "sql": item.get("sql"),
-                    "row_count": item.get("row_count"),
-                    "rows": rows[:10],
-                    # Database truncation != 10-row prompt preview.
-                    "truncated": bool(item.get("truncated", False)),
-                    "preview_limited": len(rows) > 10,
-                }
-            )
-
-        # ======================================
-        # 3. 系统提示词
-        # ======================================
-
-        system_prompt = f"""
+    return f"""
 你是 DataMind Agent 的数据分析决策器。
 
 你的任务是根据用户问题、数据库结构和
@@ -95,8 +64,7 @@ class DeepSeekPlanner:
 
 你不直接操作数据库，只返回 JSON 决策。
 
-唯一允许访问的数据库表：
-{self.full_table_name}
+{table_scope_block}
 
 【可用动作】
 
@@ -111,16 +79,7 @@ class DeepSeekPlanner:
 生成一条 PostgreSQL SELECT 查询。
 
 要求：
-- 必须先获取 Schema。
-- 必须使用指定表名。
-- 只能使用真实存在的字段。
-- 只能生成单条 SELECT。
-- 禁止 INSERT、UPDATE、DELETE、DROP。
-- 禁止 JOIN、子查询、CTE、UNION。
-- 允许简单筛选、排序、分组。
-- 允许 SUM、COUNT、AVG、MIN、MAX。
-
-3. finish
+{sql_capability_block}
 
 3. finish
 
@@ -200,6 +159,12 @@ class DeepSeekPlanner:
 - 当 country_comparison_facts 为空时，不得凭预览结果猜测下降前五名；先检查查询是否覆盖了两个完整月份并返回足够的分组记录。
 - 这个证据只适用于 country 分组，不得用于 region/category/channel 的报告。
 
+【多轮会话继承】
+- 若上下文 `conversation_history` 非空，其中包含同一会话中之前成功轮次的问题、SQL 与结果摘要。
+- 如果当前问题是追问（如“按地区拆开看”“只看前 5 名”“换成 10 月”“把条件改成大于 1000”），应继承上一轮 SQL 中的时间范围、指标口径与筛选条件，仅修改用户明确要求变更的部分。
+- 如果当前问题是全新的独立问题，不要强行套用上一轮的过滤条件。
+- 无论是否继承上下文，每一轮的最终数值都必须来自本轮真实执行的 SQL 结果，不得直接编造数字。
+
 【返回格式】
 
 只能返回一个 JSON 对象。
@@ -209,10 +174,85 @@ class DeepSeekPlanner:
 
 {{"action":"get_schema"}}
 
-{{"action":"execute_sql","sql":"SELECT COUNT(*) FROM {self.full_table_name}"}}
+{{"action":"execute_sql","sql":"SELECT COUNT(*) FROM {full_table_name}"}}
 
 {{"action":"finish","answer":"共有12条记录。"}}
 """
+
+
+class DeepSeekPlanner:
+    def __init__(self, table_name: str):
+        # 只接受由 Dataset UUID 生成的分析表名
+        if not (
+            table_name.startswith("ds_")
+            and len(table_name) == 35
+            and all(
+                c in "0123456789abcdef"
+                for c in table_name[3:]
+            )
+        ):
+            raise ValueError("Invalid analysis table name")
+
+        self.full_table_name = f"analytics.{table_name}"
+
+        # 复用项目已有的 DeepSeek 配置
+        self.client = OpenAI(
+            api_key=os.environ["DEEPSEEK_API_KEY"],
+            base_url=os.environ["DEEPSEEK_BASE_URL"],
+            timeout=30,
+            max_retries=0,
+        )
+
+        self.model = os.environ["DEEPSEEK_MODEL"]
+        # 记录当前 Agent 任务中每次模型调用的指标
+        self.call_metrics: list[dict] = []
+
+    def __call__(self, state: AgentState) -> AgentDecision:
+        """根据 Agent 当前状态选择下一步动作。"""
+
+        # ======================================
+        # 1. 整理数据库 Schema
+        # ======================================
+
+        schema_text = None
+
+        if state.schema is not None:
+            schema_text = json.dumps(
+                state.schema,
+                ensure_ascii=False,
+                default=str,
+            )[:6000]
+
+        # ======================================
+        # 2. 整理本次任务的历史查询结果
+        # ======================================
+
+        # 最多保留最近 3 次成功查询的上下文
+        # 每次只向模型提供最多 10 行数据
+        query_history = []
+
+        for item in state.query_history[-6:]:
+            rows = item.get("rows", [])
+
+            query_history.append(
+                {
+                    "sql": item.get("sql"),
+                    "row_count": item.get("row_count"),
+                    "rows": rows[:10],
+                    # Database truncation != 10-row prompt preview.
+                    "truncated": bool(item.get("truncated", False)),
+                    "preview_limited": len(rows) > 10,
+                }
+            )
+
+        # ======================================
+        # 3. 系统提示词（按单表 / 多表动态切换）
+        # ======================================
+
+        system_prompt = build_planner_system_prompt(
+            self.full_table_name,
+            state.schema,
+        )
 
         # ======================================
         # 4. 构造当前 Agent 上下文
@@ -259,6 +299,8 @@ class DeepSeekPlanner:
                 for trace in state.traces[-8:]
             ],
         }
+        if state.conversation_history:
+            context["conversation_history"] = state.conversation_history
 
         # ======================================
         # 5. 调用 DeepSeek 进行决策

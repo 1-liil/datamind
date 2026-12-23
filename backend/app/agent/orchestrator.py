@@ -11,6 +11,7 @@ from time import perf_counter
 from typing import Any, Literal
 
 from app.agent import repair
+from app.agent.budget import BudgetTracker, RunBudget
 from app.agent.evidence import EvidenceStore
 from app.agent.report_validator import validate_and_render_sales_report
 from app.agent.country_report import render_if_verified
@@ -71,6 +72,11 @@ class AgentState:
     # never comes with "here is how to fix it" guidance.
     repair_hint: str = ""
     repair_trace: dict[str, Any] | None = None
+    # V1.3: bounded structured history from prior successful turns in the same
+    # session (see app/agent/memory.py). Empty for single-turn requests.
+    conversation_history: list[dict[str, Any]] = field(default_factory=list)
+    # V1.3: per-run token / cost / time budget snapshot.
+    budget_summary: dict[str, Any] | None = None
 
 
 @dataclass
@@ -92,6 +98,7 @@ class AgentHarness:
         max_sql_calls: int = 6,
         enable_repair: bool = True,
         enable_evidence: bool = True,
+        budget: RunBudget | None = None,
     ):
         if max_steps < 1 or max_sql_calls < 1:
             raise ValueError("Execution limits must be positive")
@@ -104,25 +111,64 @@ class AgentHarness:
         # Both default on; off is only for ablation runs.
         self.enable_repair = enable_repair
         self.enable_evidence = enable_evidence
+        self.budget = budget
 
-    def run(self, question: str) -> AgentRun:
-        state = AgentState(question=question)
+    def run(
+        self,
+        question: str,
+        *,
+        conversation_history: list[dict[str, Any]] | None = None,
+        on_event: Callable[[dict[str, Any]], None] | None = None,
+        cancel_check: Callable[[], bool] | None = None,
+    ) -> AgentRun:
+        state = AgentState(
+            question=question,
+            conversation_history=list(conversation_history or []),
+        )
+        tracker = BudgetTracker(self.budget)
         sql_calls = 0
         last_report_rejection_sql_calls: int | None = None
         last_evidence_sql_calls: int | None = None
 
-        def fail(reason: str) -> AgentRun:
+        def emit(event_type: str, payload: dict[str, Any]) -> None:
+            if on_event is None:
+                return
+            try:
+                on_event({"event": event_type, "data": payload})
+            except Exception:
+                logger.exception("Agent on_event callback failed")
+
+        def finalize(
+            status: Literal["success", "failed"],
+            answer: str | None,
+            error: str | None,
+        ) -> AgentRun:
+            state.budget_summary = tracker.as_dict()
             return AgentRun(
-                status="failed",
-                answer=None,
-                error=reason,
+                status=status,
+                answer=answer,
+                error=error,
                 state=state,
             )
+
+        def fail(reason: str) -> AgentRun:
+            return finalize("failed", None, reason)
 
         if not question.strip():
             return fail("empty_question")
 
         for step in range(1, self.max_steps + 1):
+            if cancel_check is not None and cancel_check():
+                emit("cancelled", {"step": step})
+                return fail("cancelled")
+
+            exceeded, budget_err = tracker.check()
+            if exceeded and budget_err:
+                emit("budget_exceeded", {"step": step, "error_code": budget_err, "budget": tracker.as_dict()})
+                return fail(budget_err)
+
+            emit("step_started", {"step": step, "phase": "planning"})
+
             # An entirely evidence-based report can finish without another model call.
             # Only applies to R01-like two-month country sales questions and only
             # after complete, reconciled successful SQL query results exist.
@@ -138,12 +184,8 @@ class AgentHarness:
                     completion_tokens=0,
                     total_tokens=0,
                 ))
-                return AgentRun(
-                    status="success",
-                    answer=verified_country_answer,
-                    error=None,
-                    state=state,
-                )
+                emit("step_completed", {"step": step, "action": "finish", "success": True, "duration_ms": 0})
+                return finalize("success", verified_country_answer, None)
             # 获取这次决策前的指标数量，用于将 Token 关联到正确步骤
             before_metrics = getattr(self.planner, "call_metrics", None)
             before_count = (
@@ -175,6 +217,12 @@ class AgentHarness:
                 and isinstance(after_metrics[-1], dict)
             ):
                 metric = after_metrics[-1]
+                tracker.record_usage(
+                    prompt_tokens=metric.get("prompt_tokens"),
+                    completion_tokens=metric.get("completion_tokens"),
+                    total_tokens=metric.get("total_tokens"),
+                )
+                emit("budget_update", tracker.as_dict())
 
             def record(
                 action: str,
@@ -183,31 +231,53 @@ class AgentHarness:
                 error_code: str | None = None,
                 safe_message: str | None = None,
             ) -> None:
-                state.traces.append(
-                    StepTrace(
-                        step=step,
-                        action=action,
-                        success=success,
-                        duration_ms=duration_ms,
-                        error_code=error_code,
-                        safe_message=safe_message,
-                        attempted_sql=(
+                trace = StepTrace(
+                    step=step,
+                    action=action,
+                    success=success,
+                    duration_ms=duration_ms,
+                    error_code=error_code,
+                    safe_message=safe_message,
+                    attempted_sql=(
+                        decision.sql
+                        if decision is not None
+                        and action == 'execute_sql'
+                        and not success
+                        else None
+                    ),
+                    planner_duration_ms=planner_duration_ms,
+                    prompt_tokens=metric.get("prompt_tokens"),
+                    completion_tokens=metric.get("completion_tokens"),
+                    total_tokens=metric.get("total_tokens"),
+                )
+                state.traces.append(trace)
+                emit(
+                    "step_completed",
+                    {
+                        "step": trace.step,
+                        "action": trace.action,
+                        "success": trace.success,
+                        "duration_ms": trace.duration_ms,
+                        "planner_duration_ms": trace.planner_duration_ms,
+                        "total_tokens": trace.total_tokens,
+                        "error_code": trace.error_code,
+                        "sql": (
                             decision.sql
-                            if decision is not None
-                            and action == 'execute_sql'
-                            and not success
+                            if decision is not None and action == "execute_sql"
                             else None
                         ),
-                        planner_duration_ms=planner_duration_ms,
-                        prompt_tokens=metric.get("prompt_tokens"),
-                        completion_tokens=metric.get("completion_tokens"),
-                        total_tokens=metric.get("total_tokens"),
-                    )
+                    },
                 )
 
             if planner_failed or decision is None:
                 record("planner", False, error_code="planner_failed")
                 return fail("planner_failed")
+
+            exceeded, budget_err = tracker.check()
+            if exceeded and budget_err:
+                record("budget", False, error_code=budget_err)
+                emit("budget_exceeded", {"step": step, "error_code": budget_err, "budget": tracker.as_dict()})
+                return fail(budget_err)
 
             if decision.action not in {
                 "get_schema", "execute_sql", "finish"
@@ -252,8 +322,7 @@ class AgentHarness:
                 # counts as unsupported.
                 if not self.enable_evidence:
                     record("finish", True)
-                    return AgentRun(status="success", answer=final_answer,
-                                    error=None, state=state)
+                    return finalize("success", final_answer, None)
 
                 store = EvidenceStore()
                 store.register(state.query_history)
@@ -281,12 +350,7 @@ class AgentHarness:
                     continue
 
                 record("finish", True)
-                return AgentRun(
-                    status="success",
-                    answer=final_answer,
-                    error=None,
-                    state=state,
-                )
+                return finalize("success", final_answer, None)
 
             if decision.action == "execute_sql":
                 if state.schema is None:
@@ -426,5 +490,5 @@ class AgentHarness:
                 completion_tokens=0,
                 total_tokens=0,
             ))
-            return AgentRun(status="success", answer=verified_country_answer, error=None, state=state)
+            return finalize("success", verified_country_answer, None)
         return fail("max_steps_exceeded")

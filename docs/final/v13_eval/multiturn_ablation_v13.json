@@ -1,0 +1,278 @@
+{
+  "dataset_id": "c5955b55-b015-4fb9-902c-80e8d0268d5a",
+  "cases": 12,
+  "no_memory": {
+    "n": 12,
+    "correct": 0,
+    "accuracy": 0.0,
+    "run_success_rate": 0.8333,
+    "avg_tokens": 7189.1,
+    "p50_ms": 2176.0
+  },
+  "with_memory": {
+    "n": 12,
+    "correct": 8,
+    "accuracy": 0.6667,
+    "run_success_rate": 0.9167,
+    "avg_tokens": 7624.3,
+    "p50_ms": 2166.5
+  },
+  "records": {
+    "no_memory": [
+      {
+        "case_id": "MT01",
+        "category": "period_breakdown",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 2494,
+        "tokens": 7175,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT02",
+        "category": "period_breakdown",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 3651,
+        "tokens": 7111,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT03",
+        "category": "period_breakdown",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 2180,
+        "tokens": 6775,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT04",
+        "category": "period_switch",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 1532,
+        "tokens": 6651,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT05",
+        "category": "period_switch",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 2172,
+        "tokens": 6651,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT06",
+        "category": "topk_followup",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 2105,
+        "tokens": 6932,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT07",
+        "category": "filter_narrowing",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 4680,
+        "tokens": 10349,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT08",
+        "category": "filter_narrowing",
+        "status": "failed",
+        "error": "unverified_numbers",
+        "correct": false,
+        "elapsed_ms": 4084,
+        "tokens": 10182,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT09",
+        "category": "threshold_followup",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 1778,
+        "tokens": 6664,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT10",
+        "category": "metric_change",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 3838,
+        "tokens": 7145,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT11",
+        "category": "drilldown_city",
+        "status": "failed",
+        "error": "no_query_result",
+        "correct": false,
+        "elapsed_ms": 1749,
+        "tokens": 3958,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT12",
+        "category": "filter_narrowing",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 1953,
+        "tokens": 6676,
+        "memory_turns": 0
+      }
+    ],
+    "with_memory": [
+      {
+        "case_id": "MT01",
+        "category": "period_breakdown",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": true,
+        "elapsed_ms": 3519,
+        "tokens": 7711,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT02",
+        "category": "period_breakdown",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": true,
+        "elapsed_ms": 3429,
+        "tokens": 10171,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT03",
+        "category": "period_breakdown",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": true,
+        "elapsed_ms": 2345,
+        "tokens": 10046,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT04",
+        "category": "period_switch",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": true,
+        "elapsed_ms": 2060,
+        "tokens": 7449,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT05",
+        "category": "period_switch",
+        "turn1_status": "failed",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 1743,
+        "tokens": 6645,
+        "memory_turns": 0
+      },
+      {
+        "case_id": "MT06",
+        "category": "topk_followup",
+        "turn1_status": "success",
+        "status": "failed",
+        "error": "no_query_result",
+        "correct": false,
+        "elapsed_ms": 2273,
+        "tokens": 4740,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT07",
+        "category": "filter_narrowing",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": true,
+        "elapsed_ms": 1499,
+        "tokens": 7497,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT08",
+        "category": "filter_narrowing",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": true,
+        "elapsed_ms": 1869,
+        "tokens": 7288,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT09",
+        "category": "threshold_followup",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 1941,
+        "tokens": 7809,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT10",
+        "category": "metric_change",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": true,
+        "elapsed_ms": 1739,
+        "tokens": 7522,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT11",
+        "category": "drilldown_city",
+        "turn1_status": "success",
+        "status": "success",
+        "error": null,
+        "correct": true,
+        "elapsed_ms": 4095,
+        "tokens": 7895,
+        "memory_turns": 1
+      },
+      {
+        "case_id": "MT12",
+        "category": "filter_narrowing",
+        "turn1_status": "failed",
+        "status": "success",
+        "error": null,
+        "correct": false,
+        "elapsed_ms": 2296,
+        "tokens": 6719,
+        "memory_turns": 0
+      }
+    ]
+  }
+}

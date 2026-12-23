@@ -69,3 +69,87 @@ export async function apiRequest<T>(
   // 7. 返回数据
   return data as T
 }
+
+export type SSEMessage = {
+  event: string
+  data: unknown
+}
+
+/**
+ * 带 Bearer 认证的 POST SSE 流式请求封装（支持 AbortSignal 取消）。
+ */
+export async function apiStreamSSE(
+  path: string,
+  body: Record<string, unknown>,
+  onEvent: (message: SSEMessage) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const token = localStorage.getItem("access_token")
+  if (!token) {
+    throw new Error("登录状态已失效，请重新登录")
+  }
+
+  const response = await fetch(`${API_BASE}/api/v1${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "text/event-stream",
+    },
+    body: JSON.stringify(body),
+    signal,
+  })
+
+  if (!response.ok) {
+    const errData: unknown = await response.json().catch(() => null)
+    let errorMessage = `请求失败：HTTP ${response.status}`
+    if (errData && typeof errData === "object" && "detail" in errData) {
+      const detail = (errData as { detail?: unknown }).detail
+      if (typeof detail === "string") {
+        errorMessage = detail
+      } else if (Array.isArray(detail)) {
+        errorMessage = JSON.stringify(detail)
+      }
+    }
+    throw new Error(errorMessage)
+  }
+
+  if (!response.body) {
+    throw new Error("浏览器不支持流式响应")
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder("utf-8")
+  let buffer = ""
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+
+    buffer += decoder.decode(value, { stream: true })
+    const blocks = buffer.split("\n\n")
+    buffer = blocks.pop() ?? ""
+
+    for (const block of blocks) {
+      if (!block.trim()) continue
+      let eventName = "message"
+      const dataLines: string[] = []
+
+      for (const line of block.split(/\r?\n/)) {
+        if (line.startsWith("event:")) {
+          eventName = line.slice(6).trim()
+        } else if (line.startsWith("data:")) {
+          dataLines.push(line.slice(5).trim())
+        }
+      }
+
+      if (dataLines.length === 0) continue
+      const rawData = dataLines.join("\n")
+      try {
+        onEvent({ event: eventName, data: JSON.parse(rawData) })
+      } catch {
+        onEvent({ event: eventName, data: rawData })
+      }
+    }
+  }
+}

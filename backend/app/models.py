@@ -352,6 +352,12 @@ class AgentRun(SQLModel, table=True):
         ondelete="CASCADE",
     )
 
+    # 3.5 多轮会话 ID（可选；同一 session_id 下的成功轮次构成短期 Memory）
+    session_id: uuid.UUID | None = Field(
+        default=None,
+        index=True,
+    )
+
     # 4. 用户提出的问题
     question: str = Field(
         min_length=1,
