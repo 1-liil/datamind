@@ -128,11 +128,11 @@
   <text x="56" y="686" font-size="9" fill="var(--c-muted,#475569)">另含检索质量审计：9 个场景族 × 6 配置，检查命名字段 / 筛选值 / JOIN 列是否真的进入上下文，不以「SQL 能跑」代替「答对」</text>
 
   <!-- Row 4 -->
-  <text x="32" y="736" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">⑦ 与原有项目的边界</text>
+  <text x="32" y="736" font-size="12" font-weight="700" fill="var(--c-accent,#1d4ed8)">⑦ 线上应用整合与回归边界（V1.2 → V1.3）</text>
   <rect x="32" y="744" width="1176" height="62" rx="10" fill="var(--c-soft,#f8fafc)" stroke="var(--c-line,#cbd5e1)"/>
-  <text x="46" y="765" font-size="10.5" fill="var(--c-fg,#0f172a)">单表内核（datasets.py / sql_guard.py / orchestrator.py / planner.py）<tspan font-weight="700">完全未改动</tspan>：原有 67 项测试全绿，前端与既有 API 行为不变。</text>
-  <text x="46" y="783" font-size="10.5" fill="var(--c-fg,#0f172a)">50 表零售数据走独立 retail schema 与 multi_sql_guard，两条路径互不影响；V1.1 全部新增能力均以并列模块形式加入，可单独回退。</text>
-  <text x="46" y="800" font-size="10" fill="var(--c-muted,#64748b)">验证：67（原有）+ 71（新增，1 skip）= 138 项自动化测试 · 91/91 数据不变量 · 65/65 攻击拦截</text>
+  <text x="46" y="765" font-size="10.5" fill="var(--c-fg,#0f172a)">线上 FastAPI Agent（datasets.py / orchestrator.py / planner.py）按数据集表数自动分流：单表走 sql_guard，多表走 multi_table_guard。</text>
+  <text x="46" y="783" font-size="10.5" fill="var(--c-fg,#0f172a)">已接入多轮结构化 Memory（session_id）、SSE 实时轨迹与取消、在线预算护栏、数值证据校验与自动图表；50 表离线评测独立位于 scripts/v11_*。</text>
+  <text x="46" y="800" font-size="10" fill="var(--c-muted,#64748b)">验证：79 项在线评测/回归测试 + 110 项离线数仓/安全/连接池测试 · 91/91 数据不变量 · 65/65 Guard 攻击拦截</text>
 
   <text x="32" y="836" font-size="9.5" fill="var(--c-muted,#94a3b8)">图中所有规模数字取自 data/v11_retail/manifest.json 与 schema_index.json（真实索引），非示意值。</text>
 </svg>
