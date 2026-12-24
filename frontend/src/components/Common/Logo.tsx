@@ -1,11 +1,7 @@
 import { Link } from "@tanstack/react-router"
+import { Database } from "lucide-react"
 
-import { useTheme } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
-import icon from "/assets/images/fastapi-icon.svg"
-import iconLight from "/assets/images/fastapi-icon-light.svg"
-import logo from "/assets/images/fastapi-logo.svg"
-import logoLight from "/assets/images/fastapi-logo-light.svg"
 
 interface LogoProps {
   variant?: "full" | "icon" | "responsive"
@@ -18,38 +14,31 @@ export function Logo({
   className,
   asLink = true,
 }: LogoProps) {
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
-
-  const fullLogo = isDark ? logoLight : logo
-  const iconLogo = isDark ? iconLight : icon
+  const iconBadge = (
+    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+      <Database className="size-4" />
+    </span>
+  )
 
   const content =
-    variant === "responsive" ? (
-      <>
-        <img
-          src={fullLogo}
-          alt="FastAPI"
-          className={cn(
-            "h-6 w-auto group-data-[collapsible=icon]:hidden",
-            className,
-          )}
-        />
-        <img
-          src={iconLogo}
-          alt="FastAPI"
-          className={cn(
-            "size-5 hidden group-data-[collapsible=icon]:block",
-            className,
-          )}
-        />
-      </>
+    variant === "icon" ? (
+      <span className={cn("inline-flex items-center", className)}>
+        {iconBadge}
+      </span>
+    ) : variant === "responsive" ? (
+      <span className={cn("inline-flex items-center gap-2.5", className)}>
+        {iconBadge}
+        <span className="text-lg font-bold tracking-tight text-foreground group-data-[collapsible=icon]:hidden">
+          DataMind
+        </span>
+      </span>
     ) : (
-      <img
-        src={variant === "full" ? fullLogo : iconLogo}
-        alt="FastAPI"
-        className={cn(variant === "full" ? "h-6 w-auto" : "size-5", className)}
-      />
+      <span className={cn("inline-flex items-center gap-2.5", className)}>
+        {iconBadge}
+        <span className="text-lg font-bold tracking-tight text-foreground">
+          DataMind
+        </span>
+      </span>
     )
 
   if (!asLink) {

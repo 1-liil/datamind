@@ -1,6 +1,5 @@
 
 import {
-  Briefcase,
   Home,
   Users,
   ChartColumn,
@@ -23,7 +22,6 @@ const baseItems: Item[] = [
   { icon: Home, title: "Dashboard", path: "/" },
   { icon: Database, title: "数据集管理", path: "/datasets" },
   { icon: ChartColumn, title: "AI 数据分析", path: "/analysis" },
-  { icon: Briefcase, title: "Items", path: "/items" },
 ]
 
 export function AppSidebar() {
