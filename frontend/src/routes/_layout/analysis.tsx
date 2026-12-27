@@ -820,15 +820,8 @@ function AnalysisPage() {
                 </ol>
               )}
 
-              {!agentRun.query_history && (
-                <p className="text-xs text-amber-700 dark:text-amber-400">
-                  后端尚未返回 query_history，目前只能查看动作和耗时。
-                  请在 Agent API 的返回字典中加入 query_history 字段。
-                </p>
-              )}
               <p className="text-xs text-muted-foreground">
-                步骤耗时仅统计工具调用，不包含模型决策；总耗时包含模型请求。
-                以上结果仅存在于本次页面请求中，尚未存入查询历史表。
+                步骤耗时仅统计工具调用，总耗时包含模型决策与工具执行；本次运行记录已保存至下方历史列表。
               </p>
             </section>
           )}
